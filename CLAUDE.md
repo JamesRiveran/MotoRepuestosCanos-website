@@ -73,7 +73,7 @@ Reglas de dependencia (las hace cumplir ESLint con `no-restricted-imports` en `e
 
 - **Precio:** `products.price` es el precio final en colones con el impuesto que corresponda. El frontend **nunca** calcula IVA. `tax_rate` es informativo (0 = exonerado). Formatear siempre con `formatColones()` (₡, sin decimales).
 - **Publicación:** la decide **solo el administrador** con `is_active`. Las existencias nunca ocultan ni publican.
-- **Stock:** **no se muestra al cliente de ninguna forma** (requerimientos v2.4): ni cantidad, ni advertencias, insignias o textos de disponibilidad; positivo, 0 o negativo, todos los productos se ven igual. El sitio público no pide `stock` (no tiene permiso: privilegio por columna) ni `stock_status`. Solo el panel del administrador muestra y filtra existencias. La disponibilidad se confirma por WhatsApp.
+- **Stock:** **no se muestra al cliente de ninguna forma** (requerimientos v2.4): ni cantidad, ni advertencias, insignias o textos de disponibilidad; positivo, 0 o negativo, todos los productos se ven igual. El visitante no tiene permiso sobre `stock` ni `stock_status` (privilegios por columna) y `search_products` no los devuelve; pedirlos como visitante da error de permisos. Solo el panel del administrador muestra y filtra existencias. La disponibilidad se confirma por WhatsApp.
 - **SKU:** puede repetirse; el admin ve una alerta (`admin_duplicate_skus`). Identifica productos por `id`, nunca por SKU.
 - **Descripción:** opcional; solo la escribe el administrador. El sistema no genera descripciones.
 - **Carrito:** cantidades enteras positivas; subtotal = precio × cantidad; total = suma. Persiste en localStorage.

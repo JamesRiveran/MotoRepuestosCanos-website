@@ -224,7 +224,6 @@ export type Database = {
           price: number
           size: string
           sku: string
-          stock_status: string
           tax_rate: number
           updated_at: string
         }[]

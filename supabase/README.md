@@ -12,7 +12,7 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 | Productos de muestra | 20, todos visibles (el SKU 10455 tiene stock 0 y se muestra igual que los demás: el stock no se muestra al cliente, v2.4). Descripciones vacías: las registra el administrador (RN-17). Talla y colores solo en el casco 23991; guantes (23128) y capa (10777) llevan la talla como etiqueta (requerimientos v2.1) |
 | Etiquetas | 55 etiquetas, 66 asignaciones |
 | Bucket `product-images` | Público, 2 MB, JPEG/PNG/WebP; escritura solo admin |
-| Función `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)` | Sin tildes; nombre, SKU, descripción y etiquetas; incluye subcategorías a cualquier profundidad; filtro por marca o modelo (`filter_tags`, basta una coincidencia, sin distinguir mayúsculas); no devuelve `stock` |
+| Función `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)` | Sin tildes; nombre, SKU, descripción y etiquetas; incluye subcategorías a cualquier profundidad; filtro por marca o modelo (`filter_tags`, basta una coincidencia, sin distinguir mayúsculas); no devuelve `stock` ni `stock_status` (v2.4) |
 | Función `catalog_facets(category_slug)` | Tallas, colores y las 30 etiquetas más usadas de la categoría (filtros del catálogo y sugerencias de la lupa) |
 | Vista `admin_duplicate_skus` | Alerta de SKU duplicados para el administrador (no corrige nada) |
 | Columnas nuevas en `products` | `stock numeric(12,3)` (decimal y negativo), `tax_rate` (0 = exonerado), `size` y `colors[]` (solo cascos, v2.1), `stock_status` (disponible / posible_agotado / agotado) |
@@ -31,6 +31,7 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 9. `20261204025916_search_products_parametros_filtro.sql` — parámetros `filter_sizes` y `filter_colors`; nueva `catalog_facets`
 10. `20261204042121_visibilidad_solo_por_administrador.sql` — la publicación depende solo de `is_active`; el stock ya no oculta productos (requerimientos v2.0)
 11. `20261204043428_filtro_etiquetas_catalogo.sql` — filtro por marca o modelo en `search_products` (`filter_tags`, RF-47) y etiquetas frecuentes en `catalog_facets` (RF-46)
+12. `20261204054917_stock_oculto_al_publico.sql` — el stock no se muestra al cliente (requerimientos v2.4): `anon` ya no lee `stock_status` y `search_products` deja de devolverla; el administrador la sigue leyendo
 
 `seed.sql` carga categorías y los 20 productos de muestra (ya aplicado en el proyecto).
 
@@ -41,7 +42,7 @@ Los nombres de los archivos coinciden versión por versión con el historial rem
 
 | Quién | Puede |
 |---|---|
-| Visitante (sin sesión) | Leer categorías, etiquetas y productos con `is_active = true`, sea cual sea su stock. **No puede leer la columna `stock`**; `stock_status` sí es legible por permisos, pero el sitio público no la pide porque el stock no se muestra al cliente (v2.4) (privilegios por columna) |
+| Visitante (sin sesión) | Leer categorías, etiquetas y productos con `is_active = true`, sea cual sea su stock. **No puede leer las columnas `stock` ni `stock_status`** (privilegios por columna; el stock no se muestra al cliente, v2.4) |
 | Usuario con sesión sin rol | Lo mismo que el visitante |
 | Admin (`app_metadata.role = 'admin'`) | Ver todos los productos; crear, editar y borrar productos, sus categorías y etiquetas; subir imágenes |
 | Categorías | Nadie las edita por API en el MVP (fase 2) |
