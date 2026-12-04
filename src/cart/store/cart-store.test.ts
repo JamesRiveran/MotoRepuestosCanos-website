@@ -64,4 +64,13 @@ describe('useCartStore', () => {
     await Promise.resolve();
     await expect.poll(() => useCartStore.getState().lines[0]?.quantity).toBe(7);
   });
+
+  it('reemplaza las líneas validándolas (revalidación)', () => {
+    useCartStore.getState().add(bujia, 2);
+    useCartStore.getState().replace([
+      { ...bujia, price: 2600, quantity: 2 },
+      { ...bujia, productId: 'p2', quantity: 0 },
+    ]);
+    expect(useCartStore.getState().lines).toEqual([{ ...bujia, price: 2600, quantity: 2 }]);
+  });
 });

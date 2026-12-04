@@ -1,0 +1,9 @@
+.full {
+  border-radius: var(--radius-full);
+  text-transform: none;
+}
+
+.icon {
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-full);
+}

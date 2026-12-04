@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { routes } from '@/shared/config';
 import { CartEmpty } from '../components/CartEmpty/CartEmpty';
@@ -7,8 +8,13 @@ import { CartSummary } from '../components/CartSummary/CartSummary';
 import { useCartPage } from '../hooks';
 import styles from './CartPage.module.css';
 
+export type CartPageProps = {
+  /** Botón de consulta por WhatsApp. Lo pone la app (módulo quote) para no acoplar el carrito a la consulta. */
+  quoteAction?: ReactNode;
+};
+
 /** /carrito: revisar y ajustar la selección antes de consultar (RF-12 a RF-16). */
-export function CartPage() {
+export function CartPage({ quoteAction }: CartPageProps) {
   const { lines, isEmpty, total, countLabel, actions } = useCartPage();
 
   return (
@@ -33,6 +39,7 @@ export function CartPage() {
             </ul>
             <div className={styles.aside}>
               <CartSummary countLabel={countLabel} total={total}>
+                {quoteAction}
                 <Link to={routes.catalog} className={styles.secondary}>
                   Seguir explorando
                 </Link>

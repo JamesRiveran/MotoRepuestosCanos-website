@@ -1,0 +1,4 @@
+.button {
+  border-radius: var(--radius-full);
+  text-transform: none;
+}

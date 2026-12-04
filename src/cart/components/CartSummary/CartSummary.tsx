@@ -6,7 +6,7 @@ import styles from './CartSummary.module.css';
 export type CartSummaryProps = {
   countLabel: string;
   total: number;
-  /** Botones del resumen (seguir explorando; la consulta por WhatsApp llega en la fase 4). */
+  /** Botones del resumen: consulta por WhatsApp y seguir explorando. */
   children?: ReactNode;
 };
 

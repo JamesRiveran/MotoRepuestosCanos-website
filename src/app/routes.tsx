@@ -7,6 +7,7 @@ import { CatalogPage } from '@/catalog';
 import { ContactPage } from '@/contact';
 import { HomePage } from '@/home';
 import { ProductDetailPage } from '@/product-detail';
+import { CartQuote, ProductQuote } from '@/quote';
 import { routes } from '@/shared/config';
 import { AdminLayout } from './layouts/AdminLayout';
 import { PublicLayout } from './layouts/PublicLayout';
@@ -20,11 +21,18 @@ export const appRoutes: RouteObject[] = [
       {
         path: routes.catalog,
         element: (
-          <CatalogPage renderProductActions={(product) => <AddToCartButton product={product} />} />
+          <CatalogPage
+            renderProductActions={(product) => (
+              <>
+                <ProductQuote product={product} variant="icon" />
+                <AddToCartButton product={product} />
+              </>
+            )}
+          />
         ),
       },
       { path: routes.productPattern, element: <ProductDetailPage /> },
-      { path: routes.cart, element: <CartPage /> },
+      { path: routes.cart, element: <CartPage quoteAction={<CartQuote />} /> },
       { path: routes.about, element: <AboutPage /> },
       { path: routes.contact, element: <ContactPage /> },
       { path: '*', element: <NotFoundPage /> },

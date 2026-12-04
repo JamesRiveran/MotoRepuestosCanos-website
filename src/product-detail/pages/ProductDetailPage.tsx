@@ -40,6 +40,7 @@ export function ProductDetailPage() {
               />
               <ProductPurchase
                 productName={product.name}
+                sku={product.sku}
                 quantity={page.quantity}
                 onQuantityChange={page.setQuantity}
                 onAdd={page.addToCart}
