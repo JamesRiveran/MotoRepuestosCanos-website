@@ -1,10 +1,7 @@
--- Requerimientos v2.0 (3-dic-2026): la publicación depende solo del interruptor del administrador (is_active).
--- El stock (positivo, cero o negativo) ya no oculta productos; stock_status queda como dato informativo.
-drop policy if exists "lectura publica activos" on public.products;
-create policy "lectura publica activos" on public.products for select
-  using (is_active or (select public.is_admin()));
-
-create or replace function public.search_products(
+-- Parámetros de filtro con nombres que no chocan con las columnas: filter_sizes y filter_colors.
+drop function if exists public.catalog_facets(text);
+drop function if exists public.search_products(text, text, text[], text[]);
+create function public.search_products(
   q text default null, category_slug text default null,
   filter_sizes text[] default null, filter_colors text[] default null)
 returns table (id uuid, sku text, name text, description text, price numeric, tax_rate numeric,
@@ -25,7 +22,7 @@ as $$
   select p.id, p.sku, p.name, p.description, p.price, p.tax_rate, p.image_path, p.size, p.colors,
          p.stock_status, p.created_at, p.updated_at
   from public.products p, term
-  where p.is_active
+  where p.is_active and p.stock_status <> 'agotado'
     and (term.t is null
          or public.f_unaccent(lower(p.name)) like '%' || term.t || '%'
          or lower(p.sku) like '%' || term.t || '%'
@@ -39,6 +36,15 @@ as $$
     and (filter_sizes is null or cardinality(filter_sizes) = 0 or p.size = any (filter_sizes))
     and (filter_colors is null or cardinality(filter_colors) = 0 or p.colors && filter_colors);
 $$;
-
-comment on column public.products.is_active is 'Interruptor del administrador: única condición de publicación (requerimientos v2.0)';
-comment on column public.products.stock_status is 'Informativo: disponible (>0), agotado (=0), posible_agotado (<0). No afecta la visibilidad';
+revoke execute on function public.search_products(text, text, text[], text[]) from public;
+grant execute on function public.search_products(text, text, text[], text[]) to anon, authenticated;
+create function public.catalog_facets(category_slug text default null)
+returns table (sizes text[], colors text[])
+language sql stable security invoker set search_path = ''
+as $$
+  with p as (select s.size, s.colors from public.search_products(null, category_slug, null, null) s)
+  select coalesce((select array_agg(distinct p.size order by p.size) from p where p.size is not null), '{}'::text[]),
+         coalesce((select array_agg(distinct c order by c) from p, unnest(p.colors) c), '{}'::text[]);
+$$;
+revoke execute on function public.catalog_facets(text) from public;
+grant execute on function public.catalog_facets(text) to anon, authenticated;
