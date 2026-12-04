@@ -1,0 +1,47 @@
+.wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background-color var(--duration-normal) var(--easing);
+}
+
+.track:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--color-brilliance);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-normal) var(--easing);
+}
+
+.on {
+  background: var(--color-success);
+}
+
+.on .thumb {
+  transform: translateX(20px);
+}
+
+.label {
+  font-size: var(--text-sm);
+}

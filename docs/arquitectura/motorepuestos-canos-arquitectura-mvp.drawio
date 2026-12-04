@@ -6,7 +6,7 @@
         <mxCell id="1" parent="0" />
 
         
-        <mxCell id="title" value="&lt;b&gt;Motorepuestos Canos — Arquitectura MVP v1.9&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Catálogo autoadministrable + carrito de cotización + consulta por WhatsApp (inventario básico manual, sin pagos) · Supabase uqcqafnyiguwrgykbqxx&lt;/font&gt; · Diseño fuente: Figma Q6wCaH2aymjr3Bfvev88MA" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;" vertex="1" parent="1">
+        <mxCell id="title" value="&lt;b&gt;Motorepuestos Canos — Arquitectura MVP v2.0&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Catálogo autoadministrable + carrito de cotización + consulta por WhatsApp (inventario básico manual, sin pagos) · Supabase uqcqafnyiguwrgykbqxx&lt;/font&gt; · Diseño fuente: Figma Q6wCaH2aymjr3Bfvev88MA" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;" vertex="1" parent="1">
           <mxGeometry x="40" y="10" width="900" height="60" as="geometry" />
         </mxCell>
 
@@ -98,7 +98,7 @@
         <mxCell id="sDb" value="&lt;b&gt;PostgreSQL 17&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;div style=&quot;text-align:left&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• products (sku con alerta de duplicados, price &gt; 0, stock decimal/negativo, tax_rate, size, colors[], stock_status, image_path NULL)&lt;br&gt;• categories (secciones Motor/Eléctrico/Chasis + Cascos, hasta 3 niveles)&lt;br&gt;• product_categories (N:M)&lt;br&gt;• tags · product_tags (N:M)&lt;br&gt;• RPC search_products(q, category_slug, filter_sizes, filter_colors) · catalog_facets · vista admin_duplicate_skus&lt;br&gt;&amp;nbsp;&amp;nbsp;→ sin tildes: nombre, SKU, descripción, etiquetas&lt;br&gt;&amp;nbsp;&amp;nbsp;→ categoría incluye subcategorías&lt;br&gt;• private.admin_emails + trigger de rol admin&lt;br&gt;• triggers: updated_at automático&lt;br&gt;• índices trigram (pg_trgm + unaccent)&lt;/font&gt;&lt;/div&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="1">
           <mxGeometry x="860" y="480" width="480" height="270" as="geometry" />
         </mxCell>
-        <mxCell id="sRls" value="&lt;b&gt;Row Level Security (RLS)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;anon → productos activos con stock ≠ 0 (negativo = posible agotado), sin leer la columna stock; relaciones solo de productos visibles&lt;br&gt;escritura (productos, relaciones, etiquetas, imágenes) solo si app_metadata.role = &#x27;admin&#x27;&lt;br&gt;categorías sin escritura por API (fase 2) · ocultar pantallas NO es seguridad&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+        <mxCell id="sRls" value="&lt;b&gt;Row Level Security (RLS)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;anon → productos con is_active (el administrador decide; el stock no oculta), sin leer la columna stock; relaciones solo de productos visibles&lt;br&gt;escritura (productos, relaciones, etiquetas, imágenes) solo si app_metadata.role = &#x27;admin&#x27;&lt;br&gt;categorías sin escritura por API (fase 2) · ocultar pantallas NO es seguridad&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
           <mxGeometry x="860" y="770" width="480" height="75" as="geometry" />
         </mxCell>
         <mxCell id="sOps" value="&lt;font style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Operación:&lt;/b&gt; proyecto uqcqafnyiguwrgykbqxx · us-east-1 · 6 migraciones versionadas + seed.sql · tipos TS generados · asesor de seguridad sin hallazgos · proyecto de producción aparte antes de publicar&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
@@ -257,7 +257,7 @@
           <mxGeometry x="460" y="640" width="340" height="80" as="geometry" />
         </mxCell>
 
-        <mxCell id="noStock" value="&lt;font style=&quot;font-size:11px&quot;&gt;&lt;b&gt;Visibilidad (RLS):&lt;/b&gt; el público ve products activos con stock ≠ 0 (stock negativo con advertencia, sin cantidad exacta), y product_categories / product_tags solo de esos productos. &lt;b&gt;MVP sin pedidos, clientes ni cotizaciones&lt;/b&gt;; fase 2: orders, customers, inventory_movements.&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+        <mxCell id="noStock" value="&lt;font style=&quot;font-size:11px&quot;&gt;&lt;b&gt;Visibilidad (RLS):&lt;/b&gt; el público ve los products que el administrador marca visibles, con cualquier stock (advertencia si es 0 o negativo, sin cantidad exacta), y product_categories / product_tags solo de esos productos. &lt;b&gt;MVP sin pedidos, clientes ni cotizaciones&lt;/b&gt;; fase 2: orders, customers, inventory_movements.&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
           <mxGeometry x="40" y="740" width="1240" height="50" as="geometry" />
         </mxCell>
 

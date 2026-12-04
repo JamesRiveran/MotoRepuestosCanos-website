@@ -6,7 +6,7 @@ Catálogo web de repuestos de moto con carrito de cotización que se envía por 
 
 1. Lee `docs/PLAN_DE_DESARROLLO.md`: la tabla **Estado** y la **Bitácora** dicen en qué fase vamos.
 2. Sigue el **protocolo de fase** del plan (rama `fase-N-nombre`, verificación, documentación, bitácora).
-3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v1.9.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
+3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.0.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
 4. Diseño: `docs/referencia-diseno/` (HTML y capturas). Si el diseño y los requerimientos no coinciden, mandan los requerimientos.
 
 Órdenes habituales del usuario: «Ejecuta la fase N» · «Continúa donde quedamos» · «Actualiza la documentación».
@@ -40,7 +40,7 @@ src/
 
 Dentro de cada módulo: `components/` (solo presentación) · `hooks/` (orquestación) · `services/` (una función por consulta a Supabase) · `model/` (tipos y reglas puras) · `pages/` · `index.ts` (API pública).
 
-Reglas de dependencia (las hace cumplir ESLint):
+Reglas de dependencia (las hace cumplir ESLint con `no-restricted-imports` en `eslint.config.js`; si se crea un módulo nuevo, agregarlo a `BUSINESS_MODULES`):
 - `components/` no llama a Supabase ni a `services/`.
 - `model/` no importa React ni Supabase.
 - Un módulo solo importa de otro a través de su `index.ts`.
@@ -58,12 +58,12 @@ Reglas de dependencia (las hace cumplir ESLint):
 ## Reglas de negocio que el código no puede romper
 
 - **Precio:** `products.price` es el precio final en colones con el impuesto que corresponda. El frontend **nunca** calcula IVA. `tax_rate` es informativo (0 = exonerado). Formatear siempre con `formatColones()` (₡, sin decimales).
-- **Publicación:** visible si `is_active` y `stock ≠ 0`. Stock negativo → visible con insignia «Podría estar agotado» (`stock_status = 'posible_agotado'`).
+- **Publicación:** la decide **solo el administrador** con `is_active`. Las existencias nunca ocultan ni publican. Advertencias según `stock_status`: `agotado` (stock 0) → «Sin existencias, consulte disponibilidad»; `posible_agotado` (negativo) → «Podría estar agotado»; `disponible` → sin advertencia.
 - **Stock:** el público **no puede leer** la columna `stock` (privilegio por columna en la base). En el sitio público usa `stock_status`; pedir `stock` como visitante devuelve error de permisos.
 - **SKU:** puede repetirse; el admin ve una alerta (`admin_duplicate_skus`). Identifica productos por `id`, nunca por SKU.
 - **Descripción:** opcional; solo la escribe el administrador. El sistema no genera descripciones.
 - **Carrito:** cantidades enteras positivas; subtotal = precio × cantidad; total = suma. Persiste en localStorage.
-- **Antes de WhatsApp:** revalidar el carrito contra la base (activo, stock ≠ 0, mismo precio). Si cambió algo, actualizar, explicar y pedir confirmación; luego el aviso de condiciones (RF-21).
+- **Antes de WhatsApp:** revalidar el carrito contra la base (sigue visible y con el mismo precio; si el stock es 0 o negativo, mostrar la advertencia). Si cambió algo, actualizar, explicar y pedir confirmación; luego el aviso de condiciones (RF-21).
 - **WhatsApp:** `https://wa.me/50685655646` con el mensaje de la sección 9. Nunca decir «solicitud enviada».
 - **Seguridad:** la protección está en RLS (`app_metadata.role = 'admin'`). Ocultar pantallas no es seguridad. La clave de servicio de Supabase **jamás** va al frontend ni al repositorio.
 - Un solo local, sin sucursales.
@@ -75,22 +75,27 @@ Detalle en `supabase/README.md`. Lo esencial:
 - RPC `search_products(q, category_slug, filter_sizes, filter_colors)`: búsqueda sin tildes; orden y paginación con PostgREST (`.order()`, `.range()`, `count: 'exact'`).
 - RPC `catalog_facets(category_slug)`: tallas y colores para filtros.
 - Bucket público `product-images` (2 MB, JPEG/PNG/WebP; escritura solo admin).
-- Tipos generados: `supabase/database.types.ts` (en la fase 1 se mueven a `src/shared/supabase/`). Si cambia el esquema, regenerarlos.
+- Tipos generados: `src/shared/supabase/database.types.ts`. Si cambia el esquema, regenerarlos con `npm run types` (requiere `npx supabase login`).
 - Cambios de esquema: **nueva migración** en `supabase/migrations/` (nunca editar las aplicadas) y actualizar `supabase/README.md`.
 
 ## Identidad visual
 
-Paleta en la sección 11 de los requerimientos. Acción primaria: Rojo Canos `#D61118` (hover `#B30E14`) con texto `#FDFDFD`. Encabezado y pie: `#1E0E0F`/negro. Enlaces y acentos: `#6A3433`. Fondos: `#FDFDFD`, `#D9E0DF`, superficie `#EEF2F1`. Texto secundario `#56615C`. Tipografías: Barlow Semi Condensed (títulos) y Barlow (texto). Contraste mínimo 4,5:1; Walrus y Femme Fatale nunca para texto sobre fondo claro. Logos en `docs/marca/`.
+Tokens en `src/styles/tokens.css` (los componentes usan solo variables). Paleta en la sección 11 de los requerimientos. Acción primaria: Rojo Canos `#D61118` (hover `#B30E14`) con texto `#FDFDFD`. Encabezado y pie: `#1E0E0F`/negro. Enlaces y acentos: `#6A3433`. Fondos: `#FDFDFD`, `#D9E0DF`, superficie `#EEF2F1`. Texto secundario `#56615C`. Tipografías: Barlow Semi Condensed (títulos) y Barlow (texto). Contraste mínimo 4,5:1; Walrus y Femme Fatale nunca para texto sobre fondo claro. Logos en `docs/marca/` y `public/logo-canos.png`: **ambos tienen texto blanco** (solo para fondo oscuro); falta una versión para fondo claro.
 
 ## Comandos (disponibles desde la fase 1)
 
 ```
+npm install        # dependencias
 npm run dev        # servidor local (http://localhost:5173)
 npm run build      # compilación de producción
 npm run lint       # ESLint, incluidas las reglas de dependencia
 npm run typecheck  # tsc --noEmit
 npm test           # Vitest
+npm run format     # Prettier
+npm run types      # regenerar tipos de Supabase
 ```
+
+Piezas compartidas ya disponibles: `@/shared/ui` (Button, IconButton, Input, Select, Checkbox, Switch, Badge, Spinner, EmptyState, Modal, Drawer, ToastProvider/useToast, cx), `@/shared/layout` (Header, Footer, MobileMenu, Logo), `@/shared/config` (env, business, routes, mainNavigation, whatsappUrl), `@/shared/format` (formatColones), `@/shared/supabase` (supabase, tipos).
 
 ## Archivos que no se suben al repositorio
 

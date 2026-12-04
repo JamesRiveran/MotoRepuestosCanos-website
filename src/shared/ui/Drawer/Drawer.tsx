@@ -1,0 +1,58 @@
+import { X } from 'lucide-react';
+import { useId, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { cx } from '../internal/cx';
+import { useDialog } from '../internal/useDialog';
+import styles from './Drawer.module.css';
+
+export type DrawerProps = {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  footer?: ReactNode;
+  /** left: menú móvil · right: carrito · bottom: filtros en móvil */
+  side?: 'left' | 'right' | 'bottom';
+  variant?: 'light' | 'dark';
+};
+
+export function Drawer({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+  side = 'right',
+  variant = 'light',
+}: DrawerProps) {
+  const titleId = useId();
+  const panelRef = useDialog<HTMLDivElement>(open, onClose);
+
+  if (!open) return null;
+
+  return createPortal(
+    <div className={styles.overlay} onMouseDown={onClose} data-testid="drawer-overlay">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={cx(styles.panel, styles[side], styles[variant])}
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <header className={styles.header}>
+          <h2 id={titleId} className={styles.title}>
+            {title}
+          </h2>
+          <button type="button" className={styles.close} aria-label="Cerrar" onClick={onClose}>
+            <X size={22} aria-hidden="true" />
+          </button>
+        </header>
+        <div className={styles.body}>{children}</div>
+        {footer && <footer className={styles.footer}>{footer}</footer>}
+      </div>
+    </div>,
+    document.body,
+  );
+}

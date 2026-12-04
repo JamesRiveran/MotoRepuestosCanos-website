@@ -3,8 +3,8 @@
 | Dato | Valor |
 |---|---|
 | Versión del plan | 1.0 — 3 de diciembre de 2026 |
-| Requerimientos | `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v1.9.md` |
-| Arquitectura | `docs/arquitectura/motorepuestos-canos-arquitectura-mvp.drawio` (v1.9) |
+| Requerimientos | `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.0.md` |
+| Arquitectura | `docs/arquitectura/motorepuestos-canos-arquitectura-mvp.drawio` (v2.0) |
 | Base de datos | Supabase `uqcqafnyiguwrgykbqxx` · `supabase/README.md` |
 | Diseño de referencia | `docs/referencia-diseno/` (HTML y capturas de las pantallas) · Figma `Q6wCaH2aymjr3Bfvev88MA` |
 | Repositorio | https://github.com/JamesRiveran/MotoRepuestosCanos-website |
@@ -31,8 +31,8 @@
 
 | Fase | Nombre | Estado | Depende de |
 |---|---|---|---|
-| 0 | Preparación del repositorio y kit de arranque | 🟡 En curso (falta el primer commit) | — |
-| 1 | Esqueleto del proyecto y sistema de diseño base | ⬜ Pendiente | 0 |
+| 0 | Preparación del repositorio y kit de arranque | ✅ Terminada | — |
+| 1 | Esqueleto del proyecto y sistema de diseño base | ✅ Terminada | 0 |
 | 2 | Catálogo público: navegación, búsqueda y filtros | ⬜ Pendiente | 1 |
 | 3 | Detalle de producto y carrito de cotización | ⬜ Pendiente | 2 |
 | 4 | Consulta por WhatsApp con revalidación | ⬜ Pendiente | 3 |
@@ -101,7 +101,7 @@ catalog/
 | un módulo de negocio | el `index.ts` de otro módulo | carpetas internas de otro módulo |
 | `shared/` | `shared/` | ningún módulo de negocio |
 
-Estas reglas se hacen cumplir con ESLint (`import/no-restricted-paths` o `eslint-plugin-boundaries`) desde la fase 1.
+Estas reglas se hacen cumplir con ESLint (`no-restricted-imports` por capa en `eslint.config.js`) desde la fase 1.
 
 ### Tecnologías
 
@@ -180,13 +180,13 @@ Estas reglas se hacen cumplir con ESLint (`import/no-restricted-paths` o `eslint
 5. Navegación por secciones (Motor, Eléctrico, Chasis, Cascos, Equipo del motociclista, Accesorios, Herramientas, Otros repuestos) y migas de pan.
 6. En Cascos: filtros por tipo (subcategoría), talla y color, con valores de `catalog_facets`.
 7. Lupa del encabezado (RF-46): panel con filtro por sección, resultados inmediatos con retardo de escritura y enlace a «Ver todos».
-8. Tarjeta de producto: imagen o imagen genérica, nombre, SKU, precio en colones, insignia «Podría estar agotado» cuando `stock_status = posible_agotado`, botón «Agregar» (se conecta en la fase 3).
+8. Tarjeta de producto: imagen o imagen genérica, nombre, SKU, precio en colones, advertencia de disponibilidad según `stock_status` (`agotado`: «Sin existencias, consulte disponibilidad»; `posible_agotado`: «Podría estar agotado»), botón «Agregar» (se conecta en la fase 3).
 9. Estados: cargando (esqueletos), sin resultados con sugerencias (RF-10), error con reintento (RNF-08).
 10. Panel de filtros en móvil (hoja inferior).
 
 **Verificación.** Pruebas de `model/` y de los hooks con servicios simulados; revisión manual en escritorio y móvil: buscar «bateria» (sin tilde), filtrar Cascos por talla S, ordenar por precio.
 
-**Criterio de terminado.** Se cumplen los criterios de la sección 14 sobre búsqueda, categorías, orden, productos ocultos con stock 0 y advertencia de stock negativo.
+**Criterio de terminado.** Se cumplen los criterios de la sección 14 sobre búsqueda, categorías, orden, productos ocultos solo por el interruptor del administrador y advertencias de stock cero o negativo.
 
 ---
 
@@ -217,7 +217,7 @@ Estas reglas se hacen cumplir con ESLint (`import/no-restricted-paths` o `eslint
 
 **Tareas**
 1. `quote/services`: `revalidateCart(ids)` consulta `products` por id y devuelve `id, sku, price, stock_status` (nunca `stock`).
-2. `quote/model`: comparación del carrito contra la base. Resultados posibles: sin cambios, precio cambiado, producto retirado o agotado (se quita), posible agotamiento (advertencia). Pruebas unitarias de cada caso.
+2. `quote/model`: comparación del carrito contra la base. Resultados posibles: sin cambios, precio cambiado, producto oculto o eliminado por el administrador (se quita), stock cero o negativo (advertencia, no se quita). Pruebas unitarias de cada caso.
 3. Flujo: botón «Consultar disponibilidad por WhatsApp» → verificando → si hubo cambios, se actualiza el carrito, se explica qué cambió y se pide confirmar de nuevo → aviso de condiciones (RF-21) → abrir WhatsApp.
 4. `quote/model`: constructores de mensaje para el carrito (sección 9.1) y para un producto (sección 9.2), y armado del enlace `https://wa.me/50685655646?text=…`.
 5. Consulta individual desde la ficha y la tarjeta, sin tocar el carrito (RF-17).
@@ -274,15 +274,15 @@ Estas reglas se hacen cumplir con ESLint (`import/no-restricted-paths` o `eslint
 **Requerimientos.** RF-23 a RF-26, RF-28 a RF-30, RF-36, RF-38, RF-42, RN-01, RN-17, RN-19.
 
 **Tareas**
-1. Listado con búsqueda, filtro por categoría y por estado (publicado, oculto, agotado, posible agotado), paginación y orden.
-2. Interruptor de visibilidad en cada fila (RF-38) con confirmación visual del cambio.
+1. Listado con búsqueda, filtro por categoría, por visibilidad (publicado u oculto) y por existencias (disponible, sin existencias, negativo), paginación y orden.
+2. Interruptor de visibilidad en cada fila (RF-38), única forma de publicar u ocultar un producto, con confirmación visual del cambio. Acción masiva para ocultar o publicar varios a la vez (clave: la carga inicial entra toda oculta y se publica por lotes, por ejemplo una categoría completa o los resultados de un filtro).
 3. Aviso de SKU duplicados (vista `admin_duplicate_skus`) con enlace a los productos involucrados; nunca se corrige solo.
 4. Formulario de producto (crear y editar): SKU, nombre, precio final, tarifa de IVA (13 % por defecto, 0 = exonerado), stock (decimal y negativo), descripción opcional, categorías (selector de árbol, varias), etiquetas (crear en línea), talla y colores (para cascos y ropa), visibilidad.
 5. Imagen: subir desde computadora, tomar foto o elegir en el móvil, y **pegar desde el portapapeles**; vista previa, validación (JPEG, PNG o WebP, máximo 2 MB, compresión en el navegador si es mayor) y reemplazo.
 6. Retirar producto con confirmación (borra el registro y su imagen).
 7. Mensajes de éxito y error honestos (RNF-08).
 
-**Verificación.** Crear, editar, ocultar, retirar; stock −1,5 muestra la advertencia en el catálogo; pegar una imagen copiada; crear un SKU repetido muestra la alerta.
+**Verificación.** Crear, editar, ocultar, retirar; stock 0 y −1,5 siguen visibles con su advertencia; un producto oculto no aparece aunque tenga existencias; pegar una imagen copiada; crear un SKU repetido muestra la alerta.
 
 **Criterio de terminado.** Criterios de la sección 14 sobre administración, descripciones, SKU duplicados e imágenes.
 
@@ -296,7 +296,7 @@ Estas reglas se hacen cumplir con ESLint (`import/no-restricted-paths` o `eslint
 
 **Tareas**
 1. Script en `scripts/import-inventory/` (Node + TypeScript) que lee `data/Inventario_1.xlsx` (local, ignorado por Git). El clasificador original en Python está en `docs/datos/clasificador/` como referencia.
-2. Por artículo: SKU, nombre, precio final (precio de venta 1 × 1,13), tarifa 13 % por defecto, stock tal cual (decimal o negativo), categoría según el clasificador, talla y colores extraídos del nombre cuando sea posible, imagen vacía, descripción vacía.
+2. Por artículo: SKU, nombre, precio final (precio de venta 1 × 1,13), tarifa 13 % por defecto, stock tal cual (decimal o negativo), **todos ocultos** (`is_active = false`; decisión del negocio, sección 21 punto 11), categoría según el clasificador, talla y colores extraídos del nombre cuando sea posible, imagen vacía, descripción vacía.
 3. El inventario se carga **completo, sea el artículo exonerado o no**; los casos de IVA no identificable, precio menor al costo y SKU duplicados se registran en un reporte para revisión, sin corregirlos.
 4. Modo de prueba (`--dry-run`) que solo genera el reporte; modo real por lotes con reintentos.
 5. Usa la clave de servicio **solo en la máquina local** (variable de entorno, nunca en el repositorio ni en el frontend).
@@ -350,6 +350,7 @@ Estas reglas se hacen cumplir con ESLint (`import/no-restricted-paths` o `eslint
 | ¿Se muestra el 8557-7350 como segundo teléfono o se elimina? | 5 | Pendiente |
 | Clasificación manual de «Otros repuestos» y tipos de casco | 8 (no bloquea la carga) | Pendiente |
 | Dominio y alojamiento | 10 | Pendiente |
+| Visibilidad inicial de los ~14.600 artículos al cargar el inventario | 8 | ✅ Resuelto: todos entran ocultos |
 
 ## Bitácora
 
@@ -357,5 +358,8 @@ Una entrada por sesión de trabajo, la más reciente arriba.
 
 | Fecha | Fase | Hecho | Pendiente / siguiente paso |
 |---|---|---|---|
-| 2026-12-03 | 0 | Kit escrito en la carpeta local: `CLAUDE.md`, `README.md`, `.gitignore`, `.gitattributes`, `.editorconfig`, `.env.example`, `docs/` (requerimientos v1.9, plan, arquitectura, referencia de diseño, marca, clasificador), `supabase/` (7 migraciones, seed, README, tipos) y `data/` (inventario, ignorado por Git). | Inicializar Git, conectar `origin`, primer commit y push a `main`; luego marcar la fase 0 como terminada. |
+| 2026-12-03 | — | Cambio de regla (requerimientos v2.0): la publicación depende solo del interruptor del administrador; stock 0 o negativo se muestra con advertencia. Migración `20261204040000_visibilidad_solo_por_administrador.sql` aplicada y probada. Tareas de las fases 2, 4, 7 y 8 ajustadas. | Resuelto el 3-dic: la carga masiva entra con todos los productos ocultos. Siguiente: revisar `npm audit` y ejecutar la fase 2. |
+| 2026-12-03 | 1 | **Fase 1 terminada.** Verificado en la máquina: `npm run lint` sin errores (se corrigió el aviso de Fast Refresh moviendo `describedBy` a su propio archivo), `npm run typecheck` sin errores, `npm test` 17 archivos y 51 pruebas en verde, `npm run build` correcto (JS 443 kB, 139 kB gzip) y `npm run dev` en http://localhost:5173. Observaciones para fases siguientes: `npm audit` reporta 3 vulnerabilidades (1 moderada, 2 críticas) por revisar; ESLint 9 está marcado como obsoleto (evaluar ESLint 10); dividir el código de `/admin` en la fase 9 para reducir el paquete; los avisos de Rollup sobre comentarios de Zod son inofensivos. | Revisar `npm audit` y ejecutar la fase 2 (catálogo). |
+| 2026-12-03 | 1 | Código de la fase 1 escrito desde el chat (sin acceso a npm): Vite + React 19 + TypeScript estricto; ESLint con reglas de dependencia entre módulos (`no-restricted-imports` por capa); Prettier; Vitest + Testing Library; `env.ts` validado con Zod; `business.ts`, `routes.ts`, `whatsappUrl`; cliente Supabase tipado (tipos movidos a `src/shared/supabase/`); `formatColones`; tokens de marca; 12 componentes en `shared/ui` con pruebas (Button, IconButton, Input, Select, Checkbox, Switch, Badge, Spinner, EmptyState, Modal, Drawer, Toast); encabezado, barra superior, menú móvil y pie de página; router con páginas provisionales por módulo, panel `/admin` separado y 404. Verificado: sintaxis de los 80 archivos, tipos de nuestro código con dependencias simuladas, `formatColones` y validación de entorno. Logos corregidos: los dos son para fondo oscuro. | En la máquina: `npm install`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, revisar `npm run dev`; corregir lo que falle; borrar `supabase/database.types.ts` y los logos con nombre antiguo; commit y marcar la fase 1 como terminada. |
+| 2026-12-03 | 0 | Primer commit hecho por el usuario (firma GPG corregida). Kit escrito en la carpeta local: `CLAUDE.md`, `README.md`, `.gitignore`, `.gitattributes`, `.editorconfig`, `.env.example`, `docs/` (requerimientos v1.9, plan, arquitectura, referencia de diseño, marca, clasificador), `supabase/` (7 migraciones, seed, README, tipos) y `data/` (inventario, ignorado por Git). | Inicializar Git, conectar `origin`, primer commit y push a `main`; luego marcar la fase 0 como terminada. |
 | 2026-12-03 | — | Plan creado. Base de datos alineada con requerimientos v1.9; diseño en Figma. | Ejecutar la fase 0. |

@@ -1,0 +1,40 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: block;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid rgb(253 253 253 / 0.12);
+  color: var(--text-inverse);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.link[aria-current='page'] {
+  color: var(--color-canos-red);
+}
+
+.contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+  color: var(--text-inverse-muted);
+}
+
+.whatsapp {
+  display: inline-flex;
+  justify-content: center;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--action-primary);
+  color: var(--action-on-primary);
+  font-weight: 700;
+  text-decoration: none;
+}

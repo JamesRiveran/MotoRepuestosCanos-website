@@ -1,0 +1,66 @@
+.iconButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing);
+}
+
+.sm {
+  width: 36px;
+  height: 36px;
+}
+
+.md {
+  width: 44px;
+  height: 44px;
+}
+
+.icon {
+  display: inline-flex;
+}
+
+.ghost {
+  color: var(--text-primary);
+}
+
+.ghost:hover {
+  background: var(--bg-surface);
+}
+
+.inverse {
+  color: var(--text-inverse);
+}
+
+.inverse:hover {
+  background: rgb(253 253 253 / 0.12);
+}
+
+.primary {
+  background: var(--action-primary);
+  color: var(--action-on-primary);
+}
+
+.primary:hover {
+  background: var(--action-primary-hover);
+}
+
+.badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background: var(--action-primary);
+  color: var(--action-on-primary);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}

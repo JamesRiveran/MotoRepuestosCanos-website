@@ -1,0 +1,41 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { Header } from './Header';
+
+function renderHeader(props: Parameters<typeof Header>[0] = {}) {
+  return render(
+    <MemoryRouter initialEntries={['/productos']}>
+      <Header {...props} />
+    </MemoryRouter>,
+  );
+}
+
+describe('Header', () => {
+  it('muestra la navegación principal y marca la página actual', () => {
+    renderHeader();
+    const nav = screen.getByRole('navigation', { name: 'Principal' });
+    expect(nav).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Productos' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('muestra el contador del carrito', () => {
+    renderHeader({ cartCount: 3 });
+    expect(screen.getByRole('link', { name: 'Carrito (3)' })).toBeInTheDocument();
+  });
+
+  it('enlaza a WhatsApp del negocio', () => {
+    renderHeader();
+    expect(screen.getByRole('link', { name: /Escribir por WhatsApp/ })).toHaveAttribute(
+      'href',
+      'https://wa.me/50600000000',
+    );
+  });
+
+  it('abre el menú móvil', async () => {
+    renderHeader();
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }));
+    expect(screen.getByRole('dialog', { name: 'Menú' })).toBeInTheDocument();
+  });
+});

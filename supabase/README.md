@@ -9,7 +9,7 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 |---|---|
 | Tablas `categories`, `products`, `product_categories`, `tags`, `product_tags` | Creadas con RLS |
 | Árbol de categorías | Secciones Motor, Eléctrico y Chasis + Cascos (Cross, Pisteros, Modulares, Abiertos, Niños, Visores) + grupos complementarios (Equipo del motociclista, Accesorios, Herramientas, Otros repuestos); hasta 3 niveles |
-| Productos de muestra | 20 (19 visibles; SKU 10455 con stock 0 queda oculto). Descripciones vacías: las registra el administrador (RN-17) |
+| Productos de muestra | 20, todos visibles (el SKU 10455 tiene stock 0 y se muestra como «agotado»). Descripciones vacías: las registra el administrador (RN-17) |
 | Etiquetas | 55 etiquetas, 66 asignaciones |
 | Bucket `product-images` | Público, 2 MB, JPEG/PNG/WebP; escritura solo admin |
 | Función `search_products(q, category_slug, filter_sizes, filter_colors)` | Sin tildes; nombre, SKU, descripción y etiquetas; incluye subcategorías a cualquier profundidad; no devuelve `stock` |
@@ -27,6 +27,7 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 5. `20261201060958_admins_autorizados.sql` — lista privada de correos admin y trigger que asigna el rol
 6. `20261201061017_admins_autorizados_comparacion_minusculas.sql` — corrección de mayúsculas en el trigger
 7. `20261204020000_requerimientos_po_v1_5.sql` — alineación con los requerimientos del PO v1.5 (stock, SKU, IVA, secciones, cascos, talla/color). Consolida tres migraciones remotas: `requerimientos_po_v1_5`, `search_products_sin_columna_stock` y `search_products_parametros_filtro`
+8. `20261204040000_visibilidad_solo_por_administrador.sql` — la publicación depende solo de `is_active`; el stock ya no oculta productos (requerimientos v2.0)
 
 `seed.sql` carga categorías y los 20 productos de muestra (ya aplicado en el proyecto).
 
@@ -37,7 +38,7 @@ Las migraciones ya están registradas en el proyecto, así que `supabase db push
 
 | Quién | Puede |
 |---|---|
-| Visitante (sin sesión) | Leer categorías, etiquetas y productos activos con stock distinto de 0 (los negativos se ven con `stock_status = 'posible_agotado'`). **No puede leer la columna `stock`** (privilegios por columna) |
+| Visitante (sin sesión) | Leer categorías, etiquetas y productos con `is_active = true`, sea cual sea su stock (`stock_status`: `disponible`, `agotado` o `posible_agotado`). **No puede leer la columna `stock`** (privilegios por columna) |
 | Usuario con sesión sin rol | Lo mismo que el visitante |
 | Admin (`app_metadata.role = 'admin'`) | Ver todos los productos; crear, editar y borrar productos, sus categorías y etiquetas; subir imágenes |
 | Categorías | Nadie las edita por API en el MVP (fase 2) |

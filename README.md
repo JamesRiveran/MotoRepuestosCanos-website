@@ -2,7 +2,7 @@
 
 Catálogo web de repuestos de moto con carrito de cotización por WhatsApp y panel de administración de productos.
 
-- **Requerimientos:** [`docs/requerimientos/`](docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v1.9.md)
+- **Requerimientos:** [`docs/requerimientos/`](docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.0.md)
 - **Plan de desarrollo (fases, estado y bitácora):** [`docs/PLAN_DE_DESARROLLO.md`](docs/PLAN_DE_DESARROLLO.md)
 - **Arquitectura:** [`docs/arquitectura/`](docs/arquitectura/) (abrir el `.drawio` con draw.io o la extensión de VS Code)
 - **Base de datos (Supabase):** [`supabase/README.md`](supabase/README.md)
@@ -15,10 +15,12 @@ React · TypeScript · Vite · Supabase (PostgreSQL, Auth, Storage).
 
 ## Puesta en marcha
 
-El proyecto se construye por fases (ver el plan). Desde la fase 1:
+Requiere Node.js 20.19 o superior (o 22.12+).
 
 ```bash
-cp .env.example .env.local   # completar si hace falta
+cp .env.example .env.local   # en PowerShell: Copy-Item .env.example .env.local
 npm install
-npm run dev
+npm run dev                  # http://localhost:5173
 ```
+
+Verificación: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
