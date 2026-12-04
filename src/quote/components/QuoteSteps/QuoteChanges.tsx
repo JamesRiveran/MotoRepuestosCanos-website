@@ -1,4 +1,3 @@
-import { AlertTriangle } from 'lucide-react';
 import { formatColones } from '@/shared/format';
 import type { CartChange } from '../../model';
 import styles from './QuoteSteps.module.css';
@@ -15,10 +14,6 @@ export type QuoteChangesProps = {
 export function QuoteChanges({ changes, total, isEmpty }: QuoteChangesProps) {
   return (
     <div>
-      <p className={styles.notice} role="alert">
-        <AlertTriangle size={20} aria-hidden="true" />
-        Actualizamos tu carrito
-      </p>
       <p className={styles.lead}>Desde que agregaste los productos hubo cambios:</p>
       <ul className={styles.changes}>
         {changes.map((change) => (
