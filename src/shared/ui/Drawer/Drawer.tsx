@@ -11,8 +11,8 @@ export type DrawerProps = {
   title: string;
   children: ReactNode;
   footer?: ReactNode;
-  /** left: menú móvil · right: carrito · bottom: filtros en móvil */
-  side?: 'left' | 'right' | 'bottom';
+  /** left: menú móvil · right: carrito · bottom: filtros en móvil · top: búsqueda */
+  side?: 'left' | 'right' | 'bottom' | 'top';
   variant?: 'light' | 'dark';
 };
 

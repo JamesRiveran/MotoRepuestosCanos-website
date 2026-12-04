@@ -87,3 +87,11 @@
   padding: var(--space-4) var(--space-5);
   border-top: 1px solid var(--border-default);
 }
+
+.top {
+  top: 0;
+  left: 0;
+  right: 0;
+  max-height: 85vh;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}

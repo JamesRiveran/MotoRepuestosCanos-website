@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildCategoryTree, findCategoryPath, isWithinHelmets, type Category } from './category-tree';
+import {
+  buildCategoryTree,
+  findCategoryPath,
+  isWithinHelmets,
+  type Category,
+} from './category-tree';
 
 const category = (
   id: string,
@@ -29,7 +34,11 @@ describe('buildCategoryTree', () => {
 
   it('anida hasta tres niveles y desempata por nombre', () => {
     const motor = tree[0]!;
-    expect(motor.children.map((n) => n.name)).toEqual(['Cigüeñal y bielas', 'Transmisión', 'Filtros']);
+    expect(motor.children.map((n) => n.name)).toEqual([
+      'Cigüeñal y bielas',
+      'Transmisión',
+      'Filtros',
+    ]);
     expect(motor.children[1]!.children.map((n) => n.slug)).toEqual(['transmision--cadenas']);
   });
 });

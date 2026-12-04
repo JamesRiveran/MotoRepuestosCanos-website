@@ -1,0 +1,41 @@
+.wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-left: var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-brilliance);
+}
+
+.wrapper:focus-within {
+  outline: 3px solid var(--focus-ring);
+  border-color: var(--focus-ring);
+}
+
+.label {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.select {
+  appearance: none;
+  min-height: 46px;
+  padding: 0 calc(var(--space-4) + 22px) 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.select:focus-visible {
+  outline: none;
+}
+
+.chevron {
+  position: absolute;
+  right: var(--space-4);
+  pointer-events: none;
+}

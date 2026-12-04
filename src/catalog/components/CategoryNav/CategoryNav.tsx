@@ -1,0 +1,68 @@
+import { useId } from 'react';
+import { Link } from 'react-router';
+import { routes } from '@/shared/config';
+import { cx } from '@/shared/ui';
+import { catalogSearch, withCategory, type CatalogFilters, type CategoryNode } from '../../model';
+import styles from './CategoryNav.module.css';
+
+export type CategoryNavProps = {
+  tree: CategoryNode[];
+  /** Ruta hasta la categoría elegida: sus niveles quedan desplegados. */
+  path: CategoryNode[];
+  filters: CatalogFilters;
+};
+
+/** Secciones → categorías → subcategorías (RF-03, RF-39, RF-40). Solo se despliega la rama elegida. */
+export function CategoryNav({ tree, path, filters }: CategoryNavProps) {
+  const titleId = useId();
+  const openIds = new Set(path.map((node) => node.id));
+
+  const linkFor = (slug: string) => ({
+    pathname: routes.catalog,
+    search: catalogSearch(withCategory(filters, slug)),
+  });
+
+  const renderNodes = (nodes: CategoryNode[], depth: number) => (
+    <ul className={cx(styles.list, depth > 0 && styles.nested)}>
+      {nodes.map((node) => {
+        const current = node.slug === filters.cat;
+        return (
+          <li key={node.id}>
+            <Link
+              to={linkFor(node.slug)}
+              preventScrollReset
+              aria-current={current ? 'page' : undefined}
+              className={cx(styles.link, current && styles.current)}
+            >
+              {node.name}
+            </Link>
+            {openIds.has(node.id) &&
+              node.children.length > 0 &&
+              renderNodes(node.children, depth + 1)}
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  return (
+    <nav aria-labelledby={titleId} className={styles.nav}>
+      <h2 id={titleId} className={styles.title}>
+        Categoría
+      </h2>
+      <ul className={styles.list}>
+        <li>
+          <Link
+            to={linkFor('')}
+            preventScrollReset
+            aria-current={filters.cat ? undefined : 'page'}
+            className={cx(styles.link, !filters.cat && styles.current)}
+          >
+            Todos los productos
+          </Link>
+        </li>
+      </ul>
+      {renderNodes(tree, 0)}
+    </nav>
+  );
+}

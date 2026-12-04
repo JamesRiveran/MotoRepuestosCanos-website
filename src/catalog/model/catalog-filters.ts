@@ -98,14 +98,20 @@ export function toggleValue(
 export function hasActiveFilters(filters: CatalogFilters): boolean {
   return Boolean(
     filters.q ||
-      filters.cat ||
-      filters.sizes.length ||
-      filters.colors.length ||
-      filters.tags.length,
+    filters.cat ||
+    filters.sizes.length ||
+    filters.colors.length ||
+    filters.tags.length,
   );
 }
 
 /** Limpia búsqueda y filtros; conserva el orden elegido. */
 export function clearFilters(filters: CatalogFilters): CatalogFilters {
   return { ...EMPTY_FILTERS, sort: filters.sort };
+}
+
+/** Consulta de la URL («?q=…» o vacía) para enlazar a una combinación de filtros. */
+export function catalogSearch(filters: CatalogFilters): string {
+  const search = filtersToSearchParams(filters).toString();
+  return search ? `?${search}` : '';
 }

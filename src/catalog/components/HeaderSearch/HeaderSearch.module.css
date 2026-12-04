@@ -1,0 +1,176 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .form {
+    flex-direction: row;
+  }
+}
+
+.scope {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding-left: var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.scope:focus-within {
+  outline: 3px solid var(--focus-ring);
+  border-color: var(--focus-ring);
+}
+
+.scopeLabel {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.scopeSelect {
+  flex: 1;
+  min-height: 50px;
+  padding-right: var(--space-3);
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+}
+
+.scopeSelect:focus-visible {
+  outline: none;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.fieldIcon {
+  position: absolute;
+  left: var(--space-4);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 var(--space-4) 0 calc(var(--space-4) + 30px);
+  border: 2px solid var(--text-primary);
+  border-radius: var(--radius-md);
+  font-size: var(--text-lg);
+}
+
+.input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 0;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+}
+
+.heading {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.suggestions,
+.list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.suggestion {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-brilliance);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.suggestion:hover {
+  background: var(--bg-surface);
+}
+
+.list {
+  flex-direction: column;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border-default);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.item:hover {
+  background: var(--bg-surface);
+}
+
+.itemText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.itemName {
+  font-weight: 700;
+}
+
+.itemSku {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.itemPrice {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.allResults {
+  align-self: flex-start;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-full);
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.allResults:hover {
+  background: var(--bg-inverse-soft);
+}
+
+.message {
+  margin: 0;
+  color: var(--text-secondary);
+}

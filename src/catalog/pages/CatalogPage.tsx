@@ -1,17 +1,101 @@
-import { Construction } from 'lucide-react';
-import { EmptyState } from '@/shared/ui';
+import { SlidersHorizontal } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { whatsappUrl } from '@/shared/config';
+import { Button, Drawer } from '@/shared/ui';
+import { ActiveFilters } from '../components/ActiveFilters/ActiveFilters';
+import { CatalogHero } from '../components/CatalogHero/CatalogHero';
+import { CatalogResults } from '../components/CatalogResults/CatalogResults';
+import { CatalogSearchBox } from '../components/CatalogSearchBox/CatalogSearchBox';
+import { NoResults } from '../components/CatalogStatus/CatalogStatus';
+import { FilterPanel } from '../components/FilterPanel/FilterPanel';
+import { SortSelect } from '../components/SortSelect/SortSelect';
+import { useCatalogPage } from '../hooks';
+import styles from './CatalogPage.module.css';
 
+/** /productos: catálogo con búsqueda, secciones, filtros, orden y paginación (fase 2). */
 export function CatalogPage() {
+  const page = useCatalogPage();
+  const { filters, search, actions } = page;
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  const goToPage = (next: number) => {
+    actions.goToPage(next);
+    resultsRef.current?.scrollIntoView({ block: 'start' });
+  };
+
+  const filterPanel = (
+    <FilterPanel
+      tree={page.tree}
+      path={page.path}
+      filters={filters}
+      facets={page.facets}
+      showSizeAndColor={page.showSizeAndColor}
+      onToggle={actions.toggle}
+    />
+  );
+
   return (
     <>
-      <title>Productos · Motorepuestos Canos</title>
-      <div className="container">
-        <EmptyState
-          icon={<Construction size={32} />}
-          title="Productos"
-          description="Catálogo con búsqueda, secciones, filtros y orden. Se construye en la fase 2 del plan de desarrollo."
-        />
+      <title>{`${page.heading} · Motorepuestos Canos`}</title>
+      <CatalogHero title={page.heading} path={page.path} countLabel={page.countLabel} />
+
+      <div className={`container ${styles.layout}`}>
+        <aside className={styles.sidebar} aria-label="Filtros">
+          {filterPanel}
+        </aside>
+
+        <div ref={resultsRef} className={styles.results}>
+          <div className={styles.toolbar}>
+            <CatalogSearchBox value={filters.q} onSearch={actions.search} />
+            <Button
+              variant="secondary"
+              className={styles.filtersButton}
+              leftIcon={<SlidersHorizontal size={18} aria-hidden="true" />}
+              aria-haspopup="dialog"
+              onClick={() => setFiltersOpen(true)}
+            >
+              Filtros{page.chips.length > 0 ? ` (${page.chips.length})` : ''}
+            </Button>
+            <SortSelect value={filters.sort} onChange={actions.sort} />
+          </div>
+
+          <ActiveFilters chips={page.chips} onChange={actions.setFilters} onClear={actions.clear} />
+
+          <CatalogResults
+            products={search.data?.items}
+            isLoading={search.isLoading}
+            isError={search.isError}
+            isUpdating={search.isFetching && !search.isLoading}
+            onRetry={() => void search.refetch()}
+            page={filters.page}
+            pageCount={page.pageCount}
+            onPageChange={goToPage}
+            empty={
+              <NoResults
+                q={filters.q}
+                canClear={page.canClear}
+                onClear={actions.clear}
+                whatsappHref={whatsappUrl()}
+              />
+            }
+          />
+        </div>
       </div>
+
+      <Drawer
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        title="Filtros"
+        side="bottom"
+        footer={
+          <Button fullWidth onClick={() => setFiltersOpen(false)}>
+            {page.countLabel ? `Ver ${page.countLabel}` : 'Ver productos'}
+          </Button>
+        }
+      >
+        {filterPanel}
+      </Drawer>
     </>
   );
 }
