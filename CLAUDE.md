@@ -97,6 +97,10 @@ npm run types      # regenerar tipos de Supabase
 
 Piezas compartidas ya disponibles: `@/shared/ui` (Button, IconButton, Input, Select, Checkbox, Switch, Badge, Spinner, EmptyState, Modal, Drawer, ToastProvider/useToast, cx), `@/shared/layout` (Header, Footer, MobileMenu, Logo), `@/shared/config` (env, business, routes, mainNavigation, whatsappUrl), `@/shared/format` (formatColones), `@/shared/supabase` (supabase, tipos).
 
+Pruebas: nunca usan la red (`src/test/setup.ts` simula `fetch`); se simulan los `services/` del módulo con `vi.mock`. `renderWithProviders` (`@/test/render`) da TanStack Query sin reintentos, router en memoria y `data-testid="location"` con la URL actual. En diálogos (`Modal`, `Drawer`), `data-autofocus` marca el elemento que recibe el foco al abrir.
+
+Catálogo (fase 2): `@/catalog` exporta `CatalogPage` y `HeaderSearch` (lupa, la monta `PublicLayout`). `ProductCard` recibe `actions` para el botón «Agregar» (fase 3) y la consulta por WhatsApp (fase 4).
+
 ## Archivos que no se suben al repositorio
 
 `.env*` (excepto `.env.example`) y `data/` (inventario del negocio con costos y proveedores; se usa localmente en la fase 8).

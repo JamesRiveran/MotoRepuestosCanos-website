@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { Drawer } from '@/shared/ui';
 import { HeaderSearchForm } from '../components/HeaderSearch/HeaderSearchForm';
@@ -23,6 +23,12 @@ function HeaderSearchDialog({ onClose }: { onClose: () => void }) {
   const search = useHeaderSearch();
   const navigate = useNavigate();
   const resultsId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const pickSuggestion = (term: string) => {
+    search.setTerm(term);
+    inputRef.current?.focus();
+  };
 
   const showAll = () => {
     onClose();
@@ -40,6 +46,7 @@ function HeaderSearchDialog({ onClose }: { onClose: () => void }) {
           onTermChange={search.setTerm}
           onSubmit={showAll}
           resultsId={resultsId}
+          inputRef={inputRef}
         />
         <HeaderSearchResults
           id={resultsId}
@@ -48,7 +55,7 @@ function HeaderSearchDialog({ onClose }: { onClose: () => void }) {
           results={search.results}
           total={search.total}
           suggestions={search.suggestions}
-          onSuggestion={search.setTerm}
+          onSuggestion={pickSuggestion}
           allResultsHref={search.allResultsHref}
           onNavigate={onClose}
           onRetry={search.retry}

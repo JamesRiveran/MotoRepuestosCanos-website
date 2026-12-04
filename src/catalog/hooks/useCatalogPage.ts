@@ -27,7 +27,8 @@ export function useCatalogPage() {
   const total = search.data?.total;
   const pageCount = totalPages(total ?? 0);
 
-  // Una página fuera de rango (URL vieja o compartida) se corrige a la última que existe
+  // Una página fuera de rango (URL vieja o compartida) se corrige: a la última si se conoce el total;
+  // si PostgREST no lo informa (rango no satisfacible), a la primera
   useEffect(() => {
     if (total !== undefined && !search.isPlaceholderData && filters.page > pageCount) {
       setFilters({ ...filters, page: pageCount }, { replace: true });

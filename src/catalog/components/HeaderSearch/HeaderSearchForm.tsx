@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react';
-import { useId, type FormEvent } from 'react';
+import { useId, type FormEvent, type Ref } from 'react';
 import styles from './HeaderSearch.module.css';
 
 export type SectionOption = { slug: string; name: string };
@@ -12,6 +12,8 @@ export type HeaderSearchFormProps = {
   onTermChange: (term: string) => void;
   /** Enter: ir a todos los resultados. */
   onSubmit: () => void;
+  /** Permite devolver el foco al campo (p. ej. al elegir una sugerencia). */
+  inputRef?: Ref<HTMLInputElement>;
   /** id de la lista de resultados que el campo controla. */
   resultsId: string;
 };
@@ -25,6 +27,7 @@ export function HeaderSearchForm({
   onTermChange,
   onSubmit,
   resultsId,
+  inputRef,
 }: HeaderSearchFormProps) {
   const selectId = useId();
   const inputId = useId();
@@ -61,6 +64,7 @@ export function HeaderSearchForm({
         <Search size={20} aria-hidden="true" className={styles.fieldIcon} />
         <input
           id={inputId}
+          ref={inputRef}
           data-autofocus
           type="search"
           enterKeyHint="search"

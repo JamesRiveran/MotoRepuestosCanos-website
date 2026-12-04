@@ -35,7 +35,7 @@ export function CatalogSearchBox({ value, onSearch }: CatalogSearchBoxProps) {
         type="search"
         enterKeyHint="search"
         autoComplete="off"
-        placeholder="Nombre, SKU, marca o modelo de moto"
+        placeholder="Buscar en el catálogo"
         className={styles.input}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
