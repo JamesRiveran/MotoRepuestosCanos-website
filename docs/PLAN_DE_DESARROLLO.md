@@ -1,0 +1,361 @@
+# Plan de desarrollo — Motorepuestos Canos (sitio web y administración)
+
+| Dato | Valor |
+|---|---|
+| Versión del plan | 1.0 — 3 de diciembre de 2026 |
+| Requerimientos | `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v1.9.md` |
+| Arquitectura | `docs/arquitectura/motorepuestos-canos-arquitectura-mvp.drawio` (v1.9) |
+| Base de datos | Supabase `uqcqafnyiguwrgykbqxx` · `supabase/README.md` |
+| Diseño de referencia | `docs/referencia-diseno/` (HTML y capturas de las pantallas) · Figma `Q6wCaH2aymjr3Bfvev88MA` |
+| Repositorio | https://github.com/JamesRiveran/MotoRepuestosCanos-website |
+| Carpeta local | `C:\Users\Laptop\Documents\motorepuestoscanos-website` |
+
+## Cómo usar este plan
+
+- **Para avanzar**, pide a Claude Code: «Ejecuta la fase N del plan de desarrollo».
+- **Para retomar** otro día o en otra sesión: «Lee el plan de desarrollo y continúa donde quedamos». La tabla **Estado** y la **Bitácora** al final dicen exactamente dónde se quedó.
+- **Una fase a la vez.** No se empieza una fase hasta que la anterior cumpla su «Criterio de terminado», salvo que se indique que pueden ir en paralelo.
+- Si durante una fase aparece algo que contradice los requerimientos, **se detiene y se pregunta**; no se inventa alcance (sección 16 de los requerimientos).
+
+### Protocolo de cada fase (lo sigue Claude Code siempre)
+
+1. Leer `CLAUDE.md`, este plan y las secciones de los requerimientos que cita la fase.
+2. Cambiar el estado de la fase a 🟡 *En curso* y crear la rama `fase-N-nombre` desde `main`.
+3. Ejecutar las tareas en orden, con commits pequeños (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
+4. Correr la verificación de la fase (`npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y lo que indique la fase).
+5. **Actualizar la documentación** que la fase haya tocado (requerimientos, README, diagrama, este plan).
+6. Marcar la fase como ✅ *Terminada*, registrar una entrada en la **Bitácora** y fusionar la rama en `main`.
+7. Si la fase queda a medias, dejarla en 🟡 y anotar en la Bitácora qué falta exactamente y cuál es el siguiente paso.
+
+## Estado
+
+| Fase | Nombre | Estado | Depende de |
+|---|---|---|---|
+| 0 | Preparación del repositorio y kit de arranque | 🟡 En curso (falta el primer commit) | — |
+| 1 | Esqueleto del proyecto y sistema de diseño base | ⬜ Pendiente | 0 |
+| 2 | Catálogo público: navegación, búsqueda y filtros | ⬜ Pendiente | 1 |
+| 3 | Detalle de producto y carrito de cotización | ⬜ Pendiente | 2 |
+| 4 | Consulta por WhatsApp con revalidación | ⬜ Pendiente | 3 |
+| 5 | Sitio corporativo: inicio, Quiénes somos y Contacto | ⬜ Pendiente | 2 (puede ir en paralelo con 3–4) |
+| 6 | Administración: acceso y protección | ⬜ Pendiente | 1 |
+| 7 | Administración: mantenimiento de productos | ⬜ Pendiente | 6 |
+| 8 | Carga masiva inicial del inventario | ⬜ Pendiente | 7 |
+| 9 | Calidad: pruebas de punta a punta, accesibilidad y rendimiento | ⬜ Pendiente | 4, 5, 7 |
+| 10 | Publicación y entrega | ⬜ Pendiente | 8, 9 |
+
+Leyenda: ⬜ Pendiente · 🟡 En curso · ✅ Terminada · ⛔ Bloqueada (anotar el motivo en la Bitácora).
+
+## Arquitectura del frontend
+
+### Principios
+
+- **Screaming architecture:** las carpetas de primer nivel nombran capacidades del negocio, no tecnologías. Al abrir `src/` se lee qué hace el sistema: catálogo, carrito, cotización, administración.
+- **Principio de responsabilidad única (SRP):** cada archivo tiene una sola razón para cambiar. Un componente pinta, un hook orquesta, un servicio habla con Supabase, una función del modelo calcula.
+- **La seguridad vive en la base de datos** (RLS); el frontend solo oculta lo que el usuario no puede usar.
+
+### Estructura
+
+```
+src/
+  app/                        → arranque: router, providers, layout raíz, página 404
+  home/                       → inicio corporativo (carrusel, beneficios, destacados, marcas)
+  about/                      → Quiénes somos
+  contact/                    → contacto y ubicación
+  catalog/                    → listado, búsqueda, secciones, filtros, cascos
+  product-detail/             → ficha del producto y consulta individual
+  cart/                       → carrito de cotización y su persistencia
+  quote/                      → revalidación y apertura de WhatsApp
+  admin-auth/                 → inicio de sesión, guardia de rol, aceptar invitación
+  admin-products/             → listado, formulario, imágenes, visibilidad, alertas de SKU
+  shared/
+    ui/                       → componentes genéricos sin reglas de negocio (Button, Modal, Badge…)
+    layout/                   → encabezado, pie de página, menú móvil
+    supabase/                 → cliente único y tipos generados
+    format/                   → formato de colones, fechas, slugs
+    config/                   → variables de entorno validadas y datos del negocio
+  styles/                     → tokens (paleta, tipografía, espaciado) y estilos globales
+scripts/
+  import-inventory/           → carga masiva inicial (fase 8), se ejecuta en la máquina, nunca en el navegador
+```
+
+Cada módulo de negocio repite la misma forma interna:
+
+```
+catalog/
+  components/   → presentación pura: recibe props, no llama a Supabase
+  hooks/        → orquestación: combina servicios, estado y reglas (useCatalogSearch)
+  services/     → acceso a datos: una función por consulta (searchProducts, getFacets)
+  model/        → tipos y reglas puras, sin React ni Supabase (fáciles de probar)
+  pages/        → páginas que conectan hooks con componentes
+  index.ts      → API pública del módulo; lo demás es privado
+```
+
+### Reglas de dependencia
+
+| Desde | Puede importar | No puede importar |
+|---|---|---|
+| `components/` | `model/`, `shared/ui`, `shared/format` | `services/`, Supabase |
+| `hooks/` | `services/`, `model/`, `shared/` | componentes de otro módulo |
+| `services/` | `shared/supabase`, `model/` | React |
+| `model/` | nada (o `shared/format`) | React, Supabase |
+| un módulo de negocio | el `index.ts` de otro módulo | carpetas internas de otro módulo |
+| `shared/` | `shared/` | ningún módulo de negocio |
+
+Estas reglas se hacen cumplir con ESLint (`import/no-restricted-paths` o `eslint-plugin-boundaries`) desde la fase 1.
+
+### Tecnologías
+
+| Necesidad | Elección | Motivo |
+|---|---|---|
+| Base | React + TypeScript (estricto) + Vite | Definido en los requerimientos. |
+| Rutas | React Router | `/`, `/productos`, `/productos/:id`, `/carrito`, `/nosotros`, `/contacto`, `/admin/*`. |
+| Datos del servidor | TanStack Query | Caché, reintentos y estados de carga sin código repetido. |
+| Carrito | Zustand con `persist` (localStorage) | Estado pequeño, persistente y fácil de probar. |
+| Formularios | React Hook Form + Zod | Validación declarativa y reutilizable. |
+| Estilos | CSS Modules + variables CSS (tokens) | Un archivo de estilos por componente; la paleta en un solo lugar. |
+| Pruebas | Vitest + Testing Library; Playwright en la fase 9 | Unitarias para `model/` y `hooks/`, de punta a punta para los flujos. |
+| Calidad | ESLint, Prettier, `tsc --noEmit` | Se ejecutan en cada fase. |
+
+### Convenciones
+
+- Código e identificadores en **inglés**; textos visibles y documentación en **español**.
+- Componentes en `PascalCase.tsx` con su `PascalCase.module.css`; hooks `useAlgo.ts`; servicios `verbo-sustantivo.ts`.
+- Ningún componente supera ~150 líneas; si crece, se divide.
+- Precios siempre con `formatColones()`; nunca se calcula IVA en el frontend (el precio ya es final).
+- El público nunca pide la columna `stock`; usa `stock_status`.
+- Textos del negocio (teléfono, dirección, redes) en `shared/config/business.ts`, no repartidos por el código.
+
+---
+
+## Fase 0 — Preparación del repositorio y kit de arranque
+
+**Objetivo.** Dejar la carpeta lista para que Claude Code trabaje con todo el contexto.
+
+**Tareas**
+1. Crear la carpeta del proyecto e inicializar Git (`main`) con `origin` = https://github.com/JamesRiveran/MotoRepuestosCanos-website.git.
+2. Copiar `docs/` (requerimientos v1.9, diagrama, este plan, referencia de diseño en HTML) y `supabase/` (migraciones, seed, README).
+3. Escribir `CLAUDE.md` con: resumen del negocio, arquitectura y reglas de dependencia, convenciones, comandos, reglas de negocio críticas (stock, IVA, WhatsApp, seguridad) y el protocolo de fases.
+4. Crear `.env.example` (URL de Supabase, clave publicable, número de WhatsApp, bucket) y `.gitignore` (incluye `.env*` excepto el ejemplo).
+5. Crear el repositorio remoto (GitHub) si se desea.
+
+**Criterio de terminado.** La carpeta contiene `CLAUDE.md`, `docs/`, `supabase/` y `.env.example`; Git tiene el primer commit.
+
+---
+
+## Fase 1 — Esqueleto del proyecto y sistema de diseño base
+
+**Objetivo.** Proyecto que arranca, con herramientas de calidad, tokens de marca y componentes base.
+
+**Requerimientos.** RF-45, sección 11 (identidad visual), RNF-01, RNF-09.
+
+**Tareas**
+1. Crear el proyecto con Vite (React + TypeScript), configurar TypeScript estricto y alias `@/`.
+2. Instalar y configurar ESLint (con reglas de dependencia entre módulos), Prettier, Vitest y Testing Library. Scripts: `dev`, `build`, `preview`, `lint`, `typecheck`, `test`.
+3. `shared/config/env.ts`: leer y validar las variables con Zod; error claro si falta alguna.
+4. Mover `supabase/database.types.ts` a `src/shared/supabase/` y crear `client.ts`: cliente único tipado. Agregar el script `npm run types` que los regenere con la CLI de Supabase.
+5. `styles/tokens.css`: paleta (sección 11), Rojo Canos como acción, colores de apoyo, tipografías Barlow y Barlow Semi Condensed, espaciados, radios y sombras.
+6. Componentes en `shared/ui`: Button (primario, secundario, fantasma), IconButton, Input, Select, Checkbox, Switch, Badge, Modal, Drawer, Spinner, EmptyState, Toast. Cada uno con prueba básica.
+7. `shared/layout`: esqueleto del encabezado, pie de página y menú móvil (contenido real en las fases 2 y 5).
+8. Router con rutas vacías para todas las páginas y la página 404.
+9. TanStack Query y proveedor de notificaciones en `app/`.
+10. Logotipo en `public/` desde `docs/marca/` (versión recortada sin teléfono mientras llega el definitivo).
+
+**Verificación.** `npm run lint && npm run typecheck && npm test && npm run build`; `npm run dev` muestra el layout con navegación entre rutas vacías.
+
+**Criterio de terminado.** Todo lo anterior pasa sin errores y los componentes base respetan los contrastes de la sección 11.3.
+
+---
+
+## Fase 2 — Catálogo público: navegación, búsqueda y filtros
+
+**Objetivo.** El cliente encuentra productos por sección, categoría, texto y filtros.
+
+**Requerimientos.** RF-01 a RF-10, RF-32, RF-39, RF-40, RF-41, RF-46, RF-47, RN-02, RN-03, RN-14.
+
+**Tareas**
+1. `catalog/services`: `searchProducts` (RPC `search_products` con orden, paginación y conteo), `getCategoryTree`, `getFacets` (RPC `catalog_facets`), `getProductImageUrl`.
+2. `catalog/model`: árbol de categorías (secciones → categorías → subcategorías), estado de filtros, opciones de orden, `stockStatus` → etiqueta y advertencia.
+3. Filtros sincronizados con la URL (`?q=&cat=&orden=&talla=&color=&pagina=`) para poder compartir y volver atrás.
+4. Página `/productos`: rejilla de tarjetas, orden (precio ↑↓, nombre, más recientes), paginación, contador de resultados, chips de filtros activos y botón «Limpiar».
+5. Navegación por secciones (Motor, Eléctrico, Chasis, Cascos, Equipo del motociclista, Accesorios, Herramientas, Otros repuestos) y migas de pan.
+6. En Cascos: filtros por tipo (subcategoría), talla y color, con valores de `catalog_facets`.
+7. Lupa del encabezado (RF-46): panel con filtro por sección, resultados inmediatos con retardo de escritura y enlace a «Ver todos».
+8. Tarjeta de producto: imagen o imagen genérica, nombre, SKU, precio en colones, insignia «Podría estar agotado» cuando `stock_status = posible_agotado`, botón «Agregar» (se conecta en la fase 3).
+9. Estados: cargando (esqueletos), sin resultados con sugerencias (RF-10), error con reintento (RNF-08).
+10. Panel de filtros en móvil (hoja inferior).
+
+**Verificación.** Pruebas de `model/` y de los hooks con servicios simulados; revisión manual en escritorio y móvil: buscar «bateria» (sin tilde), filtrar Cascos por talla S, ordenar por precio.
+
+**Criterio de terminado.** Se cumplen los criterios de la sección 14 sobre búsqueda, categorías, orden, productos ocultos con stock 0 y advertencia de stock negativo.
+
+---
+
+## Fase 3 — Detalle de producto y carrito de cotización
+
+**Objetivo.** Ver la ficha de un producto y armar una cotización que persiste.
+
+**Requerimientos.** RF-02, RF-11 a RF-16, RF-18, RN-06, RN-07.
+
+**Tareas**
+1. `product-detail`: página `/productos/:id` con imagen, nombre, SKU, precio, descripción (o nada si el administrador no la ha registrado), categorías, etiquetas y advertencia de agotamiento.
+2. `cart/model`: funciones puras `addItem`, `updateQuantity`, `removeItem`, `subtotal`, `total`, validación de cantidades enteras positivas. Pruebas unitarias completas.
+3. `cart/store`: Zustand con persistencia en localStorage (clave versionada `canos-cart-v1`), guardando id, SKU, nombre, precio e imagen de cada línea.
+4. Contador del carrito en el encabezado y aviso al agregar.
+5. Página `/carrito` (y panel lateral opcional): líneas con cantidad editable, subtotales, total estimado, leyenda de condiciones (sección 9) y estado vacío.
+
+**Verificación.** Pruebas del modelo (sumas, cantidades inválidas, duplicados del mismo producto); recargar y cerrar el navegador conserva el carrito.
+
+**Criterio de terminado.** Los criterios de la sección 14 sobre carrito y persistencia se cumplen.
+
+---
+
+## Fase 4 — Consulta por WhatsApp con revalidación
+
+**Objetivo.** Enviar la consulta a WhatsApp con datos vigentes y sin prometer nada.
+
+**Requerimientos.** RF-17 a RF-21, RF-33, RN-09, RN-10, sección 9.
+
+**Tareas**
+1. `quote/services`: `revalidateCart(ids)` consulta `products` por id y devuelve `id, sku, price, stock_status` (nunca `stock`).
+2. `quote/model`: comparación del carrito contra la base. Resultados posibles: sin cambios, precio cambiado, producto retirado o agotado (se quita), posible agotamiento (advertencia). Pruebas unitarias de cada caso.
+3. Flujo: botón «Consultar disponibilidad por WhatsApp» → verificando → si hubo cambios, se actualiza el carrito, se explica qué cambió y se pide confirmar de nuevo → aviso de condiciones (RF-21) → abrir WhatsApp.
+4. `quote/model`: constructores de mensaje para el carrito (sección 9.1) y para un producto (sección 9.2), y armado del enlace `https://wa.me/50685655646?text=…`.
+5. Consulta individual desde la ficha y la tarjeta, sin tocar el carrito (RF-17).
+6. Nunca mostrar «solicitud enviada»: la última pantalla dice que WhatsApp se abrió y que el envío lo hace el cliente.
+
+**Verificación.** Pruebas del modelo; prueba manual cambiando un precio y desactivando un producto en Supabase con el carrito abierto.
+
+**Criterio de terminado.** Los criterios de la sección 14 sobre revalidación, WhatsApp y no confirmar compras se cumplen.
+
+---
+
+## Fase 5 — Sitio corporativo: inicio, Quiénes somos y Contacto
+
+**Objetivo.** Presencia institucional del negocio.
+
+**Requerimientos.** RF-43, RF-44, RF-48, RF-49, RF-50.
+
+**Tareas**
+1. `shared/config/business.ts`: nombre, WhatsApp, dirección, horario, redes sociales, coordenadas del mapa. Los datos que falten quedan marcados como pendientes y se muestran sin inventar información.
+2. Encabezado completo: barra superior de contacto y redes, navegación (Inicio, Productos, Nosotros, Contacto), lupa, carrito y WhatsApp; menú móvil.
+3. Inicio: carrusel accesible (pausa, teclado), beneficios, secciones destacadas (incluida Cascos), recién agregados (orden por fecha), «Cómo funciona», marcas, resumen de Quiénes somos y Contacto.
+4. Páginas `/nosotros` y `/contacto` (mapa con enlace a Google Maps, sin formularios que pidan datos personales).
+5. Pie de página completo.
+
+**Bloqueo posible.** Contenido institucional pendiente (dirección, horario, redes, texto de Quiénes somos, fotos, ubicación). Si no ha llegado, la fase se termina con los espacios preparados y se anota en la Bitácora.
+
+**Criterio de terminado.** RF-43, RF-44 y RF-48 a RF-50 se cumplen con el contenido disponible.
+
+---
+
+## Fase 6 — Administración: acceso y protección
+
+**Objetivo.** Solo los administradores entran a `/admin`.
+
+**Requerimientos.** RF-22, RF-34, RF-35, RN-15, RNF-10, sección 10.
+
+**Tareas**
+1. `admin-auth/services`: iniciar sesión, cerrar sesión, sesión actual, rol desde `app_metadata.role`.
+2. Página `/admin/login` (correo y contraseña, sin enlace de registro) y mensaje de acceso denegado para cuentas sin rol.
+3. Página para aceptar la invitación y definir la contraseña (`/admin/definir-clave`), y recuperación de contraseña.
+4. Guardia de rutas `RequireAdmin` y layout administrativo (barra lateral en escritorio, menú en móvil).
+5. Configurar en Supabase la URL del sitio y las URL de redirección para desarrollo (`http://localhost:5173`).
+
+**Verificación.** Probar con una cuenta de prueba sin rol (acceso denegado) y con una cuenta admin; una petición directa a la API sin rol no puede escribir.
+
+**Criterio de terminado.** Criterios de la sección 14 sobre `/admin`, registro público y API protegida.
+
+---
+
+## Fase 7 — Administración: mantenimiento de productos
+
+**Objetivo.** El administrador mantiene el catálogo sin ayuda técnica.
+
+**Requerimientos.** RF-23 a RF-26, RF-28 a RF-30, RF-36, RF-38, RF-42, RN-01, RN-17, RN-19.
+
+**Tareas**
+1. Listado con búsqueda, filtro por categoría y por estado (publicado, oculto, agotado, posible agotado), paginación y orden.
+2. Interruptor de visibilidad en cada fila (RF-38) con confirmación visual del cambio.
+3. Aviso de SKU duplicados (vista `admin_duplicate_skus`) con enlace a los productos involucrados; nunca se corrige solo.
+4. Formulario de producto (crear y editar): SKU, nombre, precio final, tarifa de IVA (13 % por defecto, 0 = exonerado), stock (decimal y negativo), descripción opcional, categorías (selector de árbol, varias), etiquetas (crear en línea), talla y colores (para cascos y ropa), visibilidad.
+5. Imagen: subir desde computadora, tomar foto o elegir en el móvil, y **pegar desde el portapapeles**; vista previa, validación (JPEG, PNG o WebP, máximo 2 MB, compresión en el navegador si es mayor) y reemplazo.
+6. Retirar producto con confirmación (borra el registro y su imagen).
+7. Mensajes de éxito y error honestos (RNF-08).
+
+**Verificación.** Crear, editar, ocultar, retirar; stock −1,5 muestra la advertencia en el catálogo; pegar una imagen copiada; crear un SKU repetido muestra la alerta.
+
+**Criterio de terminado.** Criterios de la sección 14 sobre administración, descripciones, SKU duplicados e imágenes.
+
+---
+
+## Fase 8 — Carga masiva inicial del inventario
+
+**Objetivo.** Publicar el inventario real con un script que se ejecuta una vez.
+
+**Requerimientos.** RF-37, sección 15.2, sección 21 (punto 8).
+
+**Tareas**
+1. Script en `scripts/import-inventory/` (Node + TypeScript) que lee `data/Inventario_1.xlsx` (local, ignorado por Git). El clasificador original en Python está en `docs/datos/clasificador/` como referencia.
+2. Por artículo: SKU, nombre, precio final (precio de venta 1 × 1,13), tarifa 13 % por defecto, stock tal cual (decimal o negativo), categoría según el clasificador, talla y colores extraídos del nombre cuando sea posible, imagen vacía, descripción vacía.
+3. El inventario se carga **completo, sea el artículo exonerado o no**; los casos de IVA no identificable, precio menor al costo y SKU duplicados se registran en un reporte para revisión, sin corregirlos.
+4. Modo de prueba (`--dry-run`) que solo genera el reporte; modo real por lotes con reintentos.
+5. Usa la clave de servicio **solo en la máquina local** (variable de entorno, nunca en el repositorio ni en el frontend).
+6. Reporte final: insertados, omitidos, advertencias.
+
+**Verificación.** Primero contra una rama de Supabase o con `--dry-run`; luego en producción. Conteos coinciden con el Excel.
+
+**Criterio de terminado.** Inventario cargado y reporte entregado al negocio.
+
+---
+
+## Fase 9 — Calidad: pruebas de punta a punta, accesibilidad y rendimiento
+
+**Objetivo.** Comprobar los criterios de aceptación antes de publicar.
+
+**Requerimientos.** Sección 14 completa, RNF-01 a RNF-09.
+
+**Tareas**
+1. Pruebas Playwright de los flujos: buscar → agregar → modificar → revalidar → WhatsApp; consulta individual; login admin → crear producto → verlo en el catálogo.
+2. Accesibilidad: navegación con teclado, foco visible, etiquetas, contraste (sección 11.3); revisión con Lighthouse o axe.
+3. Rendimiento: imágenes con tamaño y carga diferida, división de código para `/admin`, Lighthouse móvil ≥ 85 en rendimiento.
+4. Revisión en móvil (375 px), tableta y escritorio; Chrome, Safari y Firefox.
+5. Metadatos básicos (título, descripción, Open Graph, favicon).
+
+**Criterio de terminado.** Todas las casillas de la sección 14 marcadas y pruebas en verde.
+
+---
+
+## Fase 10 — Publicación y entrega
+
+**Objetivo.** Sitio público con dominio y administradores activos.
+
+**Tareas**
+1. Elegir el alojamiento (Vercel, Netlify o Cloudflare Pages) y conectar el repositorio con despliegue automático desde `main`.
+2. Variables de entorno de producción y regla de reescritura para rutas de la SPA.
+3. Configurar el dominio (pendiente del negocio) y HTTPS.
+4. En Supabase: URL del sitio y URL de redirección de producción.
+5. Invitar a los administradores (picadof202@gmail.com y james.rivera.nunez@gmail.com) y acompañar su primer ingreso.
+6. Prueba de humo en producción y entrega de una guía corta de uso del panel.
+
+**Criterio de terminado.** Sitio público en el dominio, administradores con acceso y el PO valida la sección 14.
+
+---
+
+## Pendientes del negocio que pueden bloquear fases
+
+| Pendiente | Bloquea | Estado |
+|---|---|---|
+| Logotipo final (SVG o PNG transparente, variante para fondo claro) | 1 (se usa recorte provisional), 10 | Pendiente |
+| Dirección, horario, redes sociales, texto de Quiénes somos, fotos y ubicación del mapa | 5 | Pendiente |
+| ¿Se muestra el 8557-7350 como segundo teléfono o se elimina? | 5 | Pendiente |
+| Clasificación manual de «Otros repuestos» y tipos de casco | 8 (no bloquea la carga) | Pendiente |
+| Dominio y alojamiento | 10 | Pendiente |
+
+## Bitácora
+
+Una entrada por sesión de trabajo, la más reciente arriba.
+
+| Fecha | Fase | Hecho | Pendiente / siguiente paso |
+|---|---|---|---|
+| 2026-12-03 | 0 | Kit escrito en la carpeta local: `CLAUDE.md`, `README.md`, `.gitignore`, `.gitattributes`, `.editorconfig`, `.env.example`, `docs/` (requerimientos v1.9, plan, arquitectura, referencia de diseño, marca, clasificador), `supabase/` (7 migraciones, seed, README, tipos) y `data/` (inventario, ignorado por Git). | Inicializar Git, conectar `origin`, primer commit y push a `main`; luego marcar la fase 0 como terminada. |
+| 2026-12-03 | — | Plan creado. Base de datos alineada con requerimientos v1.9; diseño en Figma. | Ejecutar la fase 0. |

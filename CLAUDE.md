@@ -1,0 +1,97 @@
+# CLAUDE.md — Motorepuestos Canos (sitio web y administración)
+
+Catálogo web de repuestos de moto con carrito de cotización que se envía por WhatsApp, y un panel `/admin` para mantener productos. **No es una tienda en línea**: no cobra, no reserva y no descuenta inventario.
+
+## Antes de trabajar
+
+1. Lee `docs/PLAN_DE_DESARROLLO.md`: la tabla **Estado** y la **Bitácora** dicen en qué fase vamos.
+2. Sigue el **protocolo de fase** del plan (rama `fase-N-nombre`, verificación, documentación, bitácora).
+3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v1.9.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
+4. Diseño: `docs/referencia-diseno/` (HTML y capturas). Si el diseño y los requerimientos no coinciden, mandan los requerimientos.
+
+Órdenes habituales del usuario: «Ejecuta la fase N» · «Continúa donde quedamos» · «Actualiza la documentación».
+
+## Documentación siempre al día
+
+Cada cambio que afecte requerimientos, arquitectura, base de datos o el plan se refleja en el mismo trabajo:
+requerimientos (nueva versión con fila en el historial), `docs/arquitectura/*.drawio`, `supabase/README.md`, `docs/PLAN_DE_DESARROLLO.md` (estado y bitácora) y este archivo si cambian reglas o comandos.
+
+## Stack
+
+React + TypeScript (estricto) + Vite · React Router · TanStack Query · Zustand (carrito, con `persist`) · React Hook Form + Zod · CSS Modules + variables CSS · Vitest + Testing Library · Playwright (fase 9) · Supabase (Postgres, Auth, Storage).
+
+## Arquitectura: screaming architecture + responsabilidad única
+
+Las carpetas de `src/` nombran capacidades del negocio:
+
+```
+src/
+  app/            router, providers, layout raíz, 404
+  home/ about/ contact/
+  catalog/        listado, búsqueda, secciones, filtros, cascos
+  product-detail/
+  cart/           carrito y persistencia
+  quote/          revalidación y WhatsApp
+  admin-auth/     login, guardia de rol, invitación
+  admin-products/ listado, formulario, imágenes, visibilidad, SKU duplicados
+  shared/         ui/ layout/ supabase/ format/ config/
+  styles/         tokens.css y globales
+```
+
+Dentro de cada módulo: `components/` (solo presentación) · `hooks/` (orquestación) · `services/` (una función por consulta a Supabase) · `model/` (tipos y reglas puras) · `pages/` · `index.ts` (API pública).
+
+Reglas de dependencia (las hace cumplir ESLint):
+- `components/` no llama a Supabase ni a `services/`.
+- `model/` no importa React ni Supabase.
+- Un módulo solo importa de otro a través de su `index.ts`.
+- `shared/` nunca importa módulos de negocio.
+- Un archivo, una responsabilidad; componentes de ~150 líneas como máximo.
+
+## Convenciones
+
+- Identificadores en inglés; textos de la interfaz, comentarios y documentación en español.
+- `PascalCase.tsx` + `PascalCase.module.css`; hooks `useX.ts`; servicios `verbo-sustantivo.ts`.
+- Commits convencionales: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`.
+- Datos del negocio (WhatsApp, dirección, redes) solo en `src/shared/config/business.ts`.
+- Variables de entorno validadas en `src/shared/config/env.ts`; nunca se leen sueltas.
+
+## Reglas de negocio que el código no puede romper
+
+- **Precio:** `products.price` es el precio final en colones con el impuesto que corresponda. El frontend **nunca** calcula IVA. `tax_rate` es informativo (0 = exonerado). Formatear siempre con `formatColones()` (₡, sin decimales).
+- **Publicación:** visible si `is_active` y `stock ≠ 0`. Stock negativo → visible con insignia «Podría estar agotado» (`stock_status = 'posible_agotado'`).
+- **Stock:** el público **no puede leer** la columna `stock` (privilegio por columna en la base). En el sitio público usa `stock_status`; pedir `stock` como visitante devuelve error de permisos.
+- **SKU:** puede repetirse; el admin ve una alerta (`admin_duplicate_skus`). Identifica productos por `id`, nunca por SKU.
+- **Descripción:** opcional; solo la escribe el administrador. El sistema no genera descripciones.
+- **Carrito:** cantidades enteras positivas; subtotal = precio × cantidad; total = suma. Persiste en localStorage.
+- **Antes de WhatsApp:** revalidar el carrito contra la base (activo, stock ≠ 0, mismo precio). Si cambió algo, actualizar, explicar y pedir confirmación; luego el aviso de condiciones (RF-21).
+- **WhatsApp:** `https://wa.me/50685655646` con el mensaje de la sección 9. Nunca decir «solicitud enviada».
+- **Seguridad:** la protección está en RLS (`app_metadata.role = 'admin'`). Ocultar pantallas no es seguridad. La clave de servicio de Supabase **jamás** va al frontend ni al repositorio.
+- Un solo local, sin sucursales.
+
+## Base de datos (Supabase `uqcqafnyiguwrgykbqxx`)
+
+Detalle en `supabase/README.md`. Lo esencial:
+- Tablas: `products`, `categories` (árbol: secciones → categorías → subcategorías), `product_categories`, `tags`, `product_tags`.
+- RPC `search_products(q, category_slug, filter_sizes, filter_colors)`: búsqueda sin tildes; orden y paginación con PostgREST (`.order()`, `.range()`, `count: 'exact'`).
+- RPC `catalog_facets(category_slug)`: tallas y colores para filtros.
+- Bucket público `product-images` (2 MB, JPEG/PNG/WebP; escritura solo admin).
+- Tipos generados: `supabase/database.types.ts` (en la fase 1 se mueven a `src/shared/supabase/`). Si cambia el esquema, regenerarlos.
+- Cambios de esquema: **nueva migración** en `supabase/migrations/` (nunca editar las aplicadas) y actualizar `supabase/README.md`.
+
+## Identidad visual
+
+Paleta en la sección 11 de los requerimientos. Acción primaria: Rojo Canos `#D61118` (hover `#B30E14`) con texto `#FDFDFD`. Encabezado y pie: `#1E0E0F`/negro. Enlaces y acentos: `#6A3433`. Fondos: `#FDFDFD`, `#D9E0DF`, superficie `#EEF2F1`. Texto secundario `#56615C`. Tipografías: Barlow Semi Condensed (títulos) y Barlow (texto). Contraste mínimo 4,5:1; Walrus y Femme Fatale nunca para texto sobre fondo claro. Logos en `docs/marca/`.
+
+## Comandos (disponibles desde la fase 1)
+
+```
+npm run dev        # servidor local (http://localhost:5173)
+npm run build      # compilación de producción
+npm run lint       # ESLint, incluidas las reglas de dependencia
+npm run typecheck  # tsc --noEmit
+npm test           # Vitest
+```
+
+## Archivos que no se suben al repositorio
+
+`.env*` (excepto `.env.example`) y `data/` (inventario del negocio con costos y proveedores; se usa localmente en la fase 8).

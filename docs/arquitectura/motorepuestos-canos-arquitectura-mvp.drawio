@@ -1,0 +1,291 @@
+<mxfile host="app.diagrams.net" agent="Claude" version="24.0.0">
+  <diagram id="arq-mvp" name="Arquitectura MVP">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1150" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        
+        <mxCell id="title" value="&lt;b&gt;Motorepuestos Canos — Arquitectura MVP v1.9&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Catálogo autoadministrable + carrito de cotización + consulta por WhatsApp (inventario básico manual, sin pagos) · Supabase uqcqafnyiguwrgykbqxx&lt;/font&gt; · Diseño fuente: Figma Q6wCaH2aymjr3Bfvev88MA" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="900" height="60" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="actCliente" value="Cliente&lt;br&gt;(móvil / tablet / PC)&lt;br&gt;sin registro" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="80" y="260" width="40" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="actAdmin" value="Administrador&lt;br&gt;del catálogo" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="80" y="680" width="40" height="70" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="hosting" value="&lt;b&gt;Hosting estático + CDN&lt;/b&gt;&lt;br&gt;Vercel / Netlify / Cloudflare Pages&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Build Vite → SPA (HTML/JS/CSS) · HTTPS · dominio propio · rewrite de rutas a index.html&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="200" y="85" width="560" height="60" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="browser" value="Navegador del usuario — SPA única (React + TypeScript + Vite + React Router)" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="170" width="560" height="820" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="grpPublic" value="Sitio público  ( / )  — inicio corporativo, productos, carrito" style="swimlane;whiteSpace=wrap;html=1;startSize=26;fillColor=#ffffff;strokeColor=#6c8ebf;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="215" width="520" height="340" as="geometry" />
+        </mxCell>
+        <mxCell id="pCatalogo" value="&lt;b&gt;Inicio corporativo y encabezado&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;carrusel · Nosotros · Contacto · redes · dos sucursales · RF-43, 44, 48..50&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="235" y="255" width="235" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="pBusqueda" value="&lt;b&gt;Lupa + filtros del catálogo&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;nombre · SKU · descripción · etiquetas · sección/categoría&lt;br&gt;marca/modelo · cascos: talla, color, tipo · RF-05..10, 41, 46, 47&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="490" y="255" width="235" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="pDetalle" value="&lt;b&gt;Detalle de producto&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;nombre, SKU, precio, descripción, imagen&lt;br&gt;imagen genérica si no tiene foto · botón «Consultar por WhatsApp» · RF-02, 17&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="235" y="325" width="235" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="pCarrito" value="&lt;b&gt;Carrito de cotización&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;estado global (Zustand) persistido en localStorage&lt;br&gt;se conserva al cerrar el navegador · cantidades enteras &amp;gt; 0 · subtotal · total · RF-11..16&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="490" y="325" width="235" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="pAviso" value="&lt;b&gt;Aviso previo (modal)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;«no confirma disponibilidad, reserva ni compra» · RF-21&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="235" y="400" width="235" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="pWa" value="&lt;b&gt;Generador de mensaje WhatsApp&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;función pura: carrito | producto → texto&lt;br&gt;https://wa.me/50685655646?text=encodeURIComponent(...)&lt;br&gt;precios en ₡ (IVA incluido)&lt;br&gt;valida carrito no vacío · RF-18..20&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="490" y="400" width="235" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="pRevalida" value="&lt;b&gt;Revalidación en BD antes de abrir WhatsApp&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;consulta por SKU: producto activo · precio vigente · stock &amp;gt; 0 y cantidad ≤ stock&lt;br&gt;si algo cambió se actualiza el carrito y se avisa antes de continuar · la consulta NO descuenta stock&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="235" y="475" width="490" height="65" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="grpAdmin" value="Panel administrativo  ( /admin )  — mismo build, carga diferida (lazy)" style="swimlane;whiteSpace=wrap;html=1;startSize=26;fillColor=#ffffff;strokeColor=#d79b00;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="580" width="520" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="aGuard" value="&lt;b&gt;Login (correo + contraseña) + guard por rol&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;solo si el JWT trae role = admin se muestran las pantallas /admin; si no, acceso denegado&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="235" y="620" width="490" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="aProductos" value="&lt;b&gt;Productos (CRUD) — único módulo MVP&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;listar · crear · editar · retirar · &lt;b&gt;stock&lt;/b&gt;&lt;br&gt;precio en ₡ con IVA incluido · ajuste manual de existencias&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="235" y="680" width="235" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="aCategorias" value="&lt;b&gt;CRUD de categorías — FASE 2&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;MVP: árbol inicial cargado por seed SQL;&lt;br&gt;en el producto solo se asignan&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#777777;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="490" y="680" width="235" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="aEtiquetas" value="&lt;b&gt;Categorías y etiquetas en el formulario&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;selección múltiple · etiquetas se crean en línea · RF-25, 28&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="235" y="750" width="235" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="aImagen" value="&lt;b&gt;Imagen del producto&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;compresión en cliente (WebP) · cargar / reemplazar · RF-29&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="490" y="750" width="235" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="aValid" value="&lt;b&gt;Validación de formularios (Zod + React Hook Form)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;campos obligatorios · precio &amp;gt; 0 · SKU único (también reforzado en BD) · errores claros · RF-30, RNF-08&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="235" y="820" width="490" height="55" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="dataLayer" value="&lt;b&gt;Capa de acceso a datos compartida&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;supabase-js + TanStack Query (caché, reintentos, estados de carga/error) · tipos TS generados del esquema&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="220" y="910" width="520" height="60" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="supa" value="Supabase (BaaS) — sin backend propio en el MVP" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="170" width="520" height="820" as="geometry" />
+        </mxCell>
+        <mxCell id="sApi" value="&lt;b&gt;Data API (PostgREST)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;tablas + RPC search_products · catalog_facets · orden, paginación y conteo por parámetros&lt;br&gt;clave publicable (visitantes) · JWT de sesión (admin) · sin acceso automático a tablas nuevas: permisos explícitos&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="860" y="220" width="480" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="sAuth" value="&lt;b&gt;Supabase Auth&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;correo + contraseña · registro público DESHABILITADO · solo invitación (se invita cuando el frontend esté listo)&lt;br&gt;trigger en auth.users: si el correo confirmado está en private.admin_emails → app_metadata.role = 'admin'&lt;br&gt;(fase 2: registro de clientes para comprar con SINPE)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="860" y="305" width="480" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="sStorage" value="&lt;b&gt;Storage — bucket «product-images»&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;lectura pública vía CDN · escritura solo admin&lt;br&gt;ruta: products/{product_id}/{uuid}.webp · límite de tamaño y tipo MIME&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="860" y="390" width="480" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="sDb" value="&lt;b&gt;PostgreSQL 17&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;div style=&quot;text-align:left&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• products (sku con alerta de duplicados, price &gt; 0, stock decimal/negativo, tax_rate, size, colors[], stock_status, image_path NULL)&lt;br&gt;• categories (secciones Motor/Eléctrico/Chasis + Cascos, hasta 3 niveles)&lt;br&gt;• product_categories (N:M)&lt;br&gt;• tags · product_tags (N:M)&lt;br&gt;• RPC search_products(q, category_slug, filter_sizes, filter_colors) · catalog_facets · vista admin_duplicate_skus&lt;br&gt;&amp;nbsp;&amp;nbsp;→ sin tildes: nombre, SKU, descripción, etiquetas&lt;br&gt;&amp;nbsp;&amp;nbsp;→ categoría incluye subcategorías&lt;br&gt;• private.admin_emails + trigger de rol admin&lt;br&gt;• triggers: updated_at automático&lt;br&gt;• índices trigram (pg_trgm + unaccent)&lt;/font&gt;&lt;/div&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#82b366;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="860" y="480" width="480" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="sRls" value="&lt;b&gt;Row Level Security (RLS)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;anon → productos activos con stock ≠ 0 (negativo = posible agotado), sin leer la columna stock; relaciones solo de productos visibles&lt;br&gt;escritura (productos, relaciones, etiquetas, imágenes) solo si app_metadata.role = &#x27;admin&#x27;&lt;br&gt;categorías sin escritura por API (fase 2) · ocultar pantallas NO es seguridad&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="860" y="770" width="480" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="sOps" value="&lt;font style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Operación:&lt;/b&gt; proyecto uqcqafnyiguwrgykbqxx · us-east-1 · 6 migraciones versionadas + seed.sql · tipos TS generados · asesor de seguridad sin hallazgos · proyecto de producción aparte antes de publicar&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="860" y="865" width="480" height="55" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="extTitle" value="&lt;b&gt;Externos&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1420" y="170" width="220" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="extWa" value="&lt;b&gt;WhatsApp&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;app móvil / WhatsApp Web&lt;br&gt;número comercial (pendiente §14)&lt;br&gt;el CLIENTE envía el mensaje&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="1420" y="380" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="actVendedor" value="Vendedor&lt;br&gt;(sin cuenta en la plataforma)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="1510" y="530" width="40" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="extSis" value="&lt;b&gt;Sistema interno de facturación e inventario&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;convive durante el MVP sin integración · se reemplazará por la plataforma (e-commerce centralizado) en fases futuras&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontColor=#777777;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1420" y="680" width="220" height="70" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="e1" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeWidth=2;strokeColor=#6c8ebf;" edge="1" parent="1" source="actCliente" target="grpPublic">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeWidth=2;strokeColor=#d79b00;" edge="1" parent="1" source="actAdmin" target="grpAdmin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="sirve la SPA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;strokeColor=#666666;" edge="1" parent="1" source="hosting" target="browser">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="consultas lectura (anon)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#9673a6;" edge="1" parent="1" source="grpPublic" target="dataLayer">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="210" y="385" /><mxPoint x="210" y="940" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#9673a6;" edge="1" parent="1" source="grpAdmin" target="dataLayer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="REST / JSON&lt;br&gt;(HTTPS)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;startArrow=block;strokeWidth=2;strokeColor=#82b366;" edge="1" parent="1" source="dataLayer" target="sApi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="800" y="940" /><mxPoint x="800" y="252" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="login → JWT con rol" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;strokeColor=#d79b00;" edge="1" parent="1" source="aGuard" target="sAuth">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="780" y="642" /><mxPoint x="780" y="337" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="subir / reemplazar" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#d79b00;" edge="1" parent="1" source="aImagen" target="sStorage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="760" y="777" /><mxPoint x="760" y="422" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="imágenes (CDN)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#82b366;dashed=1;" edge="1" parent="1" source="sStorage" target="pDetalle">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="820" y="440" /><mxPoint x="820" y="565" /><mxPoint x="352" y="565" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#82b366;" edge="1" parent="1" source="sApi" target="sDb">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1350" y="252" /><mxPoint x="1350" y="600" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="aplica" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#b85450;" edge="1" parent="1" source="sRls" target="sDb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#82b366;" edge="1" parent="1" source="pDetalle" target="pAviso">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#82b366;" edge="1" parent="1" source="pCarrito" target="pAviso">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="480" y="355" /><mxPoint x="480" y="427" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#82b366;" edge="1" parent="1" source="pAviso" target="pRevalida">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="abre wa.me con mensaje prellenado&lt;br&gt;(redirección, no «venta exitosa»)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeWidth=2;strokeColor=#82b366;" edge="1" parent="1" source="pWa" target="extWa">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1390" y="435" /><mxPoint x="1390" y="420" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="conversación" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;startArrow=block;strokeColor=#82b366;" edge="1" parent="1" source="extWa" target="actVendedor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" value="factura la venta (manual)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;strokeColor=#999999;fontColor=#777777;" edge="1" parent="1" source="actVendedor" target="extSis">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#82b366;" edge="1" parent="1" source="pRevalida" target="pWa">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="735" y="507" /><mxPoint x="735" y="435" /></Array></mxGeometry>
+        </mxCell>
+        
+        <mxCell id="legend" value="&lt;div style=&quot;text-align:left&quot;&gt;&lt;b&gt;Leyenda&lt;/b&gt;&lt;br&gt;━━ flujo incluido en el MVP&lt;br&gt;╍╍ propuesta / pendiente de acordar con el PO&lt;br&gt;Gris: fuera del alcance del MVP&lt;br&gt;Azul: catálogo público · Naranja: administración · Verde: datos y WhatsApp&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;spacingLeft=10;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1010" width="420" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="notes" value="&lt;div style=&quot;text-align:left&quot;&gt;&lt;b&gt;Decisiones clave&lt;/b&gt;&lt;br&gt;• Sin servidor propio: la SPA habla directo con Supabase; la integridad se asegura en BD (constraints + RLS), no solo en el frontend.&lt;br&gt;• Cambios del catálogo se ven sin redeploy (RNF-06): los datos viven en Postgres/Storage.&lt;br&gt;• El carrito y el mensaje de WhatsApp se resuelven 100 % en el navegador: no se guardan datos personales ni cotizaciones.&lt;br&gt;• Inventario básico: stock manual en la plataforma; mientras conviva con el sistema interno, cada venta en tienda debe ajustarse también aquí (riesgo de desfase).&lt;br&gt;• Fase 2: CRUD de categorías, mensajes, reportería, roles, registro de clientes, pagos SINPE, movimientos de inventario automáticos.&lt;br&gt;• Frontend: identidad visual y prototipo en el lienzo «Wireframes MVP» (Barlow + paleta corporativa + rojo Canos como acción).&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=10;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="480" y="1010" width="880" height="100" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="modelo-datos" name="Modelo de datos">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="t" value="&lt;b&gt;Modelo de datos — PostgreSQL (Supabase)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="700" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="products" value="products" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="460" y="80" width="340" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="productsBody" value="&lt;b&gt;PK&lt;/b&gt;  id  uuid  default gen_random_uuid()&lt;br&gt;&lt;b&gt;UQ&lt;/b&gt;  sku  text  NOT NULL&lt;br&gt;name  text  NOT NULL&lt;br&gt;description  text  NOT NULL&lt;br&gt;price  numeric(12,2)  NOT NULL  CHECK (price &amp;gt; 0)  — ₡, IVA incluido&lt;br&gt;image_path  text  NULL (se sube desde el mantenimiento)&lt;br&gt;stock  integer  NOT NULL  default 0  CHECK (stock &amp;gt;= 0)&lt;br&gt;is_active  boolean  default true&lt;br&gt;created_at  timestamptz  default now()&lt;br&gt;updated_at  timestamptz  (trigger)&lt;br&gt;&lt;br&gt;&lt;font color=&quot;#666666&quot;&gt;Índices: trigram sobre unaccent(name),&lt;br&gt;unaccent(description), sku · btree (price), (created_at)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;" vertex="1" parent="products">
+          <mxGeometry y="28" width="340" height="272" as="geometry" />
+        </mxCell>
+
+        <mxCell id="categories" value="categories" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;fillColor=#ffe6cc;strokeColor=#d79b00;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="480" width="320" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="categoriesBody" value="&lt;b&gt;PK&lt;/b&gt;  id  uuid&lt;br&gt;name  text  NOT NULL&lt;br&gt;&lt;b&gt;UQ&lt;/b&gt;  slug  text  NOT NULL&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;  parent_id  uuid  NULL → categories.id&lt;br&gt;sort_order  int  default 0&lt;br&gt;created_at / updated_at" style="text;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;" vertex="1" parent="categories">
+          <mxGeometry y="28" width="320" height="142" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pc" value="product_categories" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;fillColor=#f5f5f5;strokeColor=#666666;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="320" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="pcBody" value="&lt;b&gt;PK, FK&lt;/b&gt;  product_id → products.id  (on delete cascade)&lt;br&gt;&lt;b&gt;PK, FK&lt;/b&gt;  category_id → categories.id&lt;br&gt;&lt;font color=&quot;#666666&quot;&gt;Un producto en varias categorías sin duplicarse (RF-04)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;whiteSpace=wrap;" vertex="1" parent="pc">
+          <mxGeometry y="28" width="320" height="82" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tags" value="tags" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;fillColor=#d5e8d4;strokeColor=#82b366;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="960" y="480" width="320" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="tagsBody" value="&lt;b&gt;PK&lt;/b&gt;  id  uuid&lt;br&gt;&lt;b&gt;UQ&lt;/b&gt;  name  citext  NOT NULL&lt;br&gt;&lt;font color=&quot;#666666&quot;&gt;marcas, modelos, palabras clave (RN-05: no garantiza compatibilidad)&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;whiteSpace=wrap;" vertex="1" parent="tags">
+          <mxGeometry y="28" width="320" height="82" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pt" value="product_tags" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;fillColor=#f5f5f5;strokeColor=#666666;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="960" y="160" width="320" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="ptBody" value="&lt;b&gt;PK, FK&lt;/b&gt;  product_id → products.id  (on delete cascade)&lt;br&gt;&lt;b&gt;PK, FK&lt;/b&gt;  tag_id → tags.id" style="text;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;whiteSpace=wrap;" vertex="1" parent="pt">
+          <mxGeometry y="28" width="320" height="62" as="geometry" />
+        </mxCell>
+
+        <mxCell id="view" value="&lt;b&gt;RPC search_products(q, category_slug, filter_sizes, filter_colors)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;security invoker (respeta RLS) · busca sin tildes en name, sku, description y tags&lt;br&gt;category_slug incluye subcategorías a cualquier profundidad · talla y color para cascos · no devuelve stock · orden/paginación/conteo vía PostgREST:&lt;br&gt;?order=price.asc&amp;amp;limit=24&amp;amp;offset=0 + Prefer: count=exact&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="460" y="480" width="340" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="storageNote" value="&lt;b&gt;Storage: product-images&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;products.image_path apunta al objeto del bucket. Al reemplazar la imagen se sube una nueva y se borra la anterior.&lt;/font&gt;" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="460" y="640" width="340" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="noStock" value="&lt;font style=&quot;font-size:11px&quot;&gt;&lt;b&gt;Visibilidad (RLS):&lt;/b&gt; el público ve products activos con stock ≠ 0 (stock negativo con advertencia, sin cantidad exacta), y product_categories / product_tags solo de esos productos. &lt;b&gt;MVP sin pedidos, clientes ni cotizaciones&lt;/b&gt;; fase 2: orders, customers, inventory_movements.&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="40" y="740" width="1240" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="authNote" value="&lt;b&gt;private.admin_emails&lt;/b&gt; (no expuesta en la API)&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;email citext PK · added_at&lt;br&gt;picadof202@gmail.com · james.rivera.nunez@gmail.com&lt;br&gt;trigger trg_assign_admin_role en auth.users: al confirmar el correo → raw_app_meta_data.role = 'admin'&lt;/font&gt;" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="960" y="640" width="320" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="catSeed" value="&lt;font style=&quot;font-size:10px&quot;&gt;MVP: categorías cargadas por seed SQL (sin pantalla de administración)&lt;/font&gt;" style="text;html=1;align=left;fontColor=#777777;" vertex="1" parent="1">
+          <mxGeometry x="40" y="655" width="320" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="r1" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERmandOne;endFill=0;startFill=0;" edge="1" parent="1" source="products" target="pc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=ERmany;startArrow=ERmandOne;endFill=0;startFill=0;" edge="1" parent="1" source="categories" target="pc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERmandOne;endFill=0;startFill=0;" edge="1" parent="1" source="products" target="pt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=ERmany;startArrow=ERmandOne;endFill=0;startFill=0;" edge="1" parent="1" source="tags" target="pt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" value="subcategoría" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;" edge="1" parent="1" source="categories" target="categories">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="390" y="540" /><mxPoint x="390" y="700" /><mxPoint x="200" y="700" /></Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
