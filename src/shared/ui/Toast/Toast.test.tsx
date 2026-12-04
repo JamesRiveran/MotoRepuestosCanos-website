@@ -52,4 +52,23 @@ describe('Toast', () => {
     expect(onClick).toHaveBeenCalledOnce();
     expect(screen.queryByText('Listo')).not.toBeInTheDocument();
   });
+
+  it('un aviso con la misma clave reemplaza al anterior', async () => {
+    function Repeat() {
+      const { showToast } = useToast();
+      return (
+        <button type="button" onClick={() => showToast({ message: 'Agregado', key: 'k' })}>
+          Repetir
+        </button>
+      );
+    }
+    render(
+      <ToastProvider>
+        <Repeat />
+      </ToastProvider>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Repetir' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Repetir' }));
+    expect(screen.getAllByText('Agregado')).toHaveLength(1);
+  });
 });

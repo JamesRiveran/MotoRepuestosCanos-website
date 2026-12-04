@@ -6,7 +6,7 @@ Catálogo web de repuestos de moto con carrito de cotización que se envía por 
 
 1. Lee `docs/PLAN_DE_DESARROLLO.md`: la tabla **Estado** y la **Bitácora** dicen en qué fase vamos.
 2. Sigue el **protocolo de fase** del plan (rama `fase-N-nombre`, verificación, documentación, bitácora).
-3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.2.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
+3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.3.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
 4. Diseño: `docs/referencia-diseno/` (HTML y capturas). Si el diseño y los requerimientos no coinciden, mandan los requerimientos.
 
 Órdenes habituales del usuario: «Ejecuta la fase N» · «Continúa donde quedamos» · «Actualiza la documentación».
@@ -113,7 +113,11 @@ Piezas compartidas ya disponibles: `@/shared/ui` (Button, IconButton, Input, Sel
 
 Pruebas: nunca usan la red (`src/test/setup.ts` simula `fetch`); se simulan los `services/` del módulo con `vi.mock`. `renderWithProviders` (`@/test/render`) da TanStack Query sin reintentos, router en memoria y `data-testid="location"` con la URL actual. En diálogos (`Modal`, `Drawer`), `data-autofocus` marca el elemento que recibe el foco al abrir.
 
-Catálogo (fase 2): `@/catalog` exporta `CatalogPage` y `HeaderSearch` (lupa, la monta `PublicLayout`). `ProductCard` recibe `actions` para el botón «Agregar» (fase 3) y la consulta por WhatsApp (fase 4).
+Catálogo (fase 2): `@/catalog` exporta `CatalogPage` (con `renderProductActions` para las acciones de cada tarjeta), `HeaderSearch` (lupa, la monta `PublicLayout`) y piezas reutilizables (`ProductThumb`, `StockNotice`, `catalogHref`, `useCategoryTree`, `findCategoryPath`, `getProductImageUrl`). El catálogo no depende del carrito: la app (`src/app/routes.tsx`) inyecta el botón «Agregar».
+
+Carrito (fase 3): `@/cart` exporta `CartPage`, `AddToCartButton`, `QuantityStepper`, `useAddToCart` (agrega y avisa con «Ver carrito»), `useCartCount` y `toCartProduct`. El estado vive en `cart/store` (Zustand + `persist`, clave `canos-cart-v1`); las reglas en `cart/model` (cantidad entera 1–999). Fuera del módulo, las pruebas revisan el carrito leyendo `localStorage`. `@/product-detail` exporta `ProductDetailPage`.
+
+Entorno de pruebas: `vite.config.ts` pasa `--no-experimental-webstorage` a Node ≥ 22 para que las pruebas usen el `localStorage` de jsdom (lo vigila `src/test/environment.test.ts`). `renderWithProviders` incluye `ToastProvider`. `useToast().showToast` admite `action` (botón) y `key` (reemplaza el aviso anterior con la misma clave).
 
 ## Archivos que no se suben al repositorio
 

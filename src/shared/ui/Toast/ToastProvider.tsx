@@ -4,7 +4,13 @@ import { cx } from '../internal/cx';
 import { ToastContext, type ToastAction, type ToastInput, type ToastTone } from './toast-context';
 import styles from './Toast.module.css';
 
-type ToastItem = { id: number; message: string; tone: ToastTone; action?: ToastAction };
+type ToastItem = {
+  id: number;
+  message: string;
+  tone: ToastTone;
+  action?: ToastAction;
+  key?: string;
+};
 
 const ICONS: Record<ToastTone, ReactNode> = {
   success: <CheckCircle2 size={20} aria-hidden="true" />,
@@ -21,10 +27,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const showToast = useCallback(
-    ({ message, tone = 'info', duration = 4000, action }: ToastInput) => {
+    ({ message, tone = 'info', duration = 4000, action, key }: ToastInput) => {
       nextId.current += 1;
       const id = nextId.current;
-      setToasts((current) => [...current, { id, message, tone, action }]);
+      setToasts((current) => [
+        ...current.filter((toast) => key === undefined || toast.key !== key),
+        { id, message, tone, action, key },
+      ]);
       window.setTimeout(() => dismiss(id), duration);
     },
     [dismiss],

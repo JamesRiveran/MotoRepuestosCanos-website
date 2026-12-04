@@ -9,6 +9,8 @@ export type ToastInput = {
   duration?: number;
   /** Botón opcional dentro del aviso (p. ej. «Ver carrito»). Al pulsarlo, el aviso se cierra. */
   action?: ToastAction;
+  /** Un aviso nuevo con la misma clave reemplaza al anterior en vez de apilarse. */
+  key?: string;
 };
 
 export type ToastAction = { label: string; onClick: () => void };

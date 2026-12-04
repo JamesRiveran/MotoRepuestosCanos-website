@@ -3,7 +3,7 @@
 | Información | Detalle |
 |---|---|
 | Proyecto | Plataforma web Motorepuestos Canos |
-| Versión | 2.2 — MVP (decisiones del negocio v1.5 + sitio corporativo, diseño e implementación) |
+| Versión | 2.3 — MVP (decisiones del negocio v1.5 + sitio corporativo, diseño e implementación) |
 | Fecha | 3 de diciembre de 2026 |
 | Elaborado desde | Product Owner |
 | Destinatario | Líder técnico y equipo de desarrollo |
@@ -26,6 +26,7 @@
 | 2.0 | **Visibilidad controlada solo por el administrador:** las existencias (positivas, cero o negativas) ya no ocultan productos. Un producto se publica si su interruptor de visibilidad está activo. Con stock cero o negativo se muestra una advertencia informativa. La carga inicial del inventario entra con todos los productos ocultos y el administrador los publica poco a poco. |
 | 2.1 | Los filtros de talla y color son **exclusivos de Cascos**. En Equipo del motociclista la talla y el color solo se aprovechan si el administrador los registra como etiquetas, para encontrarlos con el buscador. |
 | 2.2 | Sección 20 al día con la implementación del catálogo: filtro por marca o modelo (etiquetas) en `search_products` y etiquetas frecuentes en `catalog_facets` para los filtros y las sugerencias de la lupa (RF-46, RF-47). Sin cambios de alcance. |
+| 2.3 | Decisiones de la fase 3 (carrito): la cantidad por producto en el carrito llega hasta 999 (RN-06); los productos visibles con advertencia de stock (cero o negativo) también se pueden agregar al carrito, con su advertencia, y la disponibilidad la confirma el vendedor (RF-11, RF-33). Se aprueban los textos del prototipo para la ficha y el carrito. |
 
 ## 1. Contexto y necesidad del negocio
 
@@ -94,7 +95,7 @@ Todos los requerimientos de esta sección forman parte del alcance base del MVP,
 
 | ID | Requerimiento | Criterio de aceptación |
 |---|---|---|
-| RF-11 | Agregar productos | El cliente puede incorporar productos disponibles al carrito y seleccionar la cantidad deseada. |
+| RF-11 | Agregar productos | El cliente puede incorporar productos disponibles al carrito y seleccionar la cantidad deseada. Un producto visible con stock cero o negativo también se puede agregar: muestra su advertencia y la disponibilidad la confirma el vendedor (RF-33). |
 | RF-12 | Modificar cantidades | El cliente puede cambiar las cantidades; los importes se actualizan de forma correspondiente. |
 | RF-13 | Eliminar productos | El cliente puede retirar productos del carrito y el total se recalcula. |
 | RF-14 | Consultar carrito | El carrito muestra los productos seleccionados, cantidades, precios unitarios, subtotales y total. |
@@ -181,7 +182,7 @@ El envío efectivo del mensaje lo realiza el cliente dentro de WhatsApp. El sist
 | RN-03 | Las categorías se organizan principalmente por tipo de repuesto y no exclusivamente por marca. |
 | RN-04 | Un producto puede pertenecer a múltiples categorías y tener múltiples etiquetas. |
 | RN-05 | Las etiquetas no implican por sí solas una garantía de compatibilidad con una motocicleta. |
-| RN-06 | Las cantidades solicitadas por el cliente en el carrito deben ser números enteros positivos. Esto es independiente del formato de existencias que puede manejar el inventario. |
+| RN-06 | Las cantidades solicitadas por el cliente en el carrito deben ser números enteros positivos, hasta un máximo de 999 por producto. Esto es independiente del formato de existencias que puede manejar el inventario. |
 | RN-07 | El subtotal de cada producto corresponde al precio unitario multiplicado por la cantidad solicitada. El total corresponde a la suma de los subtotales. |
 | RN-08 | El stock de la plataforma es referencial mientras conviva con el sistema interno; la disponibilidad final la confirma el vendedor. El inventario admite valores negativos o decimales para los productos que lo requieran. |
 | RN-09 | La disponibilidad se confirma mediante la atención comercial por WhatsApp. |

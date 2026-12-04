@@ -17,6 +17,7 @@ export function useAddToCart() {
       showToast({
         message: 'Agregado al carrito',
         tone: 'success',
+        key: 'cart-added',
         action: { label: 'Ver carrito', onClick: () => void navigate(routes.cart) },
       });
     },
