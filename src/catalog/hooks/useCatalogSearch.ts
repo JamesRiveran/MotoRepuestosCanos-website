@@ -18,12 +18,14 @@ export function toSearchParams(filters: CatalogFilters): SearchProductsParams {
 /**
  * Resultados del catálogo para los filtros actuales.
  * Mientras llega la página siguiente se conservan los resultados anteriores (sin parpadeo).
+ * `enabled: false` espera (p. ej. a conocer la categoría) sin mostrar «sin resultados».
  */
-export function useCatalogSearch(filters: CatalogFilters) {
+export function useCatalogSearch(filters: CatalogFilters, { enabled = true } = {}) {
   const params = toSearchParams(filters);
   return useQuery({
     queryKey: catalogKeys.search(params),
     queryFn: () => searchProducts(params),
+    enabled,
     placeholderData: keepPreviousData,
   });
 }

@@ -115,3 +115,12 @@ export function catalogSearch(filters: CatalogFilters): string {
   const search = filtersToSearchParams(filters).toString();
   return search ? `?${search}` : '';
 }
+
+/**
+ * Talla y color son exclusivos de Cascos (RF-41, RF-47, requerimientos v2.1).
+ * Fuera de Cascos se ignoran aunque vengan en la URL (enlace viejo o escrito a mano).
+ */
+export function applicableFilters(filters: CatalogFilters, withinHelmets: boolean): CatalogFilters {
+  if (withinHelmets || (filters.sizes.length === 0 && filters.colors.length === 0)) return filters;
+  return { ...filters, sizes: [], colors: [] };
+}

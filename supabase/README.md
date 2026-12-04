@@ -9,13 +9,13 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 |---|---|
 | Tablas `categories`, `products`, `product_categories`, `tags`, `product_tags` | Creadas con RLS |
 | Árbol de categorías | Secciones Motor, Eléctrico y Chasis + Cascos (Cross, Pisteros, Modulares, Abiertos, Niños, Visores) + grupos complementarios (Equipo del motociclista, Accesorios, Herramientas, Otros repuestos); hasta 3 niveles |
-| Productos de muestra | 20, todos visibles (el SKU 10455 tiene stock 0 y se muestra como «agotado»). Descripciones vacías: las registra el administrador (RN-17) |
+| Productos de muestra | 20, todos visibles (el SKU 10455 tiene stock 0 y se muestra como «agotado»). Descripciones vacías: las registra el administrador (RN-17). Talla y colores solo en el casco 23991; guantes (23128) y capa (10777) llevan la talla como etiqueta (requerimientos v2.1) |
 | Etiquetas | 55 etiquetas, 66 asignaciones |
 | Bucket `product-images` | Público, 2 MB, JPEG/PNG/WebP; escritura solo admin |
 | Función `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)` | Sin tildes; nombre, SKU, descripción y etiquetas; incluye subcategorías a cualquier profundidad; filtro por marca o modelo (`filter_tags`, basta una coincidencia, sin distinguir mayúsculas); no devuelve `stock` |
 | Función `catalog_facets(category_slug)` | Tallas, colores y las 30 etiquetas más usadas de la categoría (filtros del catálogo y sugerencias de la lupa) |
 | Vista `admin_duplicate_skus` | Alerta de SKU duplicados para el administrador (no corrige nada) |
-| Columnas nuevas en `products` | `stock numeric(12,3)` (decimal y negativo), `tax_rate` (0 = exonerado), `size`, `colors[]`, `stock_status` (disponible / posible_agotado / agotado) |
+| Columnas nuevas en `products` | `stock numeric(12,3)` (decimal y negativo), `tax_rate` (0 = exonerado), `size` y `colors[]` (solo cascos, v2.1), `stock_status` (disponible / posible_agotado / agotado) |
 | Asesor de seguridad | Sin hallazgos |
 
 ## Migraciones (en orden)
@@ -26,14 +26,16 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 4. `20261201060358_busqueda_y_visibilidad_relaciones.sql` — búsqueda y visibilidad de relaciones
 5. `20261201060958_admins_autorizados.sql` — lista privada de correos admin y trigger que asigna el rol
 6. `20261201061017_admins_autorizados_comparacion_minusculas.sql` — corrección de mayúsculas en el trigger
-7. `20261204020000_requerimientos_po_v1_5.sql` — alineación con los requerimientos del PO v1.5 (stock, SKU, IVA, secciones, cascos, talla/color). Consolida tres migraciones remotas: `requerimientos_po_v1_5`, `search_products_sin_columna_stock` y `search_products_parametros_filtro`
-8. `20261204040000_visibilidad_solo_por_administrador.sql` — la publicación depende solo de `is_active`; el stock ya no oculta productos (requerimientos v2.0)
-9. `20261204050000_filtro_etiquetas_catalogo.sql` — filtro por marca o modelo en `search_products` (`filter_tags`, RF-47) y etiquetas frecuentes en `catalog_facets` (RF-46)
+7. `20261204025812_requerimientos_po_v1_5.sql` — alineación con los requerimientos del PO v1.5 (stock decimal y negativo, SKU repetibles, IVA por artículo, secciones Chasis/Eléctrico/Motor, Cascos, talla y color, `stock` oculto al público, vista `admin_duplicate_skus`)
+8. `20261204025828_search_products_sin_columna_stock.sql` — `search_products` usa `stock_status` en lugar de `stock`
+9. `20261204025916_search_products_parametros_filtro.sql` — parámetros `filter_sizes` y `filter_colors`; nueva `catalog_facets`
+10. `20261204042121_visibilidad_solo_por_administrador.sql` — la publicación depende solo de `is_active`; el stock ya no oculta productos (requerimientos v2.0)
+11. `20261204043428_filtro_etiquetas_catalogo.sql` — filtro por marca o modelo en `search_products` (`filter_tags`, RF-47) y etiquetas frecuentes en `catalog_facets` (RF-46)
 
 `seed.sql` carga categorías y los 20 productos de muestra (ya aplicado en el proyecto).
 
 Para vincular el repositorio: `supabase link --project-ref uqcqafnyiguwrgykbqxx`.
-Las migraciones ya están registradas en el proyecto, así que `supabase db push` no las vuelve a aplicar.
+Los nombres de los archivos coinciden versión por versión con el historial remoto (`supabase_migrations.schema_migrations`) y su SQL es el que se aplicó; por eso `supabase db push` no encuentra nada pendiente. Toda migración nueva se crea con su propia versión y nunca se editan las aplicadas.
 
 ## Reglas de acceso
 

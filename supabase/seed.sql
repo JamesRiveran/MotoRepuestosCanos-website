@@ -99,7 +99,7 @@ select (select count(*) from public.products) productos, (select count(*) from p
 
 -- ===== Ajustes de requerimientos PO v1.5 (03-dic-2026) =====
 -- En local el seed corre después de las migraciones, así que se repiten aquí los ajustes de datos
--- de la migración 20261204020000 para obtener el mismo estado que el proyecto remoto.
+-- de la migración 20261204025812_requerimientos_po_v1_5 para obtener el mismo estado que el proyecto remoto.
 update public.products set description = null;  -- RN-17: las descripciones las registra el administrador
 
 -- 2. Categorías: secciones principales ----------------------------------------
@@ -131,10 +131,8 @@ from (values ('motor', 1), ('electrico', 2), ('chasis', 3), ('cascos', 4), ('equ
              ('accesorios', 6), ('herramientas', 7), ('otros-repuestos', 8)) v(slug, ord)
 where c.slug = v.slug;
 
--- 5. Datos de muestra: cascos, talla y color --------------------------------------
+-- 5. Datos de muestra: talla y color solo en cascos (requerimientos v2.1). Guantes y capa los llevan como etiquetas
 update public.products set size = 'S', colors = '{Blanco,Azul}' where sku = '23991';
-update public.products set size = 'XXL', colors = '{Negro}' where sku = '23128';
-update public.products set size = 'M' where sku = '10777';
 delete from public.product_categories
  where product_id = (select id from public.products where sku = '23991');
 insert into public.product_categories (product_id, category_id)

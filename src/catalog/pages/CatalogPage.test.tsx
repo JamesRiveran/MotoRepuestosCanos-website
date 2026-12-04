@@ -36,6 +36,7 @@ const renderAt = (route: string) =>
   renderWithProviders(<CatalogPage />, { route, path: '/productos' });
 
 beforeEach(() => {
+  vi.clearAllMocks();
   vi.mocked(getCategoryTree).mockResolvedValue(tree);
   vi.mocked(getFacets).mockResolvedValue({
     sizes: ['M', 'S'],
@@ -122,6 +123,23 @@ describe('CatalogPage', () => {
 
     await user.click(within(sidebar).getByRole('checkbox', { name: 'S' }));
     expect(location()).toBe('/productos?cat=cascos&talla=S');
+  });
+
+  it('en una subcategoría de Cascos también ofrece talla y color', async () => {
+    renderAt('/productos?cat=cascos--pisteros');
+    const sidebar = screen.getByRole('complementary', { name: 'Filtros' });
+    expect(await within(sidebar).findByRole('group', { name: 'Talla' })).toBeInTheDocument();
+    expect(within(sidebar).getByRole('group', { name: 'Color' })).toBeInTheDocument();
+  });
+
+  it('fuera de Cascos ignora talla y color de la URL (sin chip ni filtro)', async () => {
+    renderAt('/productos?cat=motor&talla=S&color=Negro&marca=VINI');
+    await screen.findByText('3 productos');
+    expect(searchProducts).toHaveBeenCalledTimes(1);
+    expect(searchProducts).toHaveBeenLastCalledWith(
+      expect.objectContaining({ cat: 'motor', sizes: [], colors: [], tags: ['VINI'] }),
+    );
+    expect(screen.queryByRole('button', { name: 'Quitar filtro Talla S' })).not.toBeInTheDocument();
   });
 
   it('fuera de Cascos no muestra talla ni color', async () => {
