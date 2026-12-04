@@ -72,8 +72,8 @@ Reglas de dependencia (las hace cumplir ESLint con `no-restricted-imports` en `e
 
 Detalle en `supabase/README.md`. Lo esencial:
 - Tablas: `products`, `categories` (árbol: secciones → categorías → subcategorías), `product_categories`, `tags`, `product_tags`.
-- RPC `search_products(q, category_slug, filter_sizes, filter_colors)`: búsqueda sin tildes; orden y paginación con PostgREST (`.order()`, `.range()`, `count: 'exact'`).
-- RPC `catalog_facets(category_slug)`: tallas y colores para filtros.
+- RPC `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)`: búsqueda sin tildes y filtro por marca o modelo; orden y paginación con PostgREST (`.order()`, `.range()`, `count: 'exact'`).
+- RPC `catalog_facets(category_slug)`: tallas, colores y etiquetas frecuentes para filtros.
 - Bucket público `product-images` (2 MB, JPEG/PNG/WebP; escritura solo admin).
 - Tipos generados: `src/shared/supabase/database.types.ts`. Si cambia el esquema, regenerarlos con `npm run types` (requiere `npx supabase login`).
 - Cambios de esquema: **nueva migración** en `supabase/migrations/` (nunca editar las aplicadas) y actualizar `supabase/README.md`.
@@ -96,6 +96,10 @@ npm run types      # regenerar tipos de Supabase
 ```
 
 Piezas compartidas ya disponibles: `@/shared/ui` (Button, IconButton, Input, Select, Checkbox, Switch, Badge, Spinner, EmptyState, Modal, Drawer, ToastProvider/useToast, cx), `@/shared/layout` (Header, Footer, MobileMenu, Logo), `@/shared/config` (env, business, routes, mainNavigation, whatsappUrl), `@/shared/format` (formatColones), `@/shared/supabase` (supabase, tipos).
+
+Pruebas: nunca usan la red (`src/test/setup.ts` simula `fetch`); se simulan los `services/` del módulo con `vi.mock`. `renderWithProviders` (`@/test/render`) da TanStack Query sin reintentos, router en memoria y `data-testid="location"` con la URL actual. En diálogos (`Modal`, `Drawer`), `data-autofocus` marca el elemento que recibe el foco al abrir.
+
+Catálogo (fase 2): `@/catalog` exporta `CatalogPage` y `HeaderSearch` (lupa, la monta `PublicLayout`). `ProductCard` recibe `actions` para el botón «Agregar» (fase 3) y la consulta por WhatsApp (fase 4).
 
 ## Archivos que no se suben al repositorio
 

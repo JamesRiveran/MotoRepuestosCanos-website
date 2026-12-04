@@ -1,0 +1,39 @@
+.thumb {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.card {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border-radius: var(--radius-lg);
+}
+
+.mini {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 100%;
+  color: var(--text-secondary);
+}
+
+.caption {
+  font-size: var(--text-xs);
+}

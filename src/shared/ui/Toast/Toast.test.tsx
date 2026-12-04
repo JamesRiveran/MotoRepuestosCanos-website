@@ -7,7 +7,10 @@ import { useToast } from './useToast';
 function Trigger() {
   const { showToast } = useToast();
   return (
-    <button type="button" onClick={() => showToast({ message: 'Agregado al carrito', tone: 'success' })}>
+    <button
+      type="button"
+      onClick={() => showToast({ message: 'Agregado al carrito', tone: 'success' })}
+    >
       Agregar
     </button>
   );

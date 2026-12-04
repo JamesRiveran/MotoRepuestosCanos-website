@@ -12,8 +12,8 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 | Productos de muestra | 20, todos visibles (el SKU 10455 tiene stock 0 y se muestra como «agotado»). Descripciones vacías: las registra el administrador (RN-17) |
 | Etiquetas | 55 etiquetas, 66 asignaciones |
 | Bucket `product-images` | Público, 2 MB, JPEG/PNG/WebP; escritura solo admin |
-| Función `search_products(q, category_slug, filter_sizes, filter_colors)` | Sin tildes; nombre, SKU, descripción y etiquetas; incluye subcategorías a cualquier profundidad; no devuelve `stock` |
-| Función `catalog_facets(category_slug)` | Tallas y colores disponibles para los filtros (cascos) |
+| Función `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)` | Sin tildes; nombre, SKU, descripción y etiquetas; incluye subcategorías a cualquier profundidad; filtro por marca o modelo (`filter_tags`, basta una coincidencia, sin distinguir mayúsculas); no devuelve `stock` |
+| Función `catalog_facets(category_slug)` | Tallas, colores y las 30 etiquetas más usadas de la categoría (filtros del catálogo y sugerencias de la lupa) |
 | Vista `admin_duplicate_skus` | Alerta de SKU duplicados para el administrador (no corrige nada) |
 | Columnas nuevas en `products` | `stock numeric(12,3)` (decimal y negativo), `tax_rate` (0 = exonerado), `size`, `colors[]`, `stock_status` (disponible / posible_agotado / agotado) |
 | Asesor de seguridad | Sin hallazgos |
@@ -28,6 +28,7 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 6. `20261201061017_admins_autorizados_comparacion_minusculas.sql` — corrección de mayúsculas en el trigger
 7. `20261204020000_requerimientos_po_v1_5.sql` — alineación con los requerimientos del PO v1.5 (stock, SKU, IVA, secciones, cascos, talla/color). Consolida tres migraciones remotas: `requerimientos_po_v1_5`, `search_products_sin_columna_stock` y `search_products_parametros_filtro`
 8. `20261204040000_visibilidad_solo_por_administrador.sql` — la publicación depende solo de `is_active`; el stock ya no oculta productos (requerimientos v2.0)
+9. `20261204050000_filtro_etiquetas_catalogo.sql` — filtro por marca o modelo en `search_products` (`filter_tags`, RF-47) y etiquetas frecuentes en `catalog_facets` (RF-46)
 
 `seed.sql` carga categorías y los 20 productos de muestra (ya aplicado en el proyecto).
 
@@ -59,6 +60,11 @@ const { data: cascos } = await supabase
   .rpc('search_products', { category_slug: 'cascos--pisteros', filter_sizes: ['M', 'L'], filter_colors: ['Negro'] })
   .select('id, sku, name, price, size, colors, stock_status');
 const { data: facetas } = await supabase.rpc('catalog_facets', { category_slug: 'cascos' });
+
+// Marca o modelo (etiquetas): basta con que el producto tenga una de las indicadas
+const { data: vini } = await supabase
+  .rpc('search_products', { category_slug: 'motor', filter_tags: ['VINI', 'NGK'] })
+  .select('id, sku, name, price');
 
 // Revalidación del carrito antes de abrir WhatsApp (solo devuelve productos aún publicados).
 // Usar id (el SKU puede repetirse) y nunca pedir `stock`: el público no tiene permiso sobre esa columna.

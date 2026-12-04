@@ -16,7 +16,7 @@ function renderAt(path: string) {
 describe('rutas', () => {
   it.each([
     ['/', 'Inicio'],
-    ['/productos', 'Productos'],
+    ['/productos', 'Todos los productos'],
     ['/productos/abc', 'Detalle del producto'],
     ['/carrito', 'Carrito de cotización'],
     ['/nosotros', 'Quiénes somos'],

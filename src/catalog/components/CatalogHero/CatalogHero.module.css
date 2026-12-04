@@ -1,0 +1,44 @@
+.hero {
+  padding: var(--space-8) 0 var(--space-6);
+  background: var(--bg-surface);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.crumbLink {
+  color: var(--text-secondary);
+}
+
+.crumbLink:hover {
+  color: var(--text-link);
+}
+
+.separator {
+  color: var(--text-secondary);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-3xl);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: var(--text-4xl);
+  }
+}
+
+.count {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+}

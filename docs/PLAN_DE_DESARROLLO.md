@@ -20,11 +20,11 @@
 ### Protocolo de cada fase (lo sigue Claude Code siempre)
 
 1. Leer `CLAUDE.md`, este plan y las secciones de los requerimientos que cita la fase.
-2. Cambiar el estado de la fase a 🟡 *En curso* y crear la rama `fase-N-nombre` desde `main`.
+2. Cambiar el estado de la fase a 🟡 *En curso* y crear la rama `fase-N-nombre` desde `master` (la rama principal del repositorio).
 3. Ejecutar las tareas en orden, con commits pequeños (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
 4. Correr la verificación de la fase (`npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y lo que indique la fase).
 5. **Actualizar la documentación** que la fase haya tocado (requerimientos, README, diagrama, este plan).
-6. Marcar la fase como ✅ *Terminada*, registrar una entrada en la **Bitácora** y fusionar la rama en `main`.
+6. Marcar la fase como ✅ *Terminada*, registrar una entrada en la **Bitácora** y fusionar la rama en `master`.
 7. Si la fase queda a medias, dejarla en 🟡 y anotar en la Bitácora qué falta exactamente y cuál es el siguiente paso.
 
 ## Estado
@@ -33,7 +33,7 @@
 |---|---|---|---|
 | 0 | Preparación del repositorio y kit de arranque | ✅ Terminada | — |
 | 1 | Esqueleto del proyecto y sistema de diseño base | ✅ Terminada | 0 |
-| 2 | Catálogo público: navegación, búsqueda y filtros | ⬜ Pendiente | 1 |
+| 2 | Catálogo público: navegación, búsqueda y filtros | ✅ Terminada | 1 |
 | 3 | Detalle de producto y carrito de cotización | ⬜ Pendiente | 2 |
 | 4 | Consulta por WhatsApp con revalidación | ⬜ Pendiente | 3 |
 | 5 | Sitio corporativo: inicio, Quiénes somos y Contacto | ⬜ Pendiente | 2 (puede ir en paralelo con 3–4) |
@@ -358,6 +358,7 @@ Una entrada por sesión de trabajo, la más reciente arriba.
 
 | Fecha | Fase | Hecho | Pendiente / siguiente paso |
 |---|---|---|---|
+| 2026-12-03 | 2 | **Fase 2 terminada.** Antes: la fase 1 se fusionó en `master` (estaba solo en su rama) y se revisó `npm audit`: 3 vulnerabilidades solo de desarrollo (`vitest` 3.2.7 → `@vitest/mocker` y `tinypool`), 0 en producción; no hay corrección sin versión mayor (vitest 4.1.12+), queda pendiente de decisión. Fase: migración `20261204050000_filtro_etiquetas_catalogo.sql` (filtro por marca o modelo `filter_tags` en `search_products`, RF-47; etiquetas frecuentes en `catalog_facets`, usadas como sugerencias de la lupa, RF-46), aplicada y probada como `anon`; asesor de seguridad sin hallazgos. Módulo `catalog/`: modelo puro (filtros en la URL `?q=&cat=&orden=&talla=&color=&marca=&pagina=`, árbol de categorías, orden, paginación de 24, advertencias de stock, estado de la lupa), servicios, hooks, página `/productos` (secciones con la rama elegida desplegada, migas de pan, chips y «Limpiar filtros», esqueletos, sin resultados con WhatsApp, error con reintento, hoja inferior de filtros en móvil) y lupa del encabezado (montada por `PublicLayout`; el conector vive en `catalog/pages/HeaderSearch.tsx`). `Drawer` admite `side="top"` y `useDialog` respeta `data-autofocus`. Talla y color solo se muestran dentro de Cascos (RF-41). Verificado: lint, typecheck, 25 archivos y 101 pruebas en verde (las pruebas no usan la red), build correcto; contra la base real: «bateria» sin tilde → 1, Cascos talla S → 1, orden por precio, `stock` denegado al visitante; revisión visual en escritorio y a 390 px. | La tarjeta deja un espacio `actions` para el botón «Agregar» (fase 3) y la consulta por WhatsApp (fase 4); hoy no muestra botones. El JS pasó a 707 kB (212 kB gzip) porque el cliente de Supabase entra por primera vez: dividir código en la fase 9. Decidir si se actualiza `vitest` a 4.x. Siguiente: fase 3 (detalle de producto y carrito). |
 | 2026-12-03 | — | Cambio de regla (requerimientos v2.0): la publicación depende solo del interruptor del administrador; stock 0 o negativo se muestra con advertencia. Migración `20261204040000_visibilidad_solo_por_administrador.sql` aplicada y probada. Tareas de las fases 2, 4, 7 y 8 ajustadas. | Resuelto el 3-dic: la carga masiva entra con todos los productos ocultos. Siguiente: revisar `npm audit` y ejecutar la fase 2. |
 | 2026-12-03 | 1 | **Fase 1 terminada.** Verificado en la máquina: `npm run lint` sin errores (se corrigió el aviso de Fast Refresh moviendo `describedBy` a su propio archivo), `npm run typecheck` sin errores, `npm test` 17 archivos y 51 pruebas en verde, `npm run build` correcto (JS 443 kB, 139 kB gzip) y `npm run dev` en http://localhost:5173. Observaciones para fases siguientes: `npm audit` reporta 3 vulnerabilidades (1 moderada, 2 críticas) por revisar; ESLint 9 está marcado como obsoleto (evaluar ESLint 10); dividir el código de `/admin` en la fase 9 para reducir el paquete; los avisos de Rollup sobre comentarios de Zod son inofensivos. | Revisar `npm audit` y ejecutar la fase 2 (catálogo). |
 | 2026-12-03 | 1 | Código de la fase 1 escrito desde el chat (sin acceso a npm): Vite + React 19 + TypeScript estricto; ESLint con reglas de dependencia entre módulos (`no-restricted-imports` por capa); Prettier; Vitest + Testing Library; `env.ts` validado con Zod; `business.ts`, `routes.ts`, `whatsappUrl`; cliente Supabase tipado (tipos movidos a `src/shared/supabase/`); `formatColones`; tokens de marca; 12 componentes en `shared/ui` con pruebas (Button, IconButton, Input, Select, Checkbox, Switch, Badge, Spinner, EmptyState, Modal, Drawer, Toast); encabezado, barra superior, menú móvil y pie de página; router con páginas provisionales por módulo, panel `/admin` separado y 404. Verificado: sintaxis de los 80 archivos, tipos de nuestro código con dependencias simuladas, `formatColones` y validación de entorno. Logos corregidos: los dos son para fondo oscuro. | En la máquina: `npm install`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, revisar `npm run dev`; corregir lo que falle; borrar `supabase/database.types.ts` y los logos con nombre antiguo; commit y marcar la fase 1 como terminada. |
