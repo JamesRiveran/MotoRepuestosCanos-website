@@ -9,7 +9,7 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 |---|---|
 | Tablas `categories`, `products`, `product_categories`, `tags`, `product_tags` | Creadas con RLS |
 | Árbol de categorías | Secciones Motor, Eléctrico y Chasis + Cascos (Cross, Pisteros, Modulares, Abiertos, Niños, Visores) + grupos complementarios (Equipo del motociclista, Accesorios, Herramientas, Otros repuestos); hasta 3 niveles |
-| Productos de muestra | 20, todos visibles (el SKU 10455 tiene stock 0 y se muestra como «agotado»). Descripciones vacías: las registra el administrador (RN-17). Talla y colores solo en el casco 23991; guantes (23128) y capa (10777) llevan la talla como etiqueta (requerimientos v2.1) |
+| Productos de muestra | 20, todos visibles (el SKU 10455 tiene stock 0 y se muestra igual que los demás: el stock no se muestra al cliente, v2.4). Descripciones vacías: las registra el administrador (RN-17). Talla y colores solo en el casco 23991; guantes (23128) y capa (10777) llevan la talla como etiqueta (requerimientos v2.1) |
 | Etiquetas | 55 etiquetas, 66 asignaciones |
 | Bucket `product-images` | Público, 2 MB, JPEG/PNG/WebP; escritura solo admin |
 | Función `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)` | Sin tildes; nombre, SKU, descripción y etiquetas; incluye subcategorías a cualquier profundidad; filtro por marca o modelo (`filter_tags`, basta una coincidencia, sin distinguir mayúsculas); no devuelve `stock` |
@@ -41,7 +41,7 @@ Los nombres de los archivos coinciden versión por versión con el historial rem
 
 | Quién | Puede |
 |---|---|
-| Visitante (sin sesión) | Leer categorías, etiquetas y productos con `is_active = true`, sea cual sea su stock (`stock_status`: `disponible`, `agotado` o `posible_agotado`). **No puede leer la columna `stock`** (privilegios por columna) |
+| Visitante (sin sesión) | Leer categorías, etiquetas y productos con `is_active = true`, sea cual sea su stock. **No puede leer la columna `stock`**; `stock_status` sí es legible por permisos, pero el sitio público no la pide porque el stock no se muestra al cliente (v2.4) (privilegios por columna) |
 | Usuario con sesión sin rol | Lo mismo que el visitante |
 | Admin (`app_metadata.role = 'admin'`) | Ver todos los productos; crear, editar y borrar productos, sus categorías y etiquetas; subir imágenes |
 | Categorías | Nadie las edita por API en el MVP (fase 2) |
@@ -52,7 +52,7 @@ Los nombres de los archivos coinciden versión por versión con el historial rem
 // Catálogo con búsqueda, filtro, orden y paginación
 const { data, count } = await supabase
   .rpc('search_products', { q: 'bujia', category_slug: 'electrico' }, { count: 'exact' })
-  .select('id, sku, name, price, image_path, stock_status, created_at')
+  .select('id, sku, name, price, image_path, created_at')
   .order('price', { ascending: true })   // o 'name', o 'created_at' descendente
   .range(0, 23);
 // Nota: la columna usada en .order() debe estar incluida en .select().
@@ -60,7 +60,7 @@ const { data, count } = await supabase
 // Cascos: filtros por talla y color (el tipo es la subcategoría)
 const { data: cascos } = await supabase
   .rpc('search_products', { category_slug: 'cascos--pisteros', filter_sizes: ['M', 'L'], filter_colors: ['Negro'] })
-  .select('id, sku, name, price, size, colors, stock_status');
+  .select('id, sku, name, price, size, colors');
 const { data: facetas } = await supabase.rpc('catalog_facets', { category_slug: 'cascos' });
 
 // Marca o modelo (etiquetas): basta con que el producto tenga una de las indicadas
@@ -68,10 +68,10 @@ const { data: vini } = await supabase
   .rpc('search_products', { category_slug: 'motor', filter_tags: ['VINI', 'NGK'] })
   .select('id, sku, name, price');
 
-// Revalidación del carrito antes de abrir WhatsApp (solo devuelve productos aún publicados).
-// Usar id (el SKU puede repetirse) y nunca pedir `stock`: el público no tiene permiso sobre esa columna.
+// Revalidación del carrito antes de abrir WhatsApp: solo visibilidad y precio (v2.4).
+// Usar id (el SKU puede repetirse); nada de stock: no se muestra al cliente.
 const { data: vigentes } = await supabase
-  .from('products').select('id, sku, price, stock_status').in('id', idsDelCarrito);
+  .from('products').select('id, sku, name, price').eq('is_active', true).in('id', idsDelCarrito);
 
 // Administración: alerta de SKU duplicados
 const { data: duplicados } = await supabase.from('admin_duplicate_skus').select('*');

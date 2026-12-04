@@ -3,7 +3,7 @@
 | Dato | Valor |
 |---|---|
 | Versión del plan | 1.0 — 3 de diciembre de 2026 |
-| Requerimientos | `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.3.md` |
+| Requerimientos | `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.4.md` |
 | Arquitectura | `docs/arquitectura/motorepuestos-canos-arquitectura-mvp.drawio` (v2.0) |
 | Base de datos | Supabase `uqcqafnyiguwrgykbqxx` · `supabase/README.md` |
 | Diseño de referencia | `docs/referencia-diseno/` (HTML y capturas de las pantallas) · Figma `Q6wCaH2aymjr3Bfvev88MA` |
@@ -122,7 +122,7 @@ Estas reglas se hacen cumplir con ESLint (`no-restricted-imports` por capa en `e
 - Componentes en `PascalCase.tsx` con su `PascalCase.module.css`; hooks `useAlgo.ts`; servicios `verbo-sustantivo.ts`.
 - Ningún componente supera ~150 líneas; si crece, se divide.
 - Precios siempre con `formatColones()`; nunca se calcula IVA en el frontend (el precio ya es final).
-- El público nunca pide la columna `stock`; usa `stock_status`.
+- El stock no se muestra al cliente de ninguna forma (requerimientos v2.4): el sitio público no pide `stock` ni `stock_status`; solo el panel del administrador los usa.
 - Textos del negocio (teléfono, dirección, redes) en `shared/config/business.ts`, no repartidos por el código.
 
 ---
@@ -174,19 +174,19 @@ Estas reglas se hacen cumplir con ESLint (`no-restricted-imports` por capa en `e
 
 **Tareas**
 1. `catalog/services`: `searchProducts` (RPC `search_products` con orden, paginación y conteo), `getCategoryTree`, `getFacets` (RPC `catalog_facets`), `getProductImageUrl`.
-2. `catalog/model`: árbol de categorías (secciones → categorías → subcategorías), estado de filtros, opciones de orden, `stockStatus` → etiqueta y advertencia.
+2. `catalog/model`: árbol de categorías (secciones → categorías → subcategorías), estado de filtros, opciones de orden. *(v2.4: se quitó el estado de stock; el cliente no lo ve.)*
 3. Filtros sincronizados con la URL (`?q=&cat=&orden=&talla=&color=&pagina=`) para poder compartir y volver atrás.
 4. Página `/productos`: rejilla de tarjetas, orden (precio ↑↓, nombre, más recientes), paginación, contador de resultados, chips de filtros activos y botón «Limpiar».
 5. Navegación por secciones (Motor, Eléctrico, Chasis, Cascos, Equipo del motociclista, Accesorios, Herramientas, Otros repuestos) y migas de pan.
 6. En Cascos: filtros por tipo (subcategoría), talla y color, con valores de `catalog_facets`.
 7. Lupa del encabezado (RF-46): panel con filtro por sección, resultados inmediatos con retardo de escritura y enlace a «Ver todos».
-8. Tarjeta de producto: imagen o imagen genérica, nombre, SKU, precio en colones, advertencia de disponibilidad según `stock_status` (`agotado`: «Sin existencias, consulte disponibilidad»; `posible_agotado`: «Podría estar agotado»), botón «Agregar» (se conecta en la fase 3).
+8. Tarjeta de producto: imagen o imagen genérica, nombre, SKU, precio en colones (v2.4: sin ninguna indicación de stock; en la fase 2 se implementaron advertencias que se quitaron después), botón «Agregar» (se conecta en la fase 3).
 9. Estados: cargando (esqueletos), sin resultados con sugerencias (RF-10), error con reintento (RNF-08).
 10. Panel de filtros en móvil (hoja inferior).
 
 **Verificación.** Pruebas de `model/` y de los hooks con servicios simulados; revisión manual en escritorio y móvil: buscar «bateria» (sin tilde), filtrar Cascos por talla S, ordenar por precio.
 
-**Criterio de terminado.** Se cumplen los criterios de la sección 14 sobre búsqueda, categorías, orden, productos ocultos solo por el interruptor del administrador y advertencias de stock cero o negativo.
+**Criterio de terminado.** Se cumplen los criterios de la sección 14 sobre búsqueda, categorías, orden, productos ocultos solo por el interruptor del administrador y ninguna indicación de stock al cliente (v2.4).
 
 ---
 
@@ -197,7 +197,7 @@ Estas reglas se hacen cumplir con ESLint (`no-restricted-imports` por capa en `e
 **Requerimientos.** RF-02, RF-11 a RF-16, RF-18, RN-06, RN-07.
 
 **Tareas**
-1. `product-detail`: página `/productos/:id` con imagen, nombre, SKU, precio, descripción (o nada si el administrador no la ha registrado), categorías, etiquetas y advertencia de agotamiento.
+1. `product-detail`: página `/productos/:id` con imagen, nombre, SKU, precio, descripción (o nada si el administrador no la ha registrado), categorías y etiquetas (sin indicación de stock, v2.4).
 2. `cart/model`: funciones puras `addItem`, `updateQuantity`, `removeItem`, `subtotal`, `total`, validación de cantidades enteras positivas. Pruebas unitarias completas.
 3. `cart/store`: Zustand con persistencia en localStorage (clave versionada `canos-cart-v1`), guardando id, SKU, nombre, precio e imagen de cada línea.
 4. Contador del carrito en el encabezado y aviso al agregar.
@@ -216,8 +216,8 @@ Estas reglas se hacen cumplir con ESLint (`no-restricted-imports` por capa en `e
 **Requerimientos.** RF-17 a RF-21, RF-33, RN-09, RN-10, sección 9.
 
 **Tareas**
-1. `quote/services`: `revalidateCart(ids)` consulta `products` por id y devuelve `id, sku, price, stock_status` (nunca `stock`).
-2. `quote/model`: comparación del carrito contra la base. Resultados posibles: sin cambios, precio cambiado, producto oculto o eliminado por el administrador (se quita), stock cero o negativo (advertencia, no se quita). Pruebas unitarias de cada caso.
+1. `quote/services`: `revalidateCart(ids)` consulta `products` por id (solo visibles) y devuelve `id, sku, name, price`; nada de stock (v2.4).
+2. `quote/model`: comparación del carrito contra la base. Resultados posibles: sin cambios, precio cambiado (se actualiza y se pide confirmar), producto oculto o eliminado por el administrador (se quita). El stock no interviene ni genera avisos (v2.4). Pruebas unitarias de cada caso.
 3. Flujo: botón «Consultar disponibilidad por WhatsApp» → verificando → si hubo cambios, se actualiza el carrito, se explica qué cambió y se pide confirmar de nuevo → aviso de condiciones (RF-21) → abrir WhatsApp.
 4. `quote/model`: constructores de mensaje para el carrito (sección 9.1) y para un producto (sección 9.2), y armado del enlace `https://wa.me/50685655646?text=…`.
 5. Consulta individual desde la ficha y la tarjeta, sin tocar el carrito (RF-17).
@@ -274,7 +274,7 @@ Estas reglas se hacen cumplir con ESLint (`no-restricted-imports` por capa en `e
 **Requerimientos.** RF-23 a RF-26, RF-28 a RF-30, RF-36, RF-38, RF-42, RN-01, RN-17, RN-19.
 
 **Tareas**
-1. Listado con búsqueda, filtro por categoría, por visibilidad (publicado u oculto) y por existencias (disponible, sin existencias, negativo), paginación y orden.
+1. Listado con búsqueda, filtro por categoría, por visibilidad (publicado u oculto) y por existencias (disponible, sin existencias, negativo), paginación y orden. El administrador sí ve el stock real (el cliente no, v2.4).
 2. Interruptor de visibilidad en cada fila (RF-38), única forma de publicar u ocultar un producto, con confirmación visual del cambio. Acción masiva para ocultar o publicar varios a la vez (clave: la carga inicial entra toda oculta y se publica por lotes, por ejemplo una categoría completa o los resultados de un filtro).
 3. Aviso de SKU duplicados (vista `admin_duplicate_skus`) con enlace a los productos involucrados; nunca se corrige solo.
 4. Formulario de producto (crear y editar): SKU, nombre, precio final, tarifa de IVA (13 % por defecto, 0 = exonerado), stock (decimal y negativo), descripción opcional, categorías (selector de árbol, varias), etiquetas (crear en línea), talla y colores (los campos se muestran **solo si el producto está en Cascos** o en una de sus subcategorías; para otros productos, la talla o el color se agregan como etiquetas, p. ej. «talla M», «negro»; requerimientos v2.1), visibilidad.
@@ -282,7 +282,7 @@ Estas reglas se hacen cumplir con ESLint (`no-restricted-imports` por capa en `e
 6. Retirar producto con confirmación (borra el registro y su imagen).
 7. Mensajes de éxito y error honestos (RNF-08).
 
-**Verificación.** Crear, editar, ocultar, retirar; stock 0 y −1,5 siguen visibles con su advertencia; un producto oculto no aparece aunque tenga existencias; pegar una imagen copiada; crear un SKU repetido muestra la alerta.
+**Verificación.** Crear, editar, ocultar, retirar; stock 0 y −1,5 siguen visibles en el sitio, sin ninguna indicación de stock para el cliente; un producto oculto no aparece aunque tenga existencias; pegar una imagen copiada; crear un SKU repetido muestra la alerta.
 
 **Criterio de terminado.** Criterios de la sección 14 sobre administración, descripciones, SKU duplicados e imágenes.
 
@@ -358,6 +358,7 @@ Una entrada por sesión de trabajo, la más reciente arriba.
 
 | Fecha | Fase | Hecho | Pendiente / siguiente paso |
 |---|---|---|---|
+| 2026-12-03 | — | **Cambio de regla del cliente: el stock no se muestra al cliente de ninguna forma** (rama `regla-stock-oculto`, sobre la fase 3). Sitio público: se quitaron las advertencias «Sin existencias, consulte disponibilidad» y «Podría estar agotado» de la tarjeta, la ficha y el carrito (la lupa no las mostraba); se borraron `catalog/model/stock-status.ts` y `StockNotice`; el sitio ya no pide `stock_status` y el carrito ignora el estado que guardaba (misma clave `canos-cart-v1`). Pruebas ajustadas: el catálogo, la ficha y el carrito comprueban que no aparece ninguna indicación de stock y que los servicios no piden columnas de stock. Requerimientos v2.4 (RF-11, RF-32, RF-33, RF-36, RN-14, RN-16, fila Stock de la sección 6, criterios de la sección 14, secciones 15, 20 y 21 con la decisión 13); v2.3 borrada. CLAUDE.md, plan (fases 2, 3, 4 y 7), referencia de diseño, `supabase/README.md` y diagrama al día. Base de datos sin cambios. Verificado: lint, typecheck, 37 archivos y 165 pruebas, build. | Propuesta pendiente de aprobación: dejar de exponer `stock_status` al público en la base. Siguiente: fase 4 con revalidación solo de visibilidad y precio. |
 | 2026-12-03 | 3 | **Fase 3 terminada** (rama `fase-3-detalle-carrito`). Antes: `ajustes-v2-1` y `chore-vitest-4` fusionadas en `master` con aprobación; requerimientos v2.2 (sección 20 con `filter_tags` y etiquetas frecuentes). Node 26: las pruebas veían el `localStorage` experimental de Node en vez del de jsdom; con aprobación se agregó `test.execArgv: ['--no-experimental-webstorage']` (Node ≥ 22) en `vite.config.ts` y una prueba guardia (`src/test/environment.test.ts`). Decisiones aprobadas y registradas en requerimientos v2.3: máximo 999 unidades por producto (RN-06); los productos con advertencia de stock se pueden agregar (RF-11, RF-33); textos del prototipo para ficha y carrito; sin bloque «Más en <categoría>». Módulo `cart/`: modelo puro (`addItem`, `updateQuantity`, `removeItem`, `subtotal`, `total`, cantidades), store Zustand persistido en `canos-cart-v1` (valida lo leído y se sincroniza entre pestañas), página `/carrito` (líneas editables, subtotales, total estimado, leyenda de la sección 9, estado vacío), contador de unidades en el encabezado y aviso «Agregado al carrito» con «Ver carrito» (`Toast` admite `action` y `key`). Módulo `product-detail/`: `/productos/:id` con imagen, SKU, precio, descripción solo si existe, talla y colores si los tiene, etiquetas (enlazan a `?marca=`), migas de pan por la categoría más específica, «También en» para las demás, advertencia de stock, cantidad y «Agregar al carrito»; un id mal formado, oculto o inexistente muestra «no disponible» (se filtra `is_active` además de la RLS). El catálogo no depende del carrito: la app inyecta el botón «+» con `renderProductActions`. Verificado: lint, typecheck, 37 archivos y 167 pruebas en verde, build; contra la base real: agregar desde el catálogo (incluido un producto agotado), contador, recarga conserva el carrito, ficha y producto inexistente; sin errores en consola; 390 px sin desbordes. | Botones de WhatsApp en la ficha y el carrito, y revalidación: fase 4. El JS pasó a 730 kB (219 kB gzip): dividir código en la fase 9. `MobileMenu.tsx` tiene un aviso de formato de Prettier anterior a esta fase. Esperar aprobación para fusionar en `master`. |
 | 2026-12-03 | — | **Ajustes por requerimientos v2.1 y pendientes de revisión** (rama `ajustes-v2-1`). CLAUDE.md: nueva sección «Decisiones que requieren aprobación». Requerimientos: v2.1 reemplaza a la v2.0 (archivo v2.0 borrado; CLAUDE.md, README, este plan y la referencia de diseño apuntan a la v2.1). Catálogo: talla y color ya se mostraban solo dentro de Cascos y sus subcategorías; se corrigió que una URL con `talla`/`color` fuera de Cascos aún filtraba y mostraba el chip (`applicableFilters`; si la URL los trae, la búsqueda espera a conocer la categoría); pruebas nuevas. Plan: fase 7 muestra talla y colores solo para productos de Cascos (en otros, como etiquetas); fase 8 extrae talla y colores solo de cascos y no crea etiquetas automáticas. `seed.sql`: solo el casco 23991 conserva `size`/`colors` (la base remota ya la había corregido el usuario). Documentación: la rama principal es `master`. Migraciones alineadas con el historial remoto: el consolidado `20261204020000` se separó en `20261204025812`, `20261204025828` y `20261204025916`, y se renombraron `20261204042121` y `20261204043428`; el SQL de las cinco es idéntico (md5) al de `supabase_migrations.schema_migrations`, así que `supabase db push` no tiene nada pendiente. | Esperar aprobación del usuario para fusionar `ajustes-v2-1` (y `chore-vitest-4`) en `master`; luego la fase 3. |
 | 2026-12-03 | 2 | **Fase 2 terminada.** Antes: la fase 1 se fusionó en `master` (estaba solo en su rama) y se revisó `npm audit`: 3 vulnerabilidades solo de desarrollo (`vitest` 3.2.7 → `@vitest/mocker` y `tinypool`), 0 en producción; no hay corrección sin versión mayor (vitest 4.1.12+), queda pendiente de decisión. Fase: migración `20261204050000_filtro_etiquetas_catalogo.sql` (filtro por marca o modelo `filter_tags` en `search_products`, RF-47; etiquetas frecuentes en `catalog_facets`, usadas como sugerencias de la lupa, RF-46), aplicada y probada como `anon`; asesor de seguridad sin hallazgos. Módulo `catalog/`: modelo puro (filtros en la URL `?q=&cat=&orden=&talla=&color=&marca=&pagina=`, árbol de categorías, orden, paginación de 24, advertencias de stock, estado de la lupa), servicios, hooks, página `/productos` (secciones con la rama elegida desplegada, migas de pan, chips y «Limpiar filtros», esqueletos, sin resultados con WhatsApp, error con reintento, hoja inferior de filtros en móvil) y lupa del encabezado (montada por `PublicLayout`; el conector vive en `catalog/pages/HeaderSearch.tsx`). `Drawer` admite `side="top"` y `useDialog` respeta `data-autofocus`. Talla y color solo se muestran dentro de Cascos (RF-41). Verificado: lint, typecheck, 25 archivos y 101 pruebas en verde (las pruebas no usan la red), build correcto; contra la base real: «bateria» sin tilde → 1, Cascos talla S → 1, orden por precio, `stock` denegado al visitante; revisión visual en escritorio y a 390 px. | La tarjeta deja un espacio `actions` para el botón «Agregar» (fase 3) y la consulta por WhatsApp (fase 4); hoy no muestra botones. El JS pasó a 707 kB (212 kB gzip) porque el cliente de Supabase entra por primera vez: dividir código en la fase 9. Decidir si se actualiza `vitest` a 4.x. Siguiente: fase 3 (detalle de producto y carrito). |

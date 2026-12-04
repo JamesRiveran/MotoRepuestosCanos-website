@@ -50,7 +50,7 @@
         <mxCell id="pWa" value="&lt;b&gt;Generador de mensaje WhatsApp&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;función pura: carrito | producto → texto&lt;br&gt;https://wa.me/50685655646?text=encodeURIComponent(...)&lt;br&gt;precios en ₡ (IVA incluido)&lt;br&gt;valida carrito no vacío · RF-18..20&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
           <mxGeometry x="490" y="400" width="235" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="pRevalida" value="&lt;b&gt;Revalidación en BD antes de abrir WhatsApp&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;consulta por id (nunca por SKU): sigue visible · precio vigente · stock_status (cero o negativo: advertencia, no se quita)&lt;br&gt;si algo cambió se actualiza el carrito y se avisa antes de continuar · la consulta NO descuenta stock&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+        <mxCell id="pRevalida" value="&lt;b&gt;Revalidación en BD antes de abrir WhatsApp&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;consulta por id (nunca por SKU): sigue visible (si no, se quita) · precio vigente (si cambió, se actualiza y se confirma) · el stock no interviene (v2.4)&lt;br&gt;si algo cambió se actualiza el carrito y se avisa antes de continuar · la consulta NO descuenta stock&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
           <mxGeometry x="235" y="475" width="490" height="65" as="geometry" />
         </mxCell>
 
@@ -257,7 +257,7 @@
           <mxGeometry x="460" y="640" width="340" height="80" as="geometry" />
         </mxCell>
 
-        <mxCell id="noStock" value="&lt;font style=&quot;font-size:11px&quot;&gt;&lt;b&gt;Visibilidad (RLS):&lt;/b&gt; el público ve los products que el administrador marca visibles, con cualquier stock (advertencia si es 0 o negativo, sin cantidad exacta), y product_categories / product_tags solo de esos productos. &lt;b&gt;MVP sin pedidos, clientes ni cotizaciones&lt;/b&gt;; fase 2: orders, customers, inventory_movements.&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+        <mxCell id="noStock" value="&lt;font style=&quot;font-size:11px&quot;&gt;&lt;b&gt;Visibilidad (RLS):&lt;/b&gt; el público ve los products que el administrador marca visibles, con cualquier stock; el stock no se muestra al cliente de ninguna forma (v2.4): solo el administrador lo ve, y product_categories / product_tags solo de esos productos. &lt;b&gt;MVP sin pedidos, clientes ni cotizaciones&lt;/b&gt;; fase 2: orders, customers, inventory_movements.&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
           <mxGeometry x="40" y="740" width="1240" height="50" as="geometry" />
         </mxCell>
 

@@ -6,7 +6,7 @@ Catálogo web de repuestos de moto con carrito de cotización que se envía por 
 
 1. Lee `docs/PLAN_DE_DESARROLLO.md`: la tabla **Estado** y la **Bitácora** dicen en qué fase vamos.
 2. Sigue el **protocolo de fase** del plan (rama `fase-N-nombre`, verificación, documentación, bitácora).
-3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.3.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
+3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.4.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
 4. Diseño: `docs/referencia-diseno/` (HTML y capturas). Si el diseño y los requerimientos no coinciden, mandan los requerimientos.
 
 Órdenes habituales del usuario: «Ejecuta la fase N» · «Continúa donde quedamos» · «Actualiza la documentación».
@@ -72,12 +72,12 @@ Reglas de dependencia (las hace cumplir ESLint con `no-restricted-imports` en `e
 ## Reglas de negocio que el código no puede romper
 
 - **Precio:** `products.price` es el precio final en colones con el impuesto que corresponda. El frontend **nunca** calcula IVA. `tax_rate` es informativo (0 = exonerado). Formatear siempre con `formatColones()` (₡, sin decimales).
-- **Publicación:** la decide **solo el administrador** con `is_active`. Las existencias nunca ocultan ni publican. Advertencias según `stock_status`: `agotado` (stock 0) → «Sin existencias, consulte disponibilidad»; `posible_agotado` (negativo) → «Podría estar agotado»; `disponible` → sin advertencia.
-- **Stock:** el público **no puede leer** la columna `stock` (privilegio por columna en la base). En el sitio público usa `stock_status`; pedir `stock` como visitante devuelve error de permisos.
+- **Publicación:** la decide **solo el administrador** con `is_active`. Las existencias nunca ocultan ni publican.
+- **Stock:** **no se muestra al cliente de ninguna forma** (requerimientos v2.4): ni cantidad, ni advertencias, insignias o textos de disponibilidad; positivo, 0 o negativo, todos los productos se ven igual. El sitio público no pide `stock` (no tiene permiso: privilegio por columna) ni `stock_status`. Solo el panel del administrador muestra y filtra existencias. La disponibilidad se confirma por WhatsApp.
 - **SKU:** puede repetirse; el admin ve una alerta (`admin_duplicate_skus`). Identifica productos por `id`, nunca por SKU.
 - **Descripción:** opcional; solo la escribe el administrador. El sistema no genera descripciones.
 - **Carrito:** cantidades enteras positivas; subtotal = precio × cantidad; total = suma. Persiste en localStorage.
-- **Antes de WhatsApp:** revalidar el carrito contra la base (sigue visible y con el mismo precio; si el stock es 0 o negativo, mostrar la advertencia). Si cambió algo, actualizar, explicar y pedir confirmación; luego el aviso de condiciones (RF-21).
+- **Antes de WhatsApp:** revalidar el carrito contra la base (sigue visible —si no, se quita— y con el mismo precio —si cambió, se actualiza—; el stock no interviene ni genera avisos). Si cambió algo, actualizar, explicar y pedir confirmación; luego el aviso de condiciones (RF-21).
 - **WhatsApp:** `https://wa.me/50685655646` con el mensaje de la sección 9. Nunca decir «solicitud enviada».
 - **Seguridad:** la protección está en RLS (`app_metadata.role = 'admin'`). Ocultar pantallas no es seguridad. La clave de servicio de Supabase **jamás** va al frontend ni al repositorio.
 - Un solo local, sin sucursales.
