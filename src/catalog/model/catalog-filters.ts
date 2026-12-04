@@ -1,3 +1,4 @@
+import { routes } from '@/shared/config';
 import { DEFAULT_SORT, isSortOption, type SortOption } from './sort-options';
 
 /**
@@ -123,4 +124,9 @@ export function catalogSearch(filters: CatalogFilters): string {
 export function applicableFilters(filters: CatalogFilters, withinHelmets: boolean): CatalogFilters {
   if (withinHelmets || (filters.sizes.length === 0 && filters.colors.length === 0)) return filters;
   return { ...filters, sizes: [], colors: [] };
+}
+
+/** Enlace a /productos con algunos filtros (p. ej. una categoría o una marca desde la ficha). */
+export function catalogHref(partial: Partial<CatalogFilters> = {}): string {
+  return `${routes.catalog}${catalogSearch({ ...EMPTY_FILTERS, ...partial })}`;
 }

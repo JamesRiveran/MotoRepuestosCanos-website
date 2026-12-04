@@ -1,10 +1,10 @@
 import { CheckCircle2, Info, X, XCircle } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cx } from '../internal/cx';
-import { ToastContext, type ToastInput, type ToastTone } from './toast-context';
+import { ToastContext, type ToastAction, type ToastInput, type ToastTone } from './toast-context';
 import styles from './Toast.module.css';
 
-type ToastItem = { id: number; message: string; tone: ToastTone };
+type ToastItem = { id: number; message: string; tone: ToastTone; action?: ToastAction };
 
 const ICONS: Record<ToastTone, ReactNode> = {
   success: <CheckCircle2 size={20} aria-hidden="true" />,
@@ -21,10 +21,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const showToast = useCallback(
-    ({ message, tone = 'info', duration = 4000 }: ToastInput) => {
+    ({ message, tone = 'info', duration = 4000, action }: ToastInput) => {
       nextId.current += 1;
       const id = nextId.current;
-      setToasts((current) => [...current, { id, message, tone }]);
+      setToasts((current) => [...current, { id, message, tone, action }]);
       window.setTimeout(() => dismiss(id), duration);
     },
     [dismiss],
@@ -44,6 +44,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           >
             {ICONS[toast.tone]}
             <span className={styles.message}>{toast.message}</span>
+            {toast.action && (
+              <button
+                type="button"
+                className={styles.action}
+                onClick={() => {
+                  toast.action?.onClick();
+                  dismiss(toast.id);
+                }}
+              >
+                {toast.action.label}
+              </button>
+            )}
             <button
               type="button"
               className={styles.close}

@@ -16,6 +16,7 @@ export type CatalogResultsProps = {
   page: number;
   pageCount: number;
   onPageChange: (page: number) => void;
+  renderActions?: (product: CatalogProduct) => ReactNode;
 };
 
 /** Estados del listado: cargando, error con reintento, sin resultados y rejilla con paginación. */
@@ -29,6 +30,7 @@ export function CatalogResults({
   page,
   pageCount,
   onPageChange,
+  renderActions,
 }: CatalogResultsProps) {
   if (isLoading) return <ProductGridSkeleton />;
   if (isError && !products) return <CatalogError onRetry={onRetry} retrying={isUpdating} />;
@@ -36,7 +38,7 @@ export function CatalogResults({
 
   return (
     <>
-      <ProductGrid products={products} updating={isUpdating} />
+      <ProductGrid products={products} updating={isUpdating} renderActions={renderActions} />
       <Pagination page={page} pageCount={pageCount} onChange={onPageChange} />
     </>
   );

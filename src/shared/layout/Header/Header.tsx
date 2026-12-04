@@ -9,7 +9,7 @@ import { TopBar } from './TopBar';
 import styles from './Header.module.css';
 
 export type HeaderProps = {
-  /** Cantidad de productos en el carrito (la conecta la app en la fase 3). */
+  /** Unidades en el carrito (las conecta la app desde el módulo cart). */
   cartCount?: number;
   /** Abre la búsqueda (fase 2). Sin función, el botón lleva al catálogo. */
   onSearchClick?: () => void;

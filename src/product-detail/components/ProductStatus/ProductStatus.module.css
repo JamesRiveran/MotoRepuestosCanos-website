@@ -1,0 +1,35 @@
+.link {
+  color: var(--text-link);
+  font-weight: 700;
+}
+
+.skeleton {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-12);
+}
+
+.image {
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.line,
+.lineWide {
+  height: 24px;
+  width: 40%;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+}
+
+.lineWide {
+  height: 48px;
+  width: 80%;
+}

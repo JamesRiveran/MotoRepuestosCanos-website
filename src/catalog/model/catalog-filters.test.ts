@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  catalogHref,
   applicableFilters,
   clearFilters,
   EMPTY_FILTERS,
@@ -105,5 +106,13 @@ describe('applicableFilters (talla y color solo en Cascos, v2.1)', () => {
 
   it('dentro de Cascos los conserva', () => {
     expect(applicableFilters(withSize, true)).toBe(withSize);
+  });
+});
+
+describe('catalogHref', () => {
+  it('enlaza al catálogo con los filtros indicados', () => {
+    expect(catalogHref()).toBe('/productos');
+    expect(catalogHref({ cat: 'encendido' })).toBe('/productos?cat=encendido');
+    expect(catalogHref({ tags: ['NGK'] })).toBe('/productos?marca=NGK');
   });
 });

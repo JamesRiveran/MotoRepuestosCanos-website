@@ -41,6 +41,23 @@
   flex: 1;
 }
 
+.action {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-brilliance);
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.action:hover {
+  background: var(--color-drifting-cloud);
+}
+
 .close {
   display: inline-flex;
   padding: var(--space-1);
