@@ -3,7 +3,7 @@
 | Dato | Valor |
 |---|---|
 | Versión del plan | 1.0 — 3 de diciembre de 2026 |
-| Requerimientos | `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.1.md` |
+| Requerimientos | `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.2.md` |
 | Arquitectura | `docs/arquitectura/motorepuestos-canos-arquitectura-mvp.drawio` (v2.0) |
 | Base de datos | Supabase `uqcqafnyiguwrgykbqxx` · `supabase/README.md` |
 | Diseño de referencia | `docs/referencia-diseno/` (HTML y capturas de las pantallas) · Figma `Q6wCaH2aymjr3Bfvev88MA` |
@@ -34,7 +34,7 @@
 | 0 | Preparación del repositorio y kit de arranque | ✅ Terminada | — |
 | 1 | Esqueleto del proyecto y sistema de diseño base | ✅ Terminada | 0 |
 | 2 | Catálogo público: navegación, búsqueda y filtros | ✅ Terminada | 1 |
-| 3 | Detalle de producto y carrito de cotización | ⬜ Pendiente | 2 |
+| 3 | Detalle de producto y carrito de cotización | 🟡 En curso | 2 |
 | 4 | Consulta por WhatsApp con revalidación | ⬜ Pendiente | 3 |
 | 5 | Sitio corporativo: inicio, Quiénes somos y Contacto | ⬜ Pendiente | 2 (puede ir en paralelo con 3–4) |
 | 6 | Administración: acceso y protección | ⬜ Pendiente | 1 |
