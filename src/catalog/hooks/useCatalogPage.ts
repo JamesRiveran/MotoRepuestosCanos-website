@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import {
   activeFilters,
+  applicableFilters,
   catalogHeading,
   clearFilters,
   formatProductCount,
@@ -19,10 +20,17 @@ import { useFacets } from './useFacets';
 
 /** Orquesta la página /productos: filtros en la URL, categorías, facetas y resultados. */
 export function useCatalogPage() {
-  const { filters, setFilters } = useCatalogFilters();
-  const { tree, path, categoryName } = useCategoryContext(filters.cat);
+  const { filters: urlFilters, setFilters } = useCatalogFilters();
+  const categories = useCategoryContext(urlFilters.cat);
+  const { tree, path, categoryName } = categories;
+  const withinHelmets = isWithinHelmets(path);
+  // Desde aquí todo usa los filtros aplicables: talla y color solo dentro de Cascos
+  const filters = applicableFilters(urlFilters, withinHelmets);
   const { facets } = useFacets(filters.cat);
-  const search = useCatalogSearch(filters);
+  // Si la URL trae talla o color, se espera a conocer la categoría para saber si aplican
+  const waitForCategory =
+    categories.isLoading && (urlFilters.sizes.length > 0 || urlFilters.colors.length > 0);
+  const search = useCatalogSearch(filters, { enabled: !waitForCategory });
 
   const total = search.data?.total;
   const pageCount = totalPages(total ?? 0);
@@ -44,7 +52,7 @@ export function useCatalogPage() {
     countLabel: total === undefined ? null : formatProductCount(total),
     chips: activeFilters(filters, categoryName),
     canClear: hasActiveFilters(filters),
-    showSizeAndColor: isWithinHelmets(path),
+    showSizeAndColor: withinHelmets,
     pageCount,
     search,
     actions: {

@@ -3,7 +3,7 @@
 | Dato | Valor |
 |---|---|
 | Versión del plan | 1.0 — 3 de diciembre de 2026 |
-| Requerimientos | `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.0.md` |
+| Requerimientos | `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.1.md` |
 | Arquitectura | `docs/arquitectura/motorepuestos-canos-arquitectura-mvp.drawio` (v2.0) |
 | Base de datos | Supabase `uqcqafnyiguwrgykbqxx` · `supabase/README.md` |
 | Diseño de referencia | `docs/referencia-diseno/` (HTML y capturas de las pantallas) · Figma `Q6wCaH2aymjr3Bfvev88MA` |

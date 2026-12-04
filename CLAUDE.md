@@ -6,10 +6,24 @@ Catálogo web de repuestos de moto con carrito de cotización que se envía por 
 
 1. Lee `docs/PLAN_DE_DESARROLLO.md`: la tabla **Estado** y la **Bitácora** dicen en qué fase vamos.
 2. Sigue el **protocolo de fase** del plan (rama `fase-N-nombre`, verificación, documentación, bitácora).
-3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.0.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
+3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.1.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
 4. Diseño: `docs/referencia-diseno/` (HTML y capturas). Si el diseño y los requerimientos no coinciden, mandan los requerimientos.
 
 Órdenes habituales del usuario: «Ejecuta la fase N» · «Continúa donde quedamos» · «Actualiza la documentación».
+
+## Decisiones que requieren aprobación
+
+Antes de hacer cualquiera de estas cosas, presenta la propuesta (**qué, por qué, impacto, alternativas**) y espera la **aprobación explícita** del usuario. Una aprobación vale solo para lo que se aprobó; no se extiende a acciones parecidas posteriores.
+
+1. Aplicar migraciones o modificar o borrar datos en Supabase (cualquier proyecto o rama). Las consultas de solo lectura no requieren aprobación.
+2. Hacer push o merge a `master`, o reescribir historial (rebase, force push).
+3. Agregar dependencias nuevas o actualizar alguna a una versión mayor.
+4. Interpretar un requerimiento ambiguo o contradictorio, o hacer algo que no esté en los requerimientos o en el plan (alcance nuevo, reglas de negocio, estructura de categorías).
+5. Textos que ve el cliente y que no estén definidos en los requerimientos (avisos, advertencias, mensajes de WhatsApp).
+6. Borrar archivos del repositorio o cambiar la estructura de carpetas o la arquitectura.
+7. Cambiar variables de entorno, claves, configuración de Supabase Auth o servicios externos con costo.
+
+Sí se puede sin preguntar: código y pruebas dentro de la fase en curso, commits (y push) en la rama de la fase, y actualizar la documentación que refleje lo que ya se aprobó.
 
 ## Documentación siempre al día
 

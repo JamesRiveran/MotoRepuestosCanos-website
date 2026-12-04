@@ -64,9 +64,9 @@ export function CatalogPage() {
 
           <CatalogResults
             products={search.data?.items}
-            isLoading={search.isLoading}
+            isLoading={search.isPending}
             isError={search.isError}
-            isUpdating={search.isFetching && !search.isLoading}
+            isUpdating={search.isFetching && !search.isPending}
             onRetry={() => void search.refetch()}
             page={filters.page}
             pageCount={page.pageCount}

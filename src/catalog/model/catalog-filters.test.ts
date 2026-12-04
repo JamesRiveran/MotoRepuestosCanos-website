@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applicableFilters,
   clearFilters,
   EMPTY_FILTERS,
   filtersToSearchParams,
@@ -82,5 +83,27 @@ describe('cambios de filtro', () => {
   it('hasActiveFilters no cuenta el orden ni la página', () => {
     expect(hasActiveFilters({ ...EMPTY_FILTERS, sort: 'nombre', page: 2 })).toBe(false);
     expect(hasActiveFilters({ ...EMPTY_FILTERS, colors: ['Azul'] })).toBe(true);
+  });
+});
+
+describe('applicableFilters (talla y color solo en Cascos, v2.1)', () => {
+  const withSize = {
+    ...EMPTY_FILTERS,
+    cat: 'motor',
+    sizes: ['S'],
+    colors: ['Negro'],
+    tags: ['VINI'],
+  };
+
+  it('fuera de Cascos quita talla y color y conserva lo demás', () => {
+    expect(applicableFilters(withSize, false)).toEqual({
+      ...EMPTY_FILTERS,
+      cat: 'motor',
+      tags: ['VINI'],
+    });
+  });
+
+  it('dentro de Cascos los conserva', () => {
+    expect(applicableFilters(withSize, true)).toBe(withSize);
   });
 });
