@@ -2,22 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { catalogHeading, formatProductCount } from './catalog-heading';
 import { pageRange, totalPages } from './pagination';
 import { isSortOption, sortToOrder } from './sort-options';
-import { parseStockStatus, stockWarning } from './stock-status';
-
-describe('advertencias de existencias (RF-32)', () => {
-  it('stock 0 y negativo muestran su advertencia; disponible no', () => {
-    expect(stockWarning('agotado')).toBe('Sin existencias, consulte disponibilidad');
-    expect(stockWarning('posible_agotado')).toBe('Podría estar agotado');
-    expect(stockWarning('disponible')).toBeNull();
-  });
-
-  it('un estado desconocido no inventa advertencias', () => {
-    expect(parseStockStatus('otro')).toBe('disponible');
-    expect(parseStockStatus(null)).toBe('disponible');
-    expect(parseStockStatus('posible_agotado')).toBe('posible_agotado');
-  });
-});
-
 describe('orden (RF-07 a RF-09)', () => {
   it('traduce cada opción a columna y dirección', () => {
     expect(sortToOrder('recientes')).toEqual({ column: 'created_at', ascending: false });

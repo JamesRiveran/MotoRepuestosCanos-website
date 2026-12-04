@@ -1,6 +1,4 @@
-import type { StockStatus } from '@/catalog';
-
-/** Ficha pública de un producto (RF-02). Nunca incluye la cantidad exacta de stock. */
+/** Ficha pública de un producto (RF-02). Sin nada de stock: no se muestra al cliente. */
 export type ProductDetail = {
   id: string;
   sku: string;
@@ -10,7 +8,6 @@ export type ProductDetail = {
   /** Solo la escribe el administrador (RN-17); null si no la ha registrado. */
   description: string | null;
   imageUrl: string | null;
-  stockStatus: StockStatus;
   /** Talla y colores: solo los usan los cascos (RF-41, v2.1). */
   size: string | null;
   colors: string[];

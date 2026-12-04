@@ -1,6 +1,4 @@
-import type { StockStatus } from './stock-status';
-
-/** Producto tal como lo ve el público en el catálogo. Nunca incluye la cantidad exacta de stock. */
+/** Producto tal como lo ve el público en el catálogo. Sin nada de stock: no se muestra al cliente de ninguna forma. */
 export type CatalogProduct = {
   id: string;
   sku: string;
@@ -9,7 +7,6 @@ export type CatalogProduct = {
   price: number;
   /** URL pública de la foto, o null para mostrar la imagen genérica (RN-02). */
   imageUrl: string | null;
-  stockStatus: StockStatus;
   size: string | null;
   colors: string[];
   createdAt: string;

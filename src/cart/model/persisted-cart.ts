@@ -11,14 +11,13 @@ const storedLine = z.object({
   name: z.string(),
   price: z.number().finite().nonnegative(),
   imageUrl: z.string().nullable().catch(null),
-  // Un estado desconocido no muestra advertencia, como en el catálogo
-  stockStatus: z.enum(['disponible', 'agotado', 'posible_agotado']).catch('disponible'),
   quantity: z.number(),
 });
 
 /**
  * Recupera las líneas guardadas descartando lo que no tenga la forma esperada (datos viejos o
- * editados a mano). Las cantidades inválidas se descartan y los repetidos se juntan.
+ * editados a mano). Las cantidades inválidas se descartan y los repetidos se juntan. Campos
+ * de más (como el estado de stock que guardaba la primera versión) se ignoran.
  */
 export function sanitizeStoredLines(value: unknown): CartLine[] {
   if (!Array.isArray(value)) return [];

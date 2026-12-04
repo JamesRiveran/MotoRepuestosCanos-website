@@ -32,7 +32,6 @@ beforeEach(() => {
         name: 'Bujía NGK CR7HSA',
         price: 2475,
         imageUrl: null,
-        stockStatus: 'disponible',
         size: null,
         colors: [],
         createdAt: '2026-12-01T00:00:00Z',

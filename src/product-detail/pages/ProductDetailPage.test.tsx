@@ -39,7 +39,6 @@ const bujia: ProductDetail = {
   price: 2475,
   description: 'Bujía de encendido NGK, referencia CR7HSA.',
   imageUrl: null,
-  stockStatus: 'disponible',
   size: null,
   colors: [],
   categorySlugs: ['encendido', 'motor'],
@@ -81,17 +80,12 @@ describe('ProductDetailPage', () => {
     ).toHaveAttribute('href', '/productos?marca=NGK');
   });
 
-  it('sin descripción no muestra nada en su lugar; con stock 0 muestra la advertencia', async () => {
-    vi.mocked(getProduct).mockResolvedValue({
-      ...bujia,
-      description: null,
-      stockStatus: 'agotado',
-    });
+  it('sin descripción no muestra nada en su lugar ni ningún dato de stock', async () => {
+    vi.mocked(getProduct).mockResolvedValue({ ...bujia, description: null });
     renderAt();
     await screen.findByRole('heading', { level: 1, name: bujia.name });
     expect(screen.queryByText(bujia.description!)).not.toBeInTheDocument();
-    expect(screen.getByText('Sin existencias, consulte disponibilidad')).toBeInTheDocument();
-    // Se puede agregar igual: la disponibilidad la confirma el vendedor (RF-33)
+    expect(screen.queryByText(/existencias|agotado/i)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Agregar al carrito' })).toBeEnabled();
   });
 
@@ -119,7 +113,6 @@ describe('ProductDetailPage', () => {
         name: bujia.name,
         price: 2475,
         imageUrl: null,
-        stockStatus: 'disponible',
         quantity: 2,
       },
     ]);

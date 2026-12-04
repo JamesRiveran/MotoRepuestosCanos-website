@@ -7,7 +7,6 @@ const valid = {
   name: 'Bujía',
   price: 2475,
   imageUrl: null,
-  stockStatus: 'agotado',
   quantity: 2,
 };
 
@@ -38,9 +37,9 @@ describe('sanitizeStoredLines', () => {
     ]);
   });
 
-  it('un estado de stock desconocido no muestra advertencia', () => {
-    expect(sanitizeStoredLines([{ ...valid, stockStatus: 'raro' }])[0]?.stockStatus).toBe(
-      'disponible',
-    );
+  it('ignora el estado de stock que guardaba la versión anterior', () => {
+    const [line] = sanitizeStoredLines([{ ...valid, stockStatus: 'agotado' }]);
+    expect(line).toEqual(valid);
+    expect(line).not.toHaveProperty('stockStatus');
   });
 });
