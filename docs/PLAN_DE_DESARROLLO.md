@@ -33,7 +33,7 @@
 |---|---|---|---|
 | 0 | Preparación del repositorio y kit de arranque | ✅ Terminada | — |
 | 1 | Esqueleto del proyecto y sistema de diseño base | ✅ Terminada | 0 |
-| 2 | Catálogo público: navegación, búsqueda y filtros | ⬜ Pendiente | 1 |
+| 2 | Catálogo público: navegación, búsqueda y filtros | 🟡 En curso | 1 |
 | 3 | Detalle de producto y carrito de cotización | ⬜ Pendiente | 2 |
 | 4 | Consulta por WhatsApp con revalidación | ⬜ Pendiente | 3 |
 | 5 | Sitio corporativo: inicio, Quiénes somos y Contacto | ⬜ Pendiente | 2 (puede ir en paralelo con 3–4) |

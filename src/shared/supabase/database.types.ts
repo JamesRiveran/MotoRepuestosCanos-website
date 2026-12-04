@@ -201,6 +201,7 @@ export type Database = {
         Returns: {
           colors: string[]
           sizes: string[]
+          tags: string[]
         }[]
       }
       f_unaccent: { Args: { "": string }; Returns: string }
@@ -210,6 +211,7 @@ export type Database = {
           category_slug?: string
           filter_colors?: string[]
           filter_sizes?: string[]
+          filter_tags?: string[]
           q?: string
         }
         Returns: {

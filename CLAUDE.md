@@ -72,8 +72,8 @@ Reglas de dependencia (las hace cumplir ESLint con `no-restricted-imports` en `e
 
 Detalle en `supabase/README.md`. Lo esencial:
 - Tablas: `products`, `categories` (árbol: secciones → categorías → subcategorías), `product_categories`, `tags`, `product_tags`.
-- RPC `search_products(q, category_slug, filter_sizes, filter_colors)`: búsqueda sin tildes; orden y paginación con PostgREST (`.order()`, `.range()`, `count: 'exact'`).
-- RPC `catalog_facets(category_slug)`: tallas y colores para filtros.
+- RPC `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)`: búsqueda sin tildes y filtro por marca o modelo; orden y paginación con PostgREST (`.order()`, `.range()`, `count: 'exact'`).
+- RPC `catalog_facets(category_slug)`: tallas, colores y etiquetas frecuentes para filtros.
 - Bucket público `product-images` (2 MB, JPEG/PNG/WebP; escritura solo admin).
 - Tipos generados: `src/shared/supabase/database.types.ts`. Si cambia el esquema, regenerarlos con `npm run types` (requiere `npx supabase login`).
 - Cambios de esquema: **nueva migración** en `supabase/migrations/` (nunca editar las aplicadas) y actualizar `supabase/README.md`.
