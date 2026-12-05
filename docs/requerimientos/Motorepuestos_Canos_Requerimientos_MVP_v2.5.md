@@ -3,8 +3,8 @@
 | Información | Detalle |
 |---|---|
 | Proyecto | Plataforma web Motorepuestos Canos |
-| Versión | 2.4 — MVP (decisiones del negocio v1.5 + sitio corporativo, diseño e implementación) |
-| Fecha | 3 de diciembre de 2026 |
+| Versión | 2.5 — MVP (decisiones del negocio v1.5 + sitio corporativo, diseño e implementación) |
+| Fecha | 4 de diciembre de 2026 |
 | Elaborado desde | Product Owner |
 | Destinatario | Líder técnico y equipo de desarrollo |
 | Prioridad | Alta — necesidad inmediata del negocio |
@@ -28,6 +28,7 @@
 | 2.2 | Sección 20 al día con la implementación del catálogo: filtro por marca o modelo (etiquetas) en `search_products` y etiquetas frecuentes en `catalog_facets` para los filtros y las sugerencias de la lupa (RF-46, RF-47). Sin cambios de alcance. |
 | 2.3 | Decisiones de la fase 3 (carrito): la cantidad por producto en el carrito llega hasta 999 (RN-06); los productos visibles con advertencia de stock (cero o negativo) también se pueden agregar al carrito, con su advertencia, y la disponibilidad la confirma el vendedor (RF-11, RF-33). Se aprueban los textos del prototipo para la ficha y el carrito. |
 | 2.4 | **El stock no se muestra al cliente de ninguna forma** (decisión del cliente): sea positivo, cero o negativo, todos los productos se muestran igual, sin advertencias, insignias ni textos de disponibilidad. La visibilidad sigue dependiendo solo del interruptor del administrador y la disponibilidad real siempre se confirma por WhatsApp. La revalidación previa a WhatsApp solo revisa visibilidad y precio. El administrador sigue viendo el stock real. Cambian RF-11, RF-32, RF-33, RF-36, RN-14, RN-16, la fila Stock de la sección 6, los criterios de la sección 14 y las secciones 15, 20 y 21. |
+| 2.5 | Aclaraciones de la consulta por WhatsApp (fase 4), sin cambios de alcance: la **consulta individual** también muestra el aviso de condiciones (RF-21) antes de abrir WhatsApp, con el texto «Se abrirá WhatsApp con tu consulta ya escrita; solo tienes que enviarla.», y no lee ni modifica el carrito (RF-17). El **carrito se conserva** después de abrir WhatsApp, porque el sistema no puede saber si el cliente envió el mensaje (RF-15, sección 5.3). Cambian RF-17, RF-21, la sección 5.3, el flujo alternativo de la sección 8, la sección 15 y la sección 21 (decisión 14). |
 
 ## 1. Contexto y necesidad del negocio
 
@@ -102,7 +103,7 @@ Todos los requerimientos de esta sección forman parte del alcance base del MVP,
 | RF-14 | Consultar carrito | El carrito muestra los productos seleccionados, cantidades, precios unitarios, subtotales y total. |
 | RF-15 | Conservar selección | Los productos permanecen en el carrito mientras el cliente navega y también después de recargar o cerrar y volver a abrir el navegador en el mismo dispositivo. |
 | RF-16 | Revisar carrito | El cliente puede revisar los productos seleccionados y sus importes antes de contactar al negocio, sin generar documentos. |
-| RF-17 | Consultar un producto individual | Desde un producto, el cliente puede abrir WhatsApp con un mensaje que identifica dicho repuesto, sin agregarlo al carrito. |
+| RF-17 | Consultar un producto individual | Desde un producto, el cliente puede abrir WhatsApp con un mensaje que identifica dicho repuesto, sin agregarlo al carrito ni modificar la selección existente. Antes de abrir WhatsApp se muestra el aviso de condiciones (RF-21). |
 | RF-18 | Validar solicitud | No se permite iniciar una consulta desde un carrito vacío o con cantidades inválidas. La consulta individual es independiente del carrito. |
 | RF-33 | Revalidar antes de consultar | Antes de abrir WhatsApp desde el carrito, el sistema consulta la base de datos y verifica que cada producto siga publicado (visible según el interruptor del administrador), y que su precio no haya cambiado. Un producto que dejó de estar visible se quita del carrito; si el precio cambió, se actualiza. **El stock no interviene ni genera avisos.** Si algo cambió, el carrito se actualiza, se informa al cliente qué cambió y este debe confirmar nuevamente antes de continuar. |
 
@@ -112,9 +113,9 @@ Todos los requerimientos de esta sección forman parte del alcance base del MVP,
 |---|---|---|
 | RF-19 | Solicitar confirmación | El cliente dispone de un botón que abre una conversación con el número comercial de Motorepuestos Canos: **+506 8565 5646**. |
 | RF-20 | Preparar mensaje | WhatsApp se abre con un mensaje prellenado que solicita información y disponibilidad. Desde el carrito incluye productos, SKU, cantidades, precios unitarios, subtotales y total estimado; desde un producto incluye nombre y SKU del repuesto. No solicita nombre ni teléfono en la web. |
-| RF-21 | Informar condiciones | Antes de continuar, se informa que la consulta no confirma disponibilidad, reserva ni compra. |
+| RF-21 | Informar condiciones | Antes de continuar, se informa que la consulta no confirma disponibilidad, reserva ni compra. El aviso se muestra tanto en la consulta del carrito como en la consulta individual. |
 
-El envío efectivo del mensaje lo realiza el cliente dentro de WhatsApp. El sistema no debe presentar la redirección como una venta o solicitud recibida exitosamente, dado que no puede garantizar que el cliente envíe el mensaje. La consulta por WhatsApp no descuenta stock.
+El envío efectivo del mensaje lo realiza el cliente dentro de WhatsApp. El sistema no debe presentar la redirección como una venta o solicitud recibida exitosamente, dado que no puede garantizar que el cliente envíe el mensaje. La consulta por WhatsApp no descuenta stock. Después de abrir WhatsApp, la plataforma indica que el mensaje se debe enviar desde WhatsApp y permite abrirlo de nuevo; **el carrito se conserva** (no se vacía), porque el sistema no puede saber si el cliente envió el mensaje. El cliente retira los productos cuando lo desee.
 
 ### 5.4. Administración del catálogo
 
@@ -212,7 +213,7 @@ El envío efectivo del mensaje lo realiza el cliente dentro de WhatsApp. El sist
 10. Se abre WhatsApp con el mensaje prellenado.
 11. El cliente envía el mensaje y el vendedor confirma por ese medio.
 
-**Flujo alternativo: consulta individual.** El cliente selecciona un producto, presiona el botón de consulta por WhatsApp y se abre el mensaje correspondiente exclusivamente a ese producto, sin necesidad de utilizar el carrito. El cliente envía el mensaje desde WhatsApp.
+**Flujo alternativo: consulta individual.** El cliente selecciona un producto, presiona el botón de consulta por WhatsApp, ve el aviso de condiciones (RF-21) y se abre el mensaje correspondiente exclusivamente a ese producto, sin necesidad de utilizar el carrito y sin modificarlo. El cliente envía el mensaje desde WhatsApp.
 
 ## 9. Ejemplos de mensajes de WhatsApp
 
@@ -398,7 +399,7 @@ El Product Owner podrá validar la entrega funcional cuando:
 |---|---|
 | Número comercial de WhatsApp | +506 8565 5646 (`wa.me/50685655646`). |
 | Moneda e impuestos | Colones (₡); el precio publicado es final y refleja el impuesto aplicable a cada artículo, incluidos los casos de exoneración. |
-| Persistencia del carrito | Se conserva al cerrar el navegador. |
+| Persistencia del carrito | Se conserva al cerrar el navegador y también después de abrir WhatsApp (versión 2.5). |
 | Precios modificados durante la cotización | Se revalida contra la base de datos antes de abrir WhatsApp (RF-33). |
 | Protección administrativa | Login con correo y contraseña, rol de administrador y cuentas por invitación. |
 | Categorías | Carga inicial única por script; mantenimiento en fase 2. |
@@ -519,3 +520,4 @@ Disponer de un catálogo virtual funcional, administrable y protegido que permit
 | 11 | Visibilidad inicial de la carga masiva (3 de diciembre de 2026) | **Todos los artículos importados entran ocultos** (`is_active = false`). El administrador los revisa y publica poco a poco. Los productos creados a mano desde el panel siguen naciendo visibles. |
 | 12 | Talla y color fuera de Cascos (3 de diciembre de 2026) | Los filtros de talla y color existen **solo en Cascos**. En Equipo del motociclista no hay filtros de talla ni color; esos datos se aprovechan únicamente si el administrador los agrega como **etiquetas**, para que el cliente los encuentre con el buscador. La carga masiva no crea esas etiquetas automáticamente. |
 | 13 | Stock y cliente (3 de diciembre de 2026) | **El stock no se muestra al cliente de ninguna forma.** Positivo, cero o negativo, todos los productos visibles se muestran igual, sin advertencias, insignias ni textos de disponibilidad. La disponibilidad real siempre se confirma por WhatsApp. La revalidación previa a WhatsApp solo revisa visibilidad y precio. El administrador sigue viendo el stock real y puede filtrar por existencias. |
+| 14 | Consulta individual y carrito tras WhatsApp (4 de diciembre de 2026) | La **consulta individual** muestra el aviso de condiciones antes de abrir WhatsApp («Se abrirá WhatsApp con tu consulta ya escrita; solo tienes que enviarla.») y no toca el carrito. El **carrito se conserva** después de abrir WhatsApp; el cliente lo vacía si quiere. |
