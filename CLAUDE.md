@@ -67,7 +67,7 @@ Reglas de dependencia (las hace cumplir ESLint con `no-restricted-imports` en `e
 - Identificadores en inglés; textos de la interfaz, comentarios y documentación en español.
 - `PascalCase.tsx` + `PascalCase.module.css`; hooks `useX.ts`; servicios `verbo-sustantivo.ts`.
 - Commits convencionales: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`.
-- Datos del negocio (WhatsApp, dirección, redes) solo en `src/shared/config/business.ts`.
+- Datos del negocio (WhatsApp, segundo teléfono, dirección, mapa, horario, correo, redes) solo en `src/shared/config/business.ts`; textos, cifras y fotos institucionales solo en `src/shared/config/content.ts`. Lo pendiente va en `null` y **no se muestra** (nada de «[pendiente]», relleno ni datos inventados). Qué falta y en qué formato: `docs/CONTENIDO_PENDIENTE.md`.
 - Variables de entorno validadas en `src/shared/config/env.ts`; nunca se leen sueltas.
 
 ## Reglas de negocio que el código no puede romper
@@ -111,7 +111,7 @@ npm run format     # Prettier
 npm run types      # regenerar tipos de Supabase
 ```
 
-Piezas compartidas ya disponibles: `@/shared/ui` (Button, IconButton, Input, Select, Checkbox, Switch, Badge, Spinner, EmptyState, Modal, Drawer, ToastProvider/useToast, cx), `@/shared/layout` (Header, Footer, MobileMenu, Logo), `@/shared/config` (env, business, routes, mainNavigation, whatsappUrl), `@/shared/format` (formatColones), `@/shared/supabase` (supabase, tipos).
+Piezas compartidas ya disponibles: `@/shared/ui` (Button, ButtonLink, IconButton, Input, Select, Checkbox, Switch, Badge, Spinner, EmptyState, Modal, Drawer, SectionHeader, ToastProvider/useToast, cx), `@/shared/layout` (Header, Footer con `sections`, MobileMenu, Logo), `@/shared/config` (env, business, content, routes, mainNavigation, whatsappUrl), `@/shared/format` (formatColones), `@/shared/supabase` (supabase, tipos).
 
 Pruebas: nunca usan la red (`src/test/setup.ts` simula `fetch`); se simulan los `services/` del módulo con `vi.mock`. `renderWithProviders` (`@/test/render`) da TanStack Query sin reintentos, router en memoria y `data-testid="location"` con la URL actual. En diálogos (`Modal`, `Drawer`), `data-autofocus` marca el elemento que recibe el foco al abrir.
 
@@ -120,6 +120,8 @@ Catálogo (fase 2): `@/catalog` exporta `CatalogPage` (con `renderProductActions
 Carrito (fase 3): `@/cart` exporta `CartPage`, `AddToCartButton`, `QuantityStepper`, `useAddToCart` (agrega y avisa con «Ver carrito»), `useCartCount` y `toCartProduct`. El estado vive en `cart/store` (Zustand + `persist`, clave `canos-cart-v1`); las reglas en `cart/model` (cantidad entera 1–999). Fuera del módulo, las pruebas revisan el carrito leyendo `localStorage`. `@/product-detail` exporta `ProductDetailPage`.
 
 Consulta por WhatsApp (fase 4): `@/quote` exporta `CartQuote` (botón «Consultar disponibilidad por WhatsApp» del carrito; `routes.tsx` lo pasa a `CartPage` por `quoteAction`) y `ProductQuote` (consulta individual; `variant="full"` en la ficha, `"icon"` en la tarjeta). Flujo del carrito (`useCartQuote`): verificando → cambios (si un producto se ocultó, se quita; si cambió el precio, se actualiza y se pide confirmar) → «Antes de continuar» (RF-21) → «Abrimos WhatsApp con tu mensaje». La consulta individual va directo al aviso de condiciones y nunca toca el carrito. El carrito se conserva tras abrir WhatsApp (v2.5). `quote/services/get-current-products` lee `id, sku, name, price` de los productos visibles por id; `quote/model` tiene la comparación (`revalidation`), los mensajes de la sección 9 (`messages`) y `can-quote`. El botón de WhatsApp es un enlace real (`<a target="_blank">`) para que el navegador no lo bloquee.
+
+Sitio corporativo (fase 5): `@/home` exporta `HomePage` (recibe `renderProductActions`, igual que el catálogo); `@/about` exporta `AboutPage` y `AboutSummary`; `@/contact` exporta `ContactPage` y `ContactSection`. Los componentes reciben los datos por props (`info`, `about`, `slides`…) y las páginas los toman de `business` y `content`. `@/catalog` suma `ProductCard`, `useRecentProducts` y `CatalogSectionLinks` (la app la pasa al pie). Pruebas con datos completos y en `null`: fixtures en `src/test/site-fixtures.ts`; para componentes que leen la configuración directamente se simula `@/shared/config` con un getter (ver `src/home/pages/HomePage.test.tsx`).
 
 Entorno de pruebas: `vite.config.ts` pasa `--no-experimental-webstorage` a Node ≥ 22 para que las pruebas usen el `localStorage` de jsdom (lo vigila `src/test/environment.test.ts`). `renderWithProviders` incluye `ToastProvider`. `useToast().showToast` admite `action` (botón) y `key` (reemplaza el aviso anterior con la misma clave).
 
