@@ -1,7 +1,7 @@
 /// <reference types="vitest/config" />
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 // Node ≥ 22 trae un localStorage experimental que tapa el de jsdom en las pruebas (en Node 26 está activo
 // y falla sin --localstorage-file). Se apaga solo en los procesos de prueba; el navegador no se afecta.
@@ -37,8 +37,58 @@ function preloadSupabaseClient(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), preloadSupabaseClient()],
+/**
+ * Variables solo de compilación (no las lee la app; por eso no pasan por src/shared/config/env.ts):
+ * - VITE_NOINDEX=true: sitio de demostración. Agrega <meta name="robots" content="noindex, nofollow">
+ *   y un robots.txt que bloquea todo. Sin la variable (o en false), robots.txt permite indexar.
+ * - VITE_SITE_URL: dirección pública del sitio (https, sin barra final). Vuelve absoluta la imagen
+ *   Open Graph (las redes sociales no aceptan rutas relativas). Sin la variable queda relativa.
+ */
+function siteIndexing(env: Record<string, string>): Plugin {
+  const flag = (env.VITE_NOINDEX ?? '').trim().toLowerCase();
+  if (!['', 'true', 'false'].includes(flag)) {
+    throw new Error(`VITE_NOINDEX debe ser true o false (o no estar definida); vale «${flag}».`);
+  }
+  const noindex = flag === 'true';
+  const siteUrl = (env.VITE_SITE_URL ?? '').trim().replace(/\/+$/, '');
+  if (siteUrl && !/^https:\/\/[^/\s]+$/.test(siteUrl)) {
+    throw new Error(
+      `VITE_SITE_URL debe ser https://dominio, sin ruta ni barra final; vale «${siteUrl}».`,
+    );
+  }
+  const OG_IMAGE = 'content="/og-image.png"';
+
+  return {
+    name: 'site-indexing',
+    apply: 'build',
+    transformIndexHtml(html) {
+      if (!html.includes(OG_IMAGE))
+        throw new Error('index.html ya no tiene og:image="/og-image.png"');
+      return {
+        html: siteUrl ? html.replace(OG_IMAGE, `content="${siteUrl}/og-image.png"`) : html,
+        tags: noindex
+          ? [
+              {
+                tag: 'meta',
+                attrs: { name: 'robots', content: 'noindex, nofollow' },
+                injectTo: 'head',
+              },
+            ]
+          : [],
+      };
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: ['User-agent: *', noindex ? 'Disallow: /' : 'Allow: /', ''].join('\n'),
+      });
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), preloadSupabaseClient(), siteIndexing(loadEnv(mode, process.cwd(), 'VITE_'))],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -57,4 +107,4 @@ export default defineConfig({
       VITE_STORAGE_BUCKET: 'product-images',
     },
   },
-});
+}));

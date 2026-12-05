@@ -6,6 +6,9 @@ if (existsSync('.env.local')) process.loadEnvFile('.env.local');
 
 const PORT = 4173;
 
+/** Sitio publicado (p. ej. la demo en Vercel). Sin la variable se prueba el build local. */
+const REMOTE = process.env.E2E_BASE_URL?.replace(/\/+$/, '');
+
 /**
  * Pruebas de punta a punta (fase 9) contra el build de producción (`vite preview`) y la base
  * real. Los navegadores se descargan aparte con `npx playwright install` (fuera del repositorio).
@@ -20,7 +23,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: REMOTE ?? `http://localhost:${PORT}`,
     locale: 'es-CR',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
@@ -35,10 +38,12 @@ export default defineConfig({
     { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: /admin-products/ },
     { name: 'webkit', use: { ...devices['iPhone 13'] }, testIgnore: /admin-products/ },
   ],
-  webServer: {
-    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  webServer: REMOTE
+    ? undefined
+    : {
+        command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+        url: `http://localhost:${PORT}`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 180_000,
+      },
 });

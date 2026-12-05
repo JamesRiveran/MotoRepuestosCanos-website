@@ -140,6 +140,8 @@ test('consulta individual por WhatsApp desde la ficha, sin tocar el carrito', as
 });
 
 test('el cliente no ve existencias en ninguna pantalla pública', async ({ page }) => {
+  // Recorre seis páginas esperando a que la red quede quieta: con varios navegadores a la vez tarda
+  test.slow();
   const stockRequests = watchStockRequests(page);
   const product = await firstCatalogProduct(page);
   for (const path of ['/', '/productos', product.href, '/nosotros', '/contacto', '/no-existe']) {
