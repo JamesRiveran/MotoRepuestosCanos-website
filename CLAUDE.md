@@ -6,7 +6,7 @@ Catálogo web de repuestos de moto con carrito de cotización que se envía por 
 
 1. Lee `docs/PLAN_DE_DESARROLLO.md`: la tabla **Estado** y la **Bitácora** dicen en qué fase vamos.
 2. Sigue el **protocolo de fase** del plan (rama `fase-N-nombre`, verificación, documentación, bitácora).
-3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.4.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
+3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.5.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
 4. Diseño: `docs/referencia-diseno/` (HTML y capturas). Si el diseño y los requerimientos no coinciden, mandan los requerimientos.
 
 Órdenes habituales del usuario: «Ejecuta la fase N» · «Continúa donde quedamos» · «Actualiza la documentación».
@@ -113,9 +113,11 @@ Piezas compartidas ya disponibles: `@/shared/ui` (Button, IconButton, Input, Sel
 
 Pruebas: nunca usan la red (`src/test/setup.ts` simula `fetch`); se simulan los `services/` del módulo con `vi.mock`. `renderWithProviders` (`@/test/render`) da TanStack Query sin reintentos, router en memoria y `data-testid="location"` con la URL actual. En diálogos (`Modal`, `Drawer`), `data-autofocus` marca el elemento que recibe el foco al abrir.
 
-Catálogo (fase 2): `@/catalog` exporta `CatalogPage` (con `renderProductActions` para las acciones de cada tarjeta), `HeaderSearch` (lupa, la monta `PublicLayout`) y piezas reutilizables (`ProductThumb`, `StockNotice`, `catalogHref`, `useCategoryTree`, `findCategoryPath`, `getProductImageUrl`). El catálogo no depende del carrito: la app (`src/app/routes.tsx`) inyecta el botón «Agregar».
+Catálogo (fase 2): `@/catalog` exporta `CatalogPage` (con `renderProductActions` para las acciones de cada tarjeta), `HeaderSearch` (lupa, la monta `PublicLayout`) y piezas reutilizables (`ProductThumb`, `catalogHref`, `useCategoryTree`, `findCategoryPath`, `getProductImageUrl`). El catálogo no depende del carrito: la app (`src/app/routes.tsx`) inyecta el botón «Agregar» y la consulta por WhatsApp.
 
 Carrito (fase 3): `@/cart` exporta `CartPage`, `AddToCartButton`, `QuantityStepper`, `useAddToCart` (agrega y avisa con «Ver carrito»), `useCartCount` y `toCartProduct`. El estado vive en `cart/store` (Zustand + `persist`, clave `canos-cart-v1`); las reglas en `cart/model` (cantidad entera 1–999). Fuera del módulo, las pruebas revisan el carrito leyendo `localStorage`. `@/product-detail` exporta `ProductDetailPage`.
+
+Consulta por WhatsApp (fase 4): `@/quote` exporta `CartQuote` (botón «Consultar disponibilidad por WhatsApp» del carrito; `routes.tsx` lo pasa a `CartPage` por `quoteAction`) y `ProductQuote` (consulta individual; `variant="full"` en la ficha, `"icon"` en la tarjeta). Flujo del carrito (`useCartQuote`): verificando → cambios (si un producto se ocultó, se quita; si cambió el precio, se actualiza y se pide confirmar) → «Antes de continuar» (RF-21) → «Abrimos WhatsApp con tu mensaje». La consulta individual va directo al aviso de condiciones y nunca toca el carrito. El carrito se conserva tras abrir WhatsApp (v2.5). `quote/services/get-current-products` lee `id, sku, name, price` de los productos visibles por id; `quote/model` tiene la comparación (`revalidation`), los mensajes de la sección 9 (`messages`) y `can-quote`. El botón de WhatsApp es un enlace real (`<a target="_blank">`) para que el navegador no lo bloquee.
 
 Entorno de pruebas: `vite.config.ts` pasa `--no-experimental-webstorage` a Node ≥ 22 para que las pruebas usen el `localStorage` de jsdom (lo vigila `src/test/environment.test.ts`). `renderWithProviders` incluye `ToastProvider`. `useToast().showToast` admite `action` (botón) y `key` (reemplaza el aviso anterior con la misma clave).
 

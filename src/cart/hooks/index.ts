@@ -1,3 +1,3 @@
 export { useAddToCart } from './useAddToCart';
-export { useCartCount, useCartLines } from './useCart';
+export { useCartCount, useCartLines, useReplaceCartLines } from './useCart';
 export { useCartPage } from './useCartPage';

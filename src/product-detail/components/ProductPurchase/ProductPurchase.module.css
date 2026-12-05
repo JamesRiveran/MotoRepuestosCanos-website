@@ -1,7 +1,7 @@
 .purchase {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-3);
   padding-top: var(--space-6);
   border-top: 1px solid var(--border-default);
 }
@@ -17,7 +17,7 @@
 }
 
 .note {
-  margin: 0;
+  margin: var(--space-3) 0 0;
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
   color: var(--text-secondary);

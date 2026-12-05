@@ -1,17 +1,20 @@
 import { QuantityStepper } from '@/cart';
+import { ProductQuote } from '@/quote';
 import { Button } from '@/shared/ui';
 import styles from './ProductPurchase.module.css';
 
 export type ProductPurchaseProps = {
   productName: string;
+  sku: string;
   quantity: number;
   onQuantityChange: (quantity: number) => void;
   onAdd: () => void;
 };
 
-/** Cantidad y «Agregar al carrito» (RF-11). La consulta individual por WhatsApp llega en la fase 4. */
+/** Cantidad, «Agregar al carrito» (RF-11) y consulta individual por WhatsApp (RF-17). */
 export function ProductPurchase({
   productName,
+  sku,
   quantity,
   onQuantityChange,
   onAdd,
@@ -29,6 +32,7 @@ export function ProductPurchase({
           Agregar al carrito
         </Button>
       </div>
+      <ProductQuote product={{ name: productName, sku }} />
       <p className={styles.note}>
         La disponibilidad la confirma un vendedor por WhatsApp. La aplicación indicada por el
         proveedor no garantiza compatibilidad con tu moto.

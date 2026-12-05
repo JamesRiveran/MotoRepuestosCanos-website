@@ -42,6 +42,11 @@ describe('flujo del carrito en el sitio', () => {
     await userEvent.click(add);
     await userEvent.click(add);
 
+    // La tarjeta también ofrece la consulta individual por WhatsApp (RF-17)
+    expect(
+      screen.getByRole('button', { name: 'Consultar Bujía NGK CR7HSA por WhatsApp' }),
+    ).toBeInTheDocument();
+
     const header = screen.getByRole('banner');
     expect(within(header).getByRole('link', { name: 'Carrito (2)' })).toBeInTheDocument();
 
@@ -50,5 +55,6 @@ describe('flujo del carrito en el sitio', () => {
       await screen.findByRole('heading', { name: 'Tu lista de repuestos' }),
     ).toBeInTheDocument();
     expect(screen.getByText('1 producto · 2 unidades')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Consultar disponibilidad' })).toBeEnabled();
   });
 });

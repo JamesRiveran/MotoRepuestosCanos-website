@@ -143,4 +143,32 @@ describe('ProductDetailPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByRole('heading', { level: 1, name: bujia.name })).toBeInTheDocument();
   });
+
+  it('consulta el producto por WhatsApp sin tocar el carrito (RF-17, RF-21)', async () => {
+    vi.mocked(getProduct).mockResolvedValue(bujia);
+    renderAt();
+    await screen.findByRole('heading', { level: 1, name: bujia.name });
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Consultar este repuesto por WhatsApp' }),
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Antes de continuar' });
+    expect(dialog).toHaveTextContent('no confirma disponibilidad');
+    const link = within(dialog).getByRole('link', { name: 'Abrir WhatsApp' });
+    const text = new URL(link.getAttribute('href')!).searchParams.get('text');
+    expect(text).toContain(
+      [
+        'Me gustaría consultar información y disponibilidad de este producto:',
+        'Bujía NGK CR7HSA',
+        'SKU: 10458',
+      ].join('\n'),
+    );
+
+    link.addEventListener('click', (event) => event.preventDefault());
+    await userEvent.click(link);
+    expect(
+      screen.getByRole('dialog', { name: 'Abrimos WhatsApp con tu mensaje' }),
+    ).toBeInTheDocument();
+    expect(window.localStorage.getItem('canos-cart-v1')).toBeNull();
+  });
 });

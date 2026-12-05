@@ -16,6 +16,8 @@ type CartState = {
   setQuantity: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
+  /** Reemplaza las líneas (p. ej. con los datos vigentes tras revalidar). Se vuelven a validar. */
+  replace: (lines: CartLine[]) => void;
 };
 
 /**
@@ -32,6 +34,7 @@ export const useCartStore = create<CartState>()(
         set((state) => ({ lines: updateQuantity(state.lines, productId, quantity) })),
       remove: (productId) => set((state) => ({ lines: removeItem(state.lines, productId) })),
       clear: () => set({ lines: [] }),
+      replace: (lines) => set({ lines: sanitizeStoredLines(lines) }),
     }),
     {
       name: CART_STORAGE_KEY,
