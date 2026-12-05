@@ -58,16 +58,17 @@ export function Header({ cartCount = 0, onSearchClick }: HeaderProps) {
               <Search size={22} aria-hidden="true" />
             </Link>
           )}
-          <Link
-            to={routes.cart}
-            className={styles.iconLink}
-            aria-label={cartCount > 0 ? `Carrito (${cartCount})` : 'Carrito'}
-          >
+          {/* El nombre se arma con el contenido para que incluya el número que se ve (WCAG 2.5.3) */}
+          <Link to={routes.cart} className={styles.iconLink}>
             <ShoppingCart size={22} aria-hidden="true" />
-            {cartCount > 0 && (
-              <span aria-hidden="true" className={styles.count}>
-                {cartCount > 99 ? '99+' : cartCount}
-              </span>
+            {cartCount > 0 ? (
+              <>
+                <span className="visually-hidden">Carrito (</span>
+                <span className={styles.count}>{cartCount > 99 ? '99+' : cartCount}</span>
+                <span className="visually-hidden">)</span>
+              </>
+            ) : (
+              <span className="visually-hidden">Carrito</span>
             )}
           </Link>
           <a

@@ -14,6 +14,8 @@ export type ModalProps = {
   size?: 'sm' | 'md' | 'lg';
   /** Impide cerrar con Escape o clic fuera (p. ej. mientras se verifica el carrito). */
   dismissible?: boolean;
+  /** Cambia cuando el contenido pasa a otro paso: el foco se mueve al nuevo contenido. */
+  focusKey?: string;
 };
 
 export function Modal({
@@ -24,10 +26,11 @@ export function Modal({
   footer,
   size = 'md',
   dismissible = true,
+  focusKey,
 }: ModalProps) {
   const titleId = useId();
   const close = dismissible ? onClose : () => undefined;
-  const panelRef = useDialog<HTMLDivElement>(open, close);
+  const panelRef = useDialog<HTMLDivElement>(open, close, focusKey);
 
   if (!open) return null;
 
