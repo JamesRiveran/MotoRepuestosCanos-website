@@ -55,6 +55,7 @@ src/
 Dentro de cada módulo: `components/` (solo presentación) · `hooks/` (orquestación) · `services/` (una función por consulta a Supabase) · `model/` (tipos y reglas puras) · `pages/` · `index.ts` (API pública).
 
 Reglas de dependencia (las hace cumplir ESLint con `no-restricted-imports` en `eslint.config.js`; si se crea un módulo nuevo, agregarlo a `BUSINESS_MODULES`):
+
 - `components/` no llama a Supabase ni a `services/`.
 - `model/` no importa React ni Supabase.
 - Un módulo solo importa de otro a través de su `index.ts`.
@@ -85,6 +86,7 @@ Reglas de dependencia (las hace cumplir ESLint con `no-restricted-imports` en `e
 ## Base de datos (Supabase `uqcqafnyiguwrgykbqxx`)
 
 Detalle en `supabase/README.md`. Lo esencial:
+
 - Tablas: `products`, `categories` (árbol: secciones → categorías → subcategorías), `product_categories`, `tags`, `product_tags`.
 - RPC `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)`: búsqueda sin tildes y filtro por marca o modelo; orden y paginación con PostgREST (`.order()`, `.range()`, `count: 'exact'`).
 - RPC `catalog_facets(category_slug)`: tallas, colores y etiquetas frecuentes para filtros.
