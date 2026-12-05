@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { env } from '@/shared/config';
 import { searchProducts } from './search-products';
 
 type Result = {
@@ -21,16 +22,8 @@ vi.mock('@/shared/supabase', () => {
     order: (...args: unknown[]) => (calls.order(...args), builder),
     range: (...args: unknown[]) => (calls.range(...args), Promise.resolve(calls.result)),
   };
-  return {
-    supabase: {
-      rpc: (...args: unknown[]) => (calls.rpc(...args), builder),
-      storage: {
-        from: () => ({
-          getPublicUrl: (path: string) => ({ data: { publicUrl: `https://cdn.test/${path}` } }),
-        }),
-      },
-    },
-  };
+  const client = { rpc: (...args: unknown[]) => (calls.rpc(...args), builder) };
+  return { getSupabase: () => Promise.resolve(client) };
 });
 
 const row = {
@@ -111,7 +104,9 @@ describe('searchProducts', () => {
   it('arma la URL pública de la foto', async () => {
     calls.result = { data: [{ ...row, image_path: 'p1/foto.webp' }], count: 1, error: null };
     const page = await searchProducts({ sort: 'recientes', page: 1 });
-    expect(page.items[0]?.imageUrl).toBe('https://cdn.test/p1/foto.webp');
+    expect(page.items[0]?.imageUrl).toBe(
+      `${env.supabaseUrl}/storage/v1/object/public/${env.storageBucket}/p1/foto.webp`,
+    );
   });
 
   it('una página fuera de rango devuelve una lista vacía', async () => {

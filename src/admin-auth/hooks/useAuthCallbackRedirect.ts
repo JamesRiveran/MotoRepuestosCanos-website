@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { routes } from '@/shared/config';
-import { getAuthCallback } from '../services';
+// Imports directos (sin el índice de services/): va en el paquete inicial y no debe traer el panel
+import { consumeAuthCallbackSession } from '../services/consume-auth-callback';
+import { getAuthCallback } from '../services/get-auth-callback';
 
 let handled = false;
 
@@ -18,7 +20,10 @@ export function useAuthCallbackRedirect() {
     handled = true;
     const callback = getAuthCallback();
     if (!callback || pathname === routes.adminSetPassword) return;
-    navigate(routes.adminSetPassword, { replace: true });
+    // Primero el cliente guarda la sesión del enlace; después se cambia de página (aunque falle)
+    void consumeAuthCallbackSession()
+      .catch(() => undefined)
+      .then(() => navigate(routes.adminSetPassword, { replace: true }));
   }, [navigate, pathname]);
 }
 

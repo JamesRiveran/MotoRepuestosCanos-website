@@ -1,4 +1,4 @@
-import { supabase } from '@/shared/supabase';
+import { getSupabase } from '@/shared/supabase';
 import type { CurrentProduct } from '../model';
 
 /**
@@ -6,6 +6,7 @@ import type { CurrentProduct } from '../model';
  * Por id (el SKU puede repetirse) y nada de stock: no se muestra al cliente (v2.4).
  */
 export async function getCurrentProducts(ids: readonly string[]): Promise<CurrentProduct[]> {
+  const supabase = await getSupabase();
   if (ids.length === 0) return [];
 
   const { data, error } = await supabase

@@ -1,5 +1,5 @@
 import { routes } from '@/shared/config';
-import { supabase } from '@/shared/supabase';
+import { getSupabase } from '@/shared/supabase';
 import { toAuthFailure } from './to-admin-user';
 
 /**
@@ -7,6 +7,7 @@ import { toAuthFailure } from './to-admin-user';
  * Supabase no revela si el correo existe; la pantalla tampoco.
  */
 export async function requestPasswordReset(email: string): Promise<void> {
+  const supabase = await getSupabase();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${window.location.origin}${routes.adminSetPassword}`,
   });

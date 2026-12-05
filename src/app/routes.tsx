@@ -1,12 +1,7 @@
+import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
 import { AboutPage } from '@/about';
-import {
-  AdminLoginPage,
-  AdminShell,
-  RequireAdmin,
-  ResetPasswordPage,
-  SetPasswordPage,
-} from '@/admin-auth';
+import { loadAdminScreens } from '@/admin-auth';
 import { AddToCartButton, CartPage } from '@/cart';
 import { CatalogPage, type CatalogProduct } from '@/catalog';
 import { ContactPage } from '@/contact';
@@ -21,6 +16,11 @@ import { NotFoundPage } from './pages/NotFoundPage';
 
 /** Pantallas de productos del panel: se descargan solo al entrar (carga diferida). */
 const loadAdminProducts = () => import('@/admin-products');
+
+/** Una pantalla de acceso al panel, en carga diferida. */
+const adminScreen =
+  (pick: (m: Awaited<ReturnType<typeof loadAdminScreens>>) => ComponentType) => () =>
+    loadAdminScreens().then((m) => ({ Component: pick(m) }));
 
 /** Botones de cada tarjeta de producto: consulta por WhatsApp y «Agregar» al carrito. */
 function productActions(product: CatalogProduct) {
@@ -55,29 +55,32 @@ export const appRoutes: RouteObject[] = [
         path: routes.admin,
         element: <AdminLayout />,
         children: [
-          { path: routes.adminLogin, element: <AdminLoginPage /> },
-          { path: routes.adminSetPassword, element: <SetPasswordPage /> },
-          { path: routes.adminResetPassword, element: <ResetPasswordPage /> },
           {
-            element: (
-              <RequireAdmin>
-                <AdminShell />
-              </RequireAdmin>
-            ),
+            // Todas las pantallas del panel comparten la sesión
+            lazy: adminScreen((m) => m.AdminSessionRoute),
             children: [
+              { path: routes.adminLogin, lazy: adminScreen((m) => m.AdminLoginPage) },
+              { path: routes.adminSetPassword, lazy: adminScreen((m) => m.SetPasswordPage) },
+              { path: routes.adminResetPassword, lazy: adminScreen((m) => m.ResetPasswordPage) },
               {
-                index: true,
-                lazy: () => loadAdminProducts().then((m) => ({ Component: m.AdminProductsPage })),
-              },
-              {
-                path: routes.adminNewProduct,
-                lazy: () =>
-                  loadAdminProducts().then((m) => ({ Component: m.AdminProductFormPage })),
-              },
-              {
-                path: routes.adminProductPattern,
-                lazy: () =>
-                  loadAdminProducts().then((m) => ({ Component: m.AdminProductFormPage })),
+                lazy: adminScreen((m) => m.ProtectedShell),
+                children: [
+                  {
+                    index: true,
+                    lazy: () =>
+                      loadAdminProducts().then((m) => ({ Component: m.AdminProductsPage })),
+                  },
+                  {
+                    path: routes.adminNewProduct,
+                    lazy: () =>
+                      loadAdminProducts().then((m) => ({ Component: m.AdminProductFormPage })),
+                  },
+                  {
+                    path: routes.adminProductPattern,
+                    lazy: () =>
+                      loadAdminProducts().then((m) => ({ Component: m.AdminProductFormPage })),
+                  },
+                ],
               },
             ],
           },

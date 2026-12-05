@@ -1,4 +1,4 @@
-import { supabase } from '@/shared/supabase';
+import type { AppSupabaseClient } from '@/shared/supabase';
 import type { AdminListParams } from '../model';
 
 /** Columnas del producto en el panel, con categorías y etiquetas. */
@@ -13,8 +13,10 @@ const sanitize = (q: string) => q.replace(/[%_*,()"\\]/g, ' ').trim();
  * Consulta `admin_products()` con los filtros del listado. `categoryIds` son la categoría elegida
  * y sus subcategorías; van como parámetro de la función porque PostgREST no filtra por relaciones
  * embebidas sobre el resultado de una función. El producto sigue mostrando todas sus categorías.
+ * Recibe el cliente (de `getSupabase()`) porque devuelve la consulta sin ejecutar, para encadenarla.
  */
 export function adminProductsQuery(
+  supabase: AppSupabaseClient,
   columns: string,
   params: Pick<AdminListParams, 'q' | 'visibility' | 'stock'>,
   categoryIds: readonly string[] | null,

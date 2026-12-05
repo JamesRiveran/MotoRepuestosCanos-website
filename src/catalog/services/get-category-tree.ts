@@ -1,8 +1,9 @@
-import { supabase } from '@/shared/supabase';
+import { getSupabase } from '@/shared/supabase';
 import { buildCategoryTree, type CategoryNode } from '../model';
 
 /** Árbol completo de categorías: secciones → categorías → subcategorías. */
 export async function getCategoryTree(): Promise<CategoryNode[]> {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('categories')
     .select('id, slug, name, parent_id, sort_order');

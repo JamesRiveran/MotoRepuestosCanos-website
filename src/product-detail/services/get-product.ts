@@ -1,5 +1,5 @@
 import { getProductImageUrl } from '@/catalog';
-import { supabase } from '@/shared/supabase';
+import { getSupabase } from '@/shared/supabase';
 import type { ProductDetail } from '../model';
 
 /** Columnas públicas. El sitio no pide nada de stock: no se muestra al cliente de ninguna forma. */
@@ -11,6 +11,7 @@ const COLUMNS =
  * Se filtra por `is_active` además de la RLS para que un administrador con sesión vea lo mismo que el público.
  */
 export async function getProduct(id: string): Promise<ProductDetail | null> {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('products')
     .select(COLUMNS)

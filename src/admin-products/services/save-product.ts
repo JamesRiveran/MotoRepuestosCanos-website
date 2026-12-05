@@ -1,4 +1,4 @@
-import { supabase } from '@/shared/supabase';
+import { getSupabase } from '@/shared/supabase';
 import type { ProductSaveInput } from '../model';
 import { toRequestError } from './request-error';
 
@@ -7,6 +7,7 @@ import { toRequestError } from './request-error';
  * (`admin_save_product`). El stock se guarda siempre como valor absoluto.
  */
 export async function saveProduct(input: ProductSaveInput): Promise<string> {
+  const supabase = await getSupabase();
   const { data, error } = await supabase.rpc('admin_save_product', {
     p_id: input.id,
     p_sku: input.sku,

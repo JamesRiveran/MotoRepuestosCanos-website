@@ -30,7 +30,12 @@ export function ProductDetailPage() {
           <title>{`${product.name} · Motorepuestos Canos`}</title>
           <ProductBreadcrumb path={page.primaryPath} />
           <div className={styles.layout}>
-            <ProductThumb imageUrl={product.imageUrl} alt={product.name} className={styles.image} />
+            <ProductThumb
+              imageUrl={product.imageUrl}
+              alt={product.name}
+              priority
+              className={styles.image}
+            />
             <div className={styles.details}>
               <ProductInfo
                 product={product}
