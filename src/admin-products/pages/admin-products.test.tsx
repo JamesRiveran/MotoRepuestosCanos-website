@@ -228,7 +228,8 @@ describe('AdminProductFormPage', () => {
         tags: ['NGK'],
       }),
     );
-    expect(screen.getByTestId('location')).toHaveTextContent(/^\/admin$/);
+    // La navegación ocurre después de guardar: se espera, para que la prueba no dependa de la carga
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/admin$/));
     expect(
       await screen.findByText(
         'Producto creado y oculto: no aparece en el catálogo hasta que lo publiques.',
