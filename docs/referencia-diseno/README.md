@@ -37,7 +37,7 @@ Cada archivo HTML es autocontenido y se abre en el navegador; cada pantalla es u
 
 ## Importante: el documento manda sobre el diseño
 
-El prototipo es anterior a los requerimientos v2.1. Donde no coincidan, **se implementa lo que dicen los requerimientos** (sección 19). Diferencias conocidas:
+El prototipo es anterior a los requerimientos v2.3. Donde no coincidan, **se implementa lo que dicen los requerimientos** (sección 19). Diferencias conocidas:
 
 - Un solo local: el contacto no se separa por sucursales.
 - Navegación por secciones: Motor, Eléctrico, Chasis, Cascos, Equipo del motociclista, Accesorios, Herramientas y Otros repuestos (el prototipo muestra las categorías antiguas).

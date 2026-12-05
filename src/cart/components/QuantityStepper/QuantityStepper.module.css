@@ -1,0 +1,54 @@
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-page);
+}
+
+.md {
+  height: 44px;
+}
+
+.lg {
+  height: 54px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 100%;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--bg-surface);
+}
+
+.button:disabled {
+  color: var(--border-strong);
+  cursor: not-allowed;
+}
+
+.input {
+  width: 3ch;
+  min-width: 36px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}

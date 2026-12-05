@@ -22,5 +22,5 @@ export { Drawer } from './Drawer/Drawer';
 export type { DrawerProps } from './Drawer/Drawer';
 export { ToastProvider } from './Toast/ToastProvider';
 export { useToast } from './Toast/useToast';
-export type { ToastInput, ToastTone } from './Toast/toast-context';
+export type { ToastAction, ToastInput, ToastTone } from './Toast/toast-context';
 export { cx } from './internal/cx';

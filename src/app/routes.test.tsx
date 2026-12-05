@@ -17,8 +17,8 @@ describe('rutas', () => {
   it.each([
     ['/', 'Inicio'],
     ['/productos', 'Todos los productos'],
-    ['/productos/abc', 'Detalle del producto'],
-    ['/carrito', 'Carrito de cotización'],
+    ['/productos/abc', 'Este producto no está disponible'],
+    ['/carrito', 'Tu lista de repuestos'],
     ['/nosotros', 'Quiénes somos'],
     ['/contacto', 'Contacto'],
     ['/admin', 'Productos (administración)'],

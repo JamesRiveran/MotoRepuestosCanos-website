@@ -1,5 +1,5 @@
 import { SlidersHorizontal } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { whatsappUrl } from '@/shared/config';
 import { Button, Drawer } from '@/shared/ui';
 import { ActiveFilters } from '../components/ActiveFilters/ActiveFilters';
@@ -10,10 +10,16 @@ import { NoResults } from '../components/CatalogStatus/CatalogStatus';
 import { FilterPanel } from '../components/FilterPanel/FilterPanel';
 import { SortSelect } from '../components/SortSelect/SortSelect';
 import { useCatalogPage } from '../hooks';
+import type { CatalogProduct } from '../model';
 import styles from './CatalogPage.module.css';
 
+export type CatalogPageProps = {
+  /** Acciones de cada tarjeta. Las pone la app (botón «Agregar» del carrito) para no acoplar el catálogo al carrito. */
+  renderProductActions?: (product: CatalogProduct) => ReactNode;
+};
+
 /** /productos: catálogo con búsqueda, secciones, filtros, orden y paginación (fase 2). */
-export function CatalogPage() {
+export function CatalogPage({ renderProductActions }: CatalogPageProps) {
   const page = useCatalogPage();
   const { filters, search, actions } = page;
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -71,6 +77,7 @@ export function CatalogPage() {
             page={filters.page}
             pageCount={page.pageCount}
             onPageChange={goToPage}
+            renderActions={renderProductActions}
             empty={
               <NoResults
                 q={filters.q}

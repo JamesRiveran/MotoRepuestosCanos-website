@@ -3,7 +3,7 @@
 | Información | Detalle |
 |---|---|
 | Proyecto | Plataforma web Motorepuestos Canos |
-| Versión | 2.1 — MVP (decisiones del negocio v1.5 + sitio corporativo, diseño e implementación) |
+| Versión | 2.3 — MVP (decisiones del negocio v1.5 + sitio corporativo, diseño e implementación) |
 | Fecha | 3 de diciembre de 2026 |
 | Elaborado desde | Product Owner |
 | Destinatario | Líder técnico y equipo de desarrollo |
@@ -25,6 +25,8 @@
 | 1.9 | Respuestas del PO a las observaciones: la revalidación exige stock distinto de cero; importación masiva por script, contacto, redes, ubicación y Quiénes somos entran en la fase 1; Equipo del motociclista, Accesorios, Herramientas y Otros repuestos forman parte del catálogo; existe una sola sucursal (se eliminan las referencias a dos sucursales); el inventario se carga sin depender de conocer si cada artículo es exonerado. |
 | 2.0 | **Visibilidad controlada solo por el administrador:** las existencias (positivas, cero o negativas) ya no ocultan productos. Un producto se publica si su interruptor de visibilidad está activo. Con stock cero o negativo se muestra una advertencia informativa. La carga inicial del inventario entra con todos los productos ocultos y el administrador los publica poco a poco. |
 | 2.1 | Los filtros de talla y color son **exclusivos de Cascos**. En Equipo del motociclista la talla y el color solo se aprovechan si el administrador los registra como etiquetas, para encontrarlos con el buscador. |
+| 2.2 | Sección 20 al día con la implementación del catálogo: filtro por marca o modelo (etiquetas) en `search_products` y etiquetas frecuentes en `catalog_facets` para los filtros y las sugerencias de la lupa (RF-46, RF-47). Sin cambios de alcance. |
+| 2.3 | Decisiones de la fase 3 (carrito): la cantidad por producto en el carrito llega hasta 999 (RN-06); los productos visibles con advertencia de stock (cero o negativo) también se pueden agregar al carrito, con su advertencia, y la disponibilidad la confirma el vendedor (RF-11, RF-33). Se aprueban los textos del prototipo para la ficha y el carrito. |
 
 ## 1. Contexto y necesidad del negocio
 
@@ -93,7 +95,7 @@ Todos los requerimientos de esta sección forman parte del alcance base del MVP,
 
 | ID | Requerimiento | Criterio de aceptación |
 |---|---|---|
-| RF-11 | Agregar productos | El cliente puede incorporar productos disponibles al carrito y seleccionar la cantidad deseada. |
+| RF-11 | Agregar productos | El cliente puede incorporar productos disponibles al carrito y seleccionar la cantidad deseada. Un producto visible con stock cero o negativo también se puede agregar: muestra su advertencia y la disponibilidad la confirma el vendedor (RF-33). |
 | RF-12 | Modificar cantidades | El cliente puede cambiar las cantidades; los importes se actualizan de forma correspondiente. |
 | RF-13 | Eliminar productos | El cliente puede retirar productos del carrito y el total se recalcula. |
 | RF-14 | Consultar carrito | El carrito muestra los productos seleccionados, cantidades, precios unitarios, subtotales y total. |
@@ -180,7 +182,7 @@ El envío efectivo del mensaje lo realiza el cliente dentro de WhatsApp. El sist
 | RN-03 | Las categorías se organizan principalmente por tipo de repuesto y no exclusivamente por marca. |
 | RN-04 | Un producto puede pertenecer a múltiples categorías y tener múltiples etiquetas. |
 | RN-05 | Las etiquetas no implican por sí solas una garantía de compatibilidad con una motocicleta. |
-| RN-06 | Las cantidades solicitadas por el cliente en el carrito deben ser números enteros positivos. Esto es independiente del formato de existencias que puede manejar el inventario. |
+| RN-06 | Las cantidades solicitadas por el cliente en el carrito deben ser números enteros positivos, hasta un máximo de 999 por producto. Esto es independiente del formato de existencias que puede manejar el inventario. |
 | RN-07 | El subtotal de cada producto corresponde al precio unitario multiplicado por la cantidad solicitada. El total corresponde a la suma de los subtotales. |
 | RN-08 | El stock de la plataforma es referencial mientras conviva con el sistema interno; la disponibilidad final la confirma el vendedor. El inventario admite valores negativos o decimales para los productos que lo requieran. |
 | RN-09 | La disponibilidad se confirma mediante la atención comercial por WhatsApp. |
@@ -494,7 +496,9 @@ Disponer de un catálogo virtual funcional, administrable y protegido que permit
 | RF-32 — no mostrar la cantidad exacta | El público no tiene permiso de lectura sobre la columna `stock`; solo ve `stock_status`. |
 | RN-13 — IVA por artículo | `tax_rate` (0, 1, 2, 4 o 13 %; 0 = exonerado). `price` sigue siendo el precio final. Por defecto 13 %. La carga del inventario no depende de esta información; el administrador marca los exonerados desde el mantenimiento. |
 | RF-39, RF-40 — secciones y cascos | Árbol de hasta 3 niveles. **Motor**: subcategorías de motor, Transmisión, Escape, Lubricantes y químicos. **Eléctrico**: el antiguo Sistema eléctrico. **Chasis**: Frenos, Llantas y ruedas, Suspensión y dirección, Controles y manubrio, Carrocería y plásticos, Tornillería. **Cascos**: Cross, Pisteros, Modulares, Abiertos, Niños y juveniles, Visores y accesorios. Equipo del motociclista, Accesorios, Herramientas y Otros repuestos también son secciones del catálogo, después de las anteriores. |
-| RF-41 — filtros de cascos | Columnas `size` (talla) y `colors` (lista de colores normalizados), **usadas solo en productos de Cascos**; el tipo es la subcategoría. `search_products(q, category_slug, filter_sizes, filter_colors)` y `catalog_facets(category_slug)` para armar los filtros. En otros productos la talla o el color van como etiquetas. |
+| RF-41 — filtros de cascos | Columnas `size` (talla) y `colors` (lista de colores normalizados), **usadas solo en productos de Cascos**; el tipo es la subcategoría. `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)` y `catalog_facets(category_slug)` para armar los filtros. En otros productos la talla o el color van como etiquetas. |
+| RF-05, RF-47 — búsqueda y filtro por marca o modelo | `search_products` busca sin tildes en nombre, SKU, descripción y etiquetas, e incluye las subcategorías de la categoría elegida. `filter_tags` filtra por marca o modelo: basta con que el producto tenga una de las etiquetas indicadas, sin distinguir mayúsculas. Solo devuelve productos visibles y nunca la columna `stock`. |
+| RF-46, RF-47 — etiquetas frecuentes | `catalog_facets(category_slug)` devuelve, además de tallas y colores, las 30 etiquetas más usadas en la categoría. Alimentan el filtro «Marca o modelo» del catálogo y las sugerencias frecuentes de la lupa del encabezado. |
 | RF-42, RN-17 — descripciones | `description` es opcional. Se vaciaron las descripciones de los 20 productos de muestra porque se redactaron durante el montaje y no las suministró el administrador. |
 
 ## 21. Observaciones al documento (resueltas el 3 de diciembre de 2026)

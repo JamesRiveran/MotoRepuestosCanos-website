@@ -2,7 +2,7 @@ import type { RouteObject } from 'react-router';
 import { AboutPage } from '@/about';
 import { AdminLoginPage } from '@/admin-auth';
 import { AdminProductsPage } from '@/admin-products';
-import { CartPage } from '@/cart';
+import { AddToCartButton, CartPage } from '@/cart';
 import { CatalogPage } from '@/catalog';
 import { ContactPage } from '@/contact';
 import { HomePage } from '@/home';
@@ -17,7 +17,12 @@ export const appRoutes: RouteObject[] = [
     element: <PublicLayout />,
     children: [
       { path: routes.home, element: <HomePage /> },
-      { path: routes.catalog, element: <CatalogPage /> },
+      {
+        path: routes.catalog,
+        element: (
+          <CatalogPage renderProductActions={(product) => <AddToCartButton product={product} />} />
+        ),
+      },
       { path: routes.productPattern, element: <ProductDetailPage /> },
       { path: routes.cart, element: <CartPage /> },
       { path: routes.about, element: <AboutPage /> },
