@@ -1,0 +1,105 @@
+import { screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as CatalogModule from '@/catalog';
+import type * as ConfigModule from '@/shared/config';
+import type { CatalogProduct, CategoryNode } from '@/catalog';
+import { renderWithProviders } from '@/test/render';
+import {
+  emptyBusiness,
+  emptyContent,
+  fullBusiness,
+  fullContent,
+  PLACEHOLDER_TEXT,
+} from '@/test/site-fixtures';
+import { HomePage } from './HomePage';
+
+const site = vi.hoisted(() => ({ business: undefined as unknown, content: undefined as unknown }));
+
+vi.mock('@/shared/config', async (importOriginal) => {
+  const actual = await importOriginal<typeof ConfigModule>();
+  return {
+    ...actual,
+    get business() {
+      return site.business;
+    },
+    get content() {
+      return site.content;
+    },
+  };
+});
+
+const node = (slug: string, name: string, children: CategoryNode[] = []): CategoryNode => ({
+  id: slug,
+  slug,
+  name,
+  parentId: null,
+  sortOrder: 0,
+  children,
+});
+
+const tree = [node('motor', 'Motor', [node('motor--frenos', 'Frenos')]), node('cascos', 'Cascos')];
+const product: CatalogProduct = {
+  id: 'p1',
+  sku: '10455',
+  name: 'Bujía de prueba',
+  price: 2385,
+  imageUrl: null,
+  size: null,
+  colors: [],
+  createdAt: '2026-12-01T00:00:00Z',
+};
+
+vi.mock('@/catalog', async (importOriginal) => {
+  const actual = await importOriginal<typeof CatalogModule>();
+  return {
+    ...actual,
+    useCategoryTree: () => ({ data: tree, isLoading: false, isError: false }),
+    useRecentProducts: () => ({ data: [product] }),
+  };
+});
+
+describe('HomePage', () => {
+  beforeEach(() => {
+    site.business = fullBusiness;
+    site.content = fullContent;
+  });
+
+  it('con el contenido completo muestra todas las secciones del inicio', async () => {
+    renderWithProviders(<HomePage renderProductActions={() => <button>Agregar</button>} />);
+
+    expect(screen.getByRole('region', { name: 'Mensajes principales' })).toBeInTheDocument();
+    expect(screen.getByText('Beneficio uno')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cascos' })).toHaveAttribute(
+      'href',
+      '/productos?cat=cascos',
+    );
+    expect(screen.getByText('1 categoría')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Bujía de prueba' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Agregar' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Cotiza en tres pasos/ })).toBeInTheDocument();
+    expect(screen.getByText('Marca A')).toBeInTheDocument();
+    expect(screen.getByText('Resumen del negocio.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Visítanos o escríbenos' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Abrir en Google Maps' })).toBeInTheDocument();
+  });
+
+  it('con los datos del negocio en null omite marcas, Quiénes somos y datos de contacto', () => {
+    site.business = emptyBusiness;
+    site.content = emptyContent;
+    const { container } = renderWithProviders(<HomePage />);
+
+    // Lo que no depende del negocio sigue igual
+    expect(screen.getByRole('region', { name: 'Mensajes principales' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Explora por sección' })).toBeInTheDocument();
+    // Lo pendiente no aparece
+    expect(
+      screen.queryByRole('heading', { name: 'Marcas que encontrarás' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Quiénes somos' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Escríbenos' })).toBeInTheDocument();
+    expect(screen.queryByText('Dirección')).not.toBeInTheDocument();
+    expect(screen.queryByText('Horario')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Abrir en Google Maps' })).not.toBeInTheDocument();
+    expect(container.textContent).not.toMatch(PLACEHOLDER_TEXT);
+  });
+});

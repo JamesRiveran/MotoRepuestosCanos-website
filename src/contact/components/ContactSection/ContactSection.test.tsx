@@ -1,0 +1,48 @@
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { emptyBusiness, fullBusiness, PLACEHOLDER_TEXT } from '@/test/site-fixtures';
+import { ContactSection } from './ContactSection';
+
+const WHATSAPP = 'https://wa.me/50600000000';
+
+describe('ContactSection', () => {
+  it('con todos los datos muestra cada tarjeta y la ubicación', () => {
+    render(<ContactSection info={fullBusiness} whatsappHref={WHATSAPP} />);
+
+    expect(screen.getByRole('heading', { name: 'Visítanos o escríbenos' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '0000-0000' })).toHaveAttribute('href', WHATSAPP);
+    expect(screen.getByRole('link', { name: '1111-1111' })).toHaveAttribute(
+      'href',
+      'tel:+50611111111',
+    );
+    expect(screen.getAllByText('Calle de prueba 123')).toHaveLength(2); // tarjeta y mapa
+    expect(screen.getByText('Lunes a viernes: 8:00 a. m. a 5:00 p. m.')).toBeInTheDocument();
+    expect(screen.getByText('Sábado: 8:00 a. m. a 12:00 m. d.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'prueba@example.com' })).toHaveAttribute(
+      'href',
+      'mailto:prueba@example.com',
+    );
+    expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
+      'href',
+      'https://www.instagram.com/prueba',
+    );
+    expect(screen.getByRole('link', { name: 'Abrir en Google Maps' })).toHaveAttribute(
+      'href',
+      'https://maps.google.com/?q=prueba',
+    );
+  });
+
+  it('con los datos en null muestra solo WhatsApp, sin huecos ni textos de relleno', () => {
+    const { container } = render(<ContactSection info={emptyBusiness} whatsappHref={WHATSAPP} />);
+
+    expect(screen.getByRole('heading', { name: 'Escríbenos' })).toBeInTheDocument();
+    const cards = screen.getAllByRole('listitem');
+    expect(cards).toHaveLength(1);
+    expect(within(cards[0]!).getByRole('link', { name: '0000-0000' })).toBeInTheDocument();
+    for (const label of ['Teléfono', 'Dirección', 'Horario', 'Correo', 'Redes sociales']) {
+      expect(screen.queryByText(label)).not.toBeInTheDocument();
+    }
+    expect(screen.queryByRole('link', { name: 'Abrir en Google Maps' })).not.toBeInTheDocument();
+    expect(container.textContent).not.toMatch(PLACEHOLDER_TEXT);
+  });
+});

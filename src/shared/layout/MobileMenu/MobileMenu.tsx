@@ -29,7 +29,12 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
         </ul>
       </nav>
       <div className={styles.contact}>
-        <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={styles.whatsapp}>
+        <a
+          href={whatsappUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.whatsapp}
+        >
           WhatsApp {business.whatsapp.display}
         </a>
         <SocialLinks />

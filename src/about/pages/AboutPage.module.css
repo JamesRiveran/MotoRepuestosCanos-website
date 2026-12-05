@@ -1,0 +1,7 @@
+.band {
+  background: var(--bg-inverse);
+}
+
+.bandInner {
+  padding-block: var(--space-10) var(--space-4);
+}

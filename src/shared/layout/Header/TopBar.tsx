@@ -4,7 +4,7 @@ import { cx } from '@/shared/ui';
 import { SocialLinks } from '../SocialLinks';
 import styles from './Header.module.css';
 
-/** Barra superior de contacto. Los datos pendientes del negocio no se muestran. */
+/** Barra superior de contacto (RF-48). Los datos pendientes del negocio no se muestran. */
 export function TopBar() {
   return (
     <div className={styles.topBar}>
@@ -20,13 +20,13 @@ export function TopBar() {
               <MapPin size={14} aria-hidden="true" /> {business.address}
             </li>
           )}
-          {business.openingHours && (
+          {business.openingHours && business.openingHours.length > 0 && (
             <li className={styles.hideOnMobile}>
-              <Clock size={14} aria-hidden="true" /> {business.openingHours}
+              <Clock size={14} aria-hidden="true" /> {business.openingHours.join(' · ')}
             </li>
           )}
         </ul>
-        <SocialLinks size={16} />
+        <SocialLinks variant="compact" />
       </div>
     </div>
   );

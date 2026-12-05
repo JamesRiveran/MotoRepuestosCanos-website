@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { business, mainNavigation, whatsappUrl } from '@/shared/config';
 import { cx } from '@/shared/ui';
@@ -5,12 +6,17 @@ import { Logo } from '../Logo/Logo';
 import { SocialLinks } from '../SocialLinks';
 import styles from './Footer.module.css';
 
-/** Pie de página. Las secciones del catálogo se agregan en la fase 2 y el contenido completo en la 5. */
-export function Footer() {
+export type FooterProps = {
+  /** Enlaces a las secciones del catálogo (los pone la app desde el módulo catalog). */
+  sections?: ReactNode;
+};
+
+/** Pie de página (RF-50). Los datos pendientes del negocio no se muestran. */
+export function Footer({ sections }: FooterProps) {
   const year = new Date().getFullYear();
   return (
     <footer className={styles.footer}>
-      <div className={cx('container', styles.grid)}>
+      <div className={cx('container', styles.grid, sections != null && styles.withSections)}>
         <div className={styles.brand}>
           <Logo height={52} />
           <p className={styles.tagline}>{business.tagline}</p>
@@ -26,6 +32,12 @@ export function Footer() {
             ))}
           </ul>
         </nav>
+        {sections != null && (
+          <nav aria-label="Secciones del catálogo">
+            <h2 className={styles.heading}>Secciones</h2>
+            {sections}
+          </nav>
+        )}
         <div>
           <h2 className={styles.heading}>Contacto</h2>
           <ul className={styles.list}>
@@ -34,8 +46,24 @@ export function Footer() {
                 WhatsApp {business.whatsapp.display}
               </a>
             </li>
+            {business.secondaryPhone && (
+              <li>
+                <a href={`tel:${business.secondaryPhone.tel}`}>
+                  Teléfono {business.secondaryPhone.display}
+                </a>
+              </li>
+            )}
             {business.address && <li>{business.address}</li>}
-            {business.openingHours && <li>{business.openingHours}</li>}
+            {business.mapUrl && (
+              <li>
+                <a href={business.mapUrl} target="_blank" rel="noopener noreferrer">
+                  Ver en Google Maps
+                </a>
+              </li>
+            )}
+            {business.openingHours?.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
             {business.email && (
               <li>
                 <a href={`mailto:${business.email}`}>{business.email}</a>

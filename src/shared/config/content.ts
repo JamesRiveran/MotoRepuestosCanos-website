@@ -1,0 +1,134 @@
+import { routes } from './routes';
+
+/**
+ * Contenido institucional del sitio: textos, cifras y fotos que entrega el negocio.
+ * Un valor `null` significa «pendiente del negocio»: la sección o el dato no se muestra.
+ * Para completar algo, se cambia solo el campo indicado en `docs/CONTENIDO_PENDIENTE.md`.
+ */
+
+/** Foto servida desde `public/` (p. ej. «/contenido/nosotros/local.webp»). */
+export type ContentImage = {
+  src: string;
+  /** Descripción de la foto para lectores de pantalla. */
+  alt: string;
+};
+
+export type ContentLink = { label: string; to: string };
+
+export type HeroSlide = {
+  id: string;
+  eyebrow: string | null;
+  title: string;
+  text: string | null;
+  /** Foto de fondo; sin foto se usa el fondo oscuro de la marca. */
+  image: ContentImage | null;
+  action: ContentLink | null;
+};
+
+/** Ícono de cada beneficio (se dibuja en `home`). */
+export type BenefitIcon = 'catalog' | 'whatsapp' | 'price' | 'no-signup';
+
+export type Benefit = { id: string; icon: BenefitIcon; title: string; text: string };
+
+export type HowItWorksStep = { title: string; text: string };
+
+export type AboutContent = {
+  /** Resumen de dos o tres líneas para el inicio. Sin resumen, el inicio no muestra el bloque. */
+  summary: string | null;
+  /** Texto completo de Quiénes somos, un elemento por párrafo. */
+  paragraphs: readonly string[] | null;
+  yearsOfExperience: number | null;
+  photo: ContentImage | null;
+};
+
+export type SiteContent = {
+  heroSlides: readonly HeroSlide[];
+  benefits: readonly Benefit[];
+  howItWorks: readonly HowItWorksStep[];
+  /** Marcas que vende el negocio, en el orden en que se muestran. */
+  brands: readonly string[] | null;
+  /** Secciones del catálogo que el inicio resalta (RF-49: incluida Cascos). */
+  featuredSectionSlugs: readonly string[];
+  about: AboutContent;
+};
+
+/*
+ * Textos del carrusel, beneficios y «Cómo funciona»: propuesta basada en los requerimientos
+ * (RF-05, RF-17 a RF-21, RF-40, RF-41, RN-09), pendiente de aprobación del usuario.
+ */
+export const content: SiteContent = {
+  heroSlides: [
+    {
+      id: 'catalogo',
+      eyebrow: 'Taller y motorepuestos',
+      title: 'Repuestos para tu moto, en un solo lugar',
+      text: 'Busca por nombre, SKU, marca o modelo y arma tu lista para cotizar.',
+      image: null,
+      action: { label: 'Ver productos', to: routes.catalog },
+    },
+    {
+      id: 'whatsapp',
+      eyebrow: 'Consulta por WhatsApp',
+      title: 'Arma tu lista y consúltala por WhatsApp',
+      text: 'Te abrimos WhatsApp con la lista ya escrita. Un vendedor te confirma la disponibilidad.',
+      image: null,
+      action: { label: 'Ver productos', to: routes.catalog },
+    },
+    {
+      id: 'cascos',
+      eyebrow: 'Cascos',
+      title: 'Encuentra tu casco por tipo, talla y color',
+      text: 'Filtra los cascos para ver solo los que te sirven.',
+      image: null,
+      action: { label: 'Ver cascos', to: `${routes.catalog}?cat=cascos` },
+    },
+  ],
+  benefits: [
+    {
+      id: 'catalogo',
+      icon: 'catalog',
+      title: 'Catálogo en línea',
+      text: 'Repuestos ordenados por sección',
+    },
+    {
+      id: 'whatsapp',
+      icon: 'whatsapp',
+      title: 'Consulta por WhatsApp',
+      text: 'Te confirmamos la disponibilidad',
+    },
+    {
+      id: 'precios',
+      icon: 'price',
+      title: 'Precios en colones',
+      text: 'Con el impuesto que corresponda',
+    },
+    {
+      id: 'sin-registro',
+      icon: 'no-signup',
+      title: 'Sin registrarte',
+      text: 'No necesitas crear una cuenta',
+    },
+  ],
+  howItWorks: [
+    {
+      title: 'Busca tu repuesto',
+      text: 'Usa la lupa para buscar por nombre, SKU, marca o modelo, o explora las secciones.',
+    },
+    {
+      title: 'Arma tu lista',
+      text: 'Agrega al carrito lo que necesitas y ajusta las cantidades. Verás el total estimado.',
+    },
+    {
+      title: 'Consulta por WhatsApp',
+      text: 'Envía la lista ya escrita y un vendedor te confirma la disponibilidad.',
+    },
+  ],
+  brands: null,
+  featuredSectionSlugs: ['cascos'],
+  about: {
+    summary: null,
+    paragraphs: null,
+    yearsOfExperience: null,
+    photo: null,
+  },
+};
