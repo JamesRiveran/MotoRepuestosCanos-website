@@ -6,7 +6,7 @@ Catálogo web de repuestos de moto con carrito de cotización que se envía por 
 
 1. Lee `docs/PLAN_DE_DESARROLLO.md`: la tabla **Estado** y la **Bitácora** dicen en qué fase vamos.
 2. Sigue el **protocolo de fase** del plan (rama `fase-N-nombre`, verificación, documentación, bitácora).
-3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.5.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
+3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.6.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
 4. Diseño: `docs/referencia-diseno/` (HTML y capturas). Si el diseño y los requerimientos no coinciden, mandan los requerimientos.
 
 Órdenes habituales del usuario: «Ejecuta la fase N» · «Continúa donde quedamos» · «Actualiza la documentación».
@@ -72,7 +72,8 @@ Reglas de dependencia (las hace cumplir ESLint con `no-restricted-imports` en `e
 
 ## Reglas de negocio que el código no puede romper
 
-- **Precio:** `products.price` es el precio final en colones con el impuesto que corresponda. El frontend **nunca** calcula IVA. `tax_rate` es informativo (0 = exonerado). Formatear siempre con `formatColones()` (₡, sin decimales).
+- **Precio:** `products.price` es el precio final en colones con **IVA incluido, en todos los productos y sin excepciones** (requerimientos v2.6: la exoneración es solo de compra del negocio y no se refleja en la web). El frontend **nunca** calcula IVA y **no usa `tax_rate`** (columna sin uso; su destino en la base está pendiente de decisión). Donde el sitio hable de impuestos dice «IVA incluido». Formatear siempre con `formatColones()` (₡, sin decimales).
+- **Tono:** el sitio tutea al cliente (tú) en todos sus textos.
 - **Publicación:** la decide **solo el administrador** con `is_active`. Las existencias nunca ocultan ni publican.
 - **Stock:** **no se muestra al cliente de ninguna forma** (requerimientos v2.4): ni cantidad, ni advertencias, insignias o textos de disponibilidad; positivo, 0 o negativo, todos los productos se ven igual. El visitante no tiene permiso sobre `stock` ni `stock_status` (privilegios por columna) y `search_products` no los devuelve; pedirlos como visitante da error de permisos. Solo el panel del administrador muestra y filtra existencias. La disponibilidad se confirma por WhatsApp.
 - **SKU:** puede repetirse; el admin ve una alerta (`admin_duplicate_skus`). Identifica productos por `id`, nunca por SKU.

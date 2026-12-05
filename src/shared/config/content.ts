@@ -53,8 +53,8 @@ export type SiteContent = {
 };
 
 /*
- * Textos del carrusel, beneficios y «Cómo funciona»: propuesta basada en los requerimientos
- * (RF-05, RF-17 a RF-21, RF-40, RF-41, RN-09), pendiente de aprobación del usuario.
+ * Textos del carrusel, beneficios y «Cómo funciona»: aprobados por el usuario el 4 de diciembre
+ * de 2026 (basados en RF-05, RF-17 a RF-21, RF-40, RF-41 y RN-09). El sitio tutea al cliente.
  */
 export const content: SiteContent = {
   heroSlides: [
@@ -100,7 +100,7 @@ export const content: SiteContent = {
       id: 'precios',
       icon: 'price',
       title: 'Precios en colones',
-      text: 'Con el impuesto que corresponda',
+      text: 'IVA incluido',
     },
     {
       id: 'sin-registro',

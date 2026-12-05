@@ -3,7 +3,7 @@ export type CatalogProduct = {
   id: string;
   sku: string;
   name: string;
-  /** Precio final en colones (ya incluye el impuesto que corresponda). */
+  /** Precio final en colones, IVA incluido (todos los precios publicados lo incluyen). */
   price: number;
   /** URL pública de la foto, o null para mostrar la imagen genérica (RN-02). */
   imageUrl: string | null;

@@ -74,8 +74,8 @@ export function Footer({ sections }: FooterProps) {
       </div>
       <div className={styles.legal}>
         <div className="container">
-          © {year} {business.name}. Precios en colones con el impuesto que corresponda. La
-          disponibilidad se confirma por WhatsApp.
+          © {year} {business.name}. Precios en colones, IVA incluido. La disponibilidad se confirma
+          por WhatsApp.
         </div>
       </div>
     </footer>
