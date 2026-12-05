@@ -1,0 +1,18 @@
+.stock {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.zero {
+  color: var(--text-secondary);
+}
+
+.negative {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.note {
+  font-size: var(--text-xs);
+  font-weight: 600;
+}

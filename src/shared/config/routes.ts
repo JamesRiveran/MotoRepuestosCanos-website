@@ -11,6 +11,9 @@ export const routes = {
   adminLogin: '/admin/login',
   adminSetPassword: '/admin/definir-clave',
   adminResetPassword: '/admin/recuperar-clave',
+  adminNewProduct: '/admin/productos/nuevo',
+  adminProduct: (id: string) => `/admin/productos/${id}`,
+  adminProductPattern: '/admin/productos/:id',
 } as const;
 
 export const mainNavigation = [

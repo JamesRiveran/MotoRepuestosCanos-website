@@ -1,0 +1,76 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { routes } from '@/shared/config';
+import { useToast } from '@/shared/ui';
+import { formatBytes, type AdminProduct, type ProductFormValues } from '../model';
+import { useImagePicker } from './useImagePicker';
+import { useSaveProduct, useTagSuggestions } from './useProductEditor';
+import { useSkuMatches } from './useSkuMatches';
+
+/** Estado del formulario de producto: foto, SKU repetido, sugerencias y guardado. */
+export function useProductEditorState(
+  id: string,
+  product: AdminProduct | null,
+  currentImageUrl: string | null,
+) {
+  const navigate = useNavigate();
+  const { showToast } = useToast();
+  const image = useImagePicker();
+  const [removed, setRemoved] = useState(false);
+  const [sku, setSku] = useState(product?.sku ?? '');
+  const [tagQuery, setTagQuery] = useState('');
+  const skuMatches = useSkuMatches(sku, id);
+  const tags = useTagSuggestions(tagQuery);
+  const save = useSaveProduct();
+
+  const shownUrl = image.picked?.previewUrl ?? (removed ? null : currentImageUrl);
+  const detail = image.picked
+    ? `${image.picked.name} · ${formatBytes(image.picked.size)} (se sube al guardar)`
+    : null;
+
+  const submit = (values: ProductFormValues, isHelmet: boolean) =>
+    save.mutate(
+      {
+        id,
+        values,
+        isHelmet,
+        currentImagePath: product?.imagePath ?? null,
+        image: image.picked ?? (removed ? 'remove' : null),
+      },
+      {
+        onSuccess: ({ oldImageRemoved }) => {
+          showToast({
+            tone: 'success',
+            message: oldImageRemoved
+              ? 'Cambios guardados.'
+              : 'Cambios guardados. La foto anterior no se pudo borrar del almacenamiento (no se muestra).',
+          });
+          navigate(routes.admin);
+        },
+      },
+    );
+
+  return {
+    image: {
+      url: shownUrl,
+      detail,
+      processing: image.processing,
+      error: image.error,
+      pick: (file: File) => {
+        setRemoved(false);
+        void image.pick(file);
+      },
+      remove: () => {
+        image.clear();
+        setRemoved(true);
+      },
+    },
+    skuMatches: skuMatches.data ?? [],
+    setSku,
+    tagSuggestions: tags.data ?? [],
+    setTagQuery,
+    submit,
+    saving: save.isPending,
+    saveError: save.error,
+  };
+}

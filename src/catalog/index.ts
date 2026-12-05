@@ -10,5 +10,11 @@ export type { ProductCardProps } from './components/ProductCard/ProductCard';
 export { ProductThumb } from './components/ProductThumb/ProductThumb';
 export type { ProductThumbProps } from './components/ProductThumb/ProductThumb';
 export { useCategoryTree, useRecentProducts } from './hooks';
-export { catalogHref, findCategoryPath, type CatalogProduct, type CategoryNode } from './model';
+export {
+  catalogHref,
+  findCategoryPath,
+  HELMETS_SLUG,
+  type CatalogProduct,
+  type CategoryNode,
+} from './model';
 export { getProductImageUrl } from './services';

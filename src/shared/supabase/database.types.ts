@@ -217,6 +217,23 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      admin_save_product: {
+        Args: {
+          p_category_ids: string[]
+          p_colors: string[]
+          p_description: string
+          p_id: string
+          p_image_path: string
+          p_is_active: boolean
+          p_name: string
+          p_price: number
+          p_size: string
+          p_sku: string
+          p_stock: number
+          p_tag_names: string[]
+        }
+        Returns: string
+      }
       catalog_facets: {
         Args: { category_slug?: string }
         Returns: {

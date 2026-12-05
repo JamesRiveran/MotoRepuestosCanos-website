@@ -1,0 +1,50 @@
+/** Producto tal como lo ve el panel (con stock, solo para administradores). */
+export type AdminProduct = {
+  id: string;
+  sku: string;
+  name: string;
+  description: string | null;
+  price: number;
+  stock: number;
+  isActive: boolean;
+  imagePath: string | null;
+  size: string | null;
+  colors: string[];
+  updatedAt: string;
+  /** Categorías asignadas (id, slug y nombre). */
+  categories: { id: string; slug: string; name: string }[];
+  tags: string[];
+};
+
+export type VisibilityFilter = 'todos' | 'publicados' | 'ocultos';
+export type StockFilter = 'todos' | 'con-stock' | 'sin-stock' | 'negativo';
+export type AdminSort = 'recientes' | 'nombre' | 'precio-asc' | 'precio-desc' | 'stock-asc';
+
+export type AdminListParams = {
+  q: string;
+  /** Slug de la categoría (incluye sus subcategorías). Vacío: todas. */
+  category: string;
+  visibility: VisibilityFilter;
+  stock: StockFilter;
+  sort: AdminSort;
+  page: number;
+};
+
+export const ADMIN_PAGE_SIZE = 25;
+
+export const DEFAULT_LIST_PARAMS: AdminListParams = {
+  q: '',
+  category: '',
+  visibility: 'todos',
+  stock: 'todos',
+  sort: 'recientes',
+  page: 1,
+};
+
+export type AdminCounters = {
+  total: number;
+  published: number;
+  hidden: number;
+  withoutPhoto: number;
+  negativeStock: number;
+};

@@ -1,0 +1,29 @@
+.preview {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--bg-section);
+  font-size: var(--text-sm);
+}
+
+.title {
+  margin: 0 0 var(--space-1);
+  font-weight: 700;
+}
+
+.line {
+  margin: 0 0 var(--space-1);
+  color: var(--text-secondary);
+}
+
+.state {
+  margin: 0;
+  font-weight: 700;
+}
+
+.on {
+  color: var(--color-success);
+}
+
+.off {
+  color: var(--text-link);
+}
