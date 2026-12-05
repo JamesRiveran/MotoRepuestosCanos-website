@@ -1,4 +1,4 @@
-import { supabase } from '@/shared/supabase';
+import { getSupabase } from '@/shared/supabase';
 import { AuthFailure, type AdminUser } from '../model';
 import { toAdminUser, toAuthFailure } from './to-admin-user';
 
@@ -7,6 +7,7 @@ import { toAdminUser, toAuthFailure } from './to-admin-user';
  * Después renueva la sesión para traer el rol que la base asignó al confirmar el correo.
  */
 export async function updatePassword(password: string): Promise<AdminUser> {
+  const supabase = await getSupabase();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) throw toAuthFailure(error);
 

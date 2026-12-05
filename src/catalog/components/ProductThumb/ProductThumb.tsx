@@ -8,11 +8,19 @@ export type ProductThumbProps = {
   alt: string;
   /** card: tarjeta del catálogo · mini: resultados de la lupa */
   size?: 'card' | 'mini';
+  /** Foto principal de la página (ficha): se pide de inmediato y con prioridad (mejora el LCP). */
+  priority?: boolean;
   className?: string;
 };
 
 /** Foto del producto o la imagen genérica si aún no tiene (RF-02, RN-02). */
-export function ProductThumb({ imageUrl, alt, size = 'card', className }: ProductThumbProps) {
+export function ProductThumb({
+  imageUrl,
+  alt,
+  size = 'card',
+  priority = false,
+  className,
+}: ProductThumbProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const showImage = imageUrl !== null && imageUrl !== failedUrl;
 
@@ -22,7 +30,8 @@ export function ProductThumb({ imageUrl, alt, size = 'card', className }: Produc
         <img
           src={imageUrl}
           alt={alt}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           width={400}
           height={400}

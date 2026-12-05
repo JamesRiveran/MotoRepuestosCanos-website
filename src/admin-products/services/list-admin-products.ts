@@ -1,3 +1,4 @@
+import { getSupabase } from '@/shared/supabase';
 import { ADMIN_PAGE_SIZE, type AdminListParams, type AdminProduct, type AdminSort } from '../model';
 import { ADMIN_PRODUCT_COLUMNS, adminProductsQuery } from './admin-products-query';
 import { toRequestError } from './request-error';
@@ -20,9 +21,11 @@ export async function listAdminProducts(
   params: AdminListParams,
   categoryIds: readonly string[] | null,
 ): Promise<AdminProductPage> {
+  const supabase = await getSupabase();
   const from = (params.page - 1) * ADMIN_PAGE_SIZE;
   const { column, ascending } = ORDER[params.sort];
   const { data, count, error } = await adminProductsQuery(
+    supabase,
     ADMIN_PRODUCT_COLUMNS,
     params,
     categoryIds,

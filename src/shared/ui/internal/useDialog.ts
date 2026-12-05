@@ -6,8 +6,13 @@ const FOCUSABLE =
 /**
  * Comportamiento común de diálogos (Modal y Drawer): cerrar con Escape,
  * mover el foco al abrir, mantenerlo dentro, devolverlo al cerrar y bloquear el scroll.
+ * Si el contenido cambia de paso sin cerrarse (`focusKey` distinto), el foco pasa al nuevo paso.
  */
-export function useDialog<T extends HTMLElement>(open: boolean, onClose: () => void) {
+export function useDialog<T extends HTMLElement>(
+  open: boolean,
+  onClose: () => void,
+  focusKey?: string,
+) {
   const containerRef = useRef<T>(null);
   const onCloseRef = useRef(onClose);
 
@@ -19,11 +24,6 @@ export function useDialog<T extends HTMLElement>(open: boolean, onClose: () => v
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const container = containerRef.current;
-    // Un elemento con data-autofocus recibe el foco inicial; si no, el primero enfocable
-    const first =
-      container?.querySelector<HTMLElement>('[data-autofocus]') ??
-      container?.querySelector<HTMLElement>(FOCUSABLE);
-    (first ?? container)?.focus();
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -55,6 +55,17 @@ export function useDialog<T extends HTMLElement>(open: boolean, onClose: () => v
       previouslyFocused?.focus?.();
     };
   }, [open]);
+
+  // Va después del efecto anterior: primero se guarda quién tenía el foco, luego se mueve
+  useEffect(() => {
+    if (!open) return;
+    const container = containerRef.current;
+    // Un elemento con data-autofocus recibe el foco; si no, el primero enfocable
+    const first =
+      container?.querySelector<HTMLElement>('[data-autofocus]') ??
+      container?.querySelector<HTMLElement>(FOCUSABLE);
+    (first ?? container)?.focus();
+  }, [open, focusKey]);
 
   return containerRef;
 }

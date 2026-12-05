@@ -2,9 +2,10 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/render';
-import { AdminSessionProvider } from '../hooks';
+import { AdminSessionProvider, resetAuthCallbackRedirect } from '../hooks';
 import { AuthFailure, type AdminUser } from '../model';
 import { AdminLoginPage } from './AdminLoginPage';
+import { AuthCallbackRedirect } from './AuthCallbackRedirect';
 import { RequireAdmin } from './RequireAdmin';
 import { ResetPasswordPage } from './ResetPasswordPage';
 import { SetPasswordPage } from './SetPasswordPage';
@@ -17,8 +18,16 @@ const services = vi.hoisted(() => ({
   updatePassword: vi.fn(),
   requestPasswordReset: vi.fn(),
   getAuthCallback: vi.fn(),
+  consumeAuthCallbackSession: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('../services', () => services);
+// La redirección del correo importa estos dos archivos directamente (va en el paquete inicial)
+vi.mock('../services/get-auth-callback', () => ({
+  getAuthCallback: () => services.getAuthCallback(),
+}));
+vi.mock('../services/consume-auth-callback', () => ({
+  consumeAuthCallbackSession: () => services.consumeAuthCallbackSession(),
+}));
 
 const admin: AdminUser = { id: 'u1', email: 'admin@ejemplo.com', isAdmin: true };
 const plain: AdminUser = { id: 'u2', email: 'otra@ejemplo.com', isAdmin: false };
@@ -182,5 +191,24 @@ describe('ResetPasswordPage', () => {
       await screen.findByText(/Si el correo pertenece a una cuenta de administrador/),
     ).toHaveAttribute('role', 'status');
     expect(services.requestPasswordReset).toHaveBeenCalledWith('admin@ejemplo.com');
+  });
+});
+
+describe('AuthCallbackRedirect', () => {
+  it('guarda la sesión del enlace y después lleva a definir la contraseña', async () => {
+    resetAuthCallbackRedirect();
+    services.getAuthCallback.mockReturnValue({ type: 'invite', error: null });
+    renderWithProviders(<AuthCallbackRedirect />, { route: '/catalogo' });
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent('/admin/definir-clave'),
+    );
+    expect(services.consumeAuthCallbackSession).toHaveBeenCalledOnce();
+  });
+
+  it('sin enlace de correo no hace nada', () => {
+    resetAuthCallbackRedirect();
+    renderWithProviders(<AuthCallbackRedirect />, { route: '/catalogo' });
+    expect(services.consumeAuthCallbackSession).not.toHaveBeenCalled();
+    expect(screen.getByTestId('location')).toHaveTextContent('/catalogo');
   });
 });

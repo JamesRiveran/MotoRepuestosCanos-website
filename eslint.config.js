@@ -39,7 +39,15 @@ const servicesImports = {
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'coverage', 'node_modules', 'docs', 'src/shared/supabase/database.types.ts'],
+    ignores: [
+      'dist',
+      'coverage',
+      'playwright-report',
+      'test-results',
+      'node_modules',
+      'docs',
+      'src/shared/supabase/database.types.ts',
+    ],
   },
   {
     files: ['**/*.{ts,tsx}'],
@@ -119,9 +127,9 @@ export default tseslint.config(
     files: ['**/*.test.{ts,tsx}', 'src/test/**'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
-  // Scripts de la máquina (carga del inventario): Node, nunca el navegador
+  // Scripts de la máquina (carga del inventario) y pruebas de punta a punta: Node, nunca el navegador
   {
-    files: ['scripts/**/*.ts'],
+    files: ['scripts/**/*.ts', 'e2e/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
   {

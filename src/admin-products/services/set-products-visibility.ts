@@ -1,4 +1,4 @@
-import { supabase } from '@/shared/supabase';
+import { getSupabase } from '@/shared/supabase';
 import { toRequestError } from './request-error';
 
 const CHUNK = 100;
@@ -11,6 +11,7 @@ export async function setProductsVisibility(
   ids: readonly string[],
   isActive: boolean,
 ): Promise<number> {
+  const supabase = await getSupabase();
   let changed = 0;
   for (let i = 0; i < ids.length; i += CHUNK) {
     const { data, error } = await supabase

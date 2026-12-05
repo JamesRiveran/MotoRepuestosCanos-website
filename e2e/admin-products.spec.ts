@@ -1,0 +1,97 @@
+import { expect, test } from '@playwright/test';
+import {
+  adminCredentials,
+  deleteLeftoverTestProducts,
+  E2E_SKU_PREFIX,
+  MISSING_CREDENTIALS,
+  signIn,
+} from './support/admin';
+import { expectNoStockText } from './support/public-rules';
+
+/*
+ * Escribe en la base real con el administrador de prueba: crea un producto con SKU «E2E-…»,
+ * lo publica, lo oculta y lo retira. Al final borra cualquier producto «E2E-…» que haya quedado.
+ */
+const credentials = adminCredentials();
+test.skip(!credentials, MISSING_CREDENTIALS);
+test.describe.configure({ mode: 'serial' });
+
+test.afterAll(async () => {
+  if (credentials) await deleteLeftoverTestProducts(credentials);
+});
+
+test('panel: crear (nace oculto) → publicar → catálogo → ocultar → retirar', async ({
+  page,
+  browser,
+}) => {
+  const stamp = Date.now();
+  const sku = `${E2E_SKU_PREFIX}${stamp}`;
+  const name = `Producto de prueba E2E ${stamp}`;
+
+  await signIn(page, credentials!);
+
+  // Crear: el interruptor arranca apagado y el producto nace oculto (v2.7)
+  await page.getByRole('link', { name: 'Nuevo producto' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Nuevo producto' })).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Publicar en el catálogo' })).not.toBeChecked();
+  await page.getByLabel('SKU').fill(sku);
+  await page.getByLabel('Nombre').fill(name);
+  await page.getByLabel('Precio final (₡, IVA incluido)').fill('4321');
+  await page.getByLabel('Stock').fill('3');
+  await page.getByPlaceholder(/Buscar categoría para agregar/).fill('frenos');
+  await page
+    .getByRole('list', { name: 'Categorías encontradas' })
+    .getByRole('button')
+    .first()
+    .click();
+  await page.getByRole('button', { name: 'Guardar producto' }).click();
+  await expect(
+    page.getByText('Producto creado y oculto: no aparece en el catálogo hasta que lo publiques.'),
+  ).toBeVisible();
+
+  // Encontrarlo en el listado
+  await page.getByLabel('Buscar por nombre o SKU').fill(sku);
+  const row = page.getByRole('row').filter({ hasText: sku });
+  await expect(row).toHaveCount(1);
+  const editHref = await row.getByRole('link', { name: /Editar/ }).getAttribute('href');
+  const id = editHref?.split('/').pop();
+  expect(id).toMatch(/^[0-9a-f-]{36}$/);
+
+  // El visitante (sin sesión) no lo ve mientras está oculto
+  const visitor = await browser.newPage();
+  await visitor.goto(`/productos/${id}`);
+  await expect(
+    visitor.getByRole('heading', { name: 'Este producto no está disponible' }),
+  ).toBeVisible();
+
+  // Publicar desde el listado
+  await row.getByRole('switch', { name: 'Oculto' }).click();
+  await expect(row.getByRole('switch', { name: 'Publicado' })).toBeChecked();
+
+  // Verlo en el catálogo público, con precio y sin existencias
+  await visitor.goto(`/productos/${id}`);
+  await expect(visitor.getByRole('heading', { level: 1, name })).toBeVisible();
+  await expect(visitor.getByRole('main')).toContainText('₡4.321');
+  await expectNoStockText(visitor);
+  await visitor.goto(`/productos?q=${sku}`);
+  await expect(visitor.getByRole('main').getByRole('link', { name })).toBeVisible();
+
+  // Ocultarlo: deja de verse
+  await row.getByRole('switch', { name: 'Publicado' }).click();
+  await expect(row.getByRole('switch', { name: 'Oculto' })).not.toBeChecked();
+  await visitor.goto(`/productos/${id}`);
+  await expect(
+    visitor.getByRole('heading', { name: 'Este producto no está disponible' }),
+  ).toBeVisible();
+
+  // Retirarlo con confirmación
+  await row.getByRole('button', { name: `Eliminar ${name}` }).click();
+  const dialog = page.getByRole('dialog', { name: '¿Eliminar este producto?' });
+  await dialog.getByRole('button', { name: 'Sí, eliminar' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('row').filter({ hasText: sku })).toHaveCount(0);
+  await visitor.close();
+
+  // No queda nada de prueba en la base
+  expect(await deleteLeftoverTestProducts(credentials!)).toBe(0);
+});

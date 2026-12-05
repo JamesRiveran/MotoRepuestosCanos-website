@@ -1,3 +1,4 @@
+import { getSupabase } from '@/shared/supabase';
 import type { AdminListParams } from '../model';
 import { adminProductsQuery } from './admin-products-query';
 import { toRequestError } from './request-error';
@@ -9,9 +10,10 @@ export async function listFilteredProductIds(
   params: AdminListParams,
   categoryIds: readonly string[] | null,
 ): Promise<string[]> {
+  const supabase = await getSupabase();
   const ids: string[] = [];
   for (let from = 0; ; from += CHUNK) {
-    const { data, error } = await adminProductsQuery('id', params, categoryIds)
+    const { data, error } = await adminProductsQuery(supabase, 'id', params, categoryIds)
       .order('id', { ascending: true })
       .range(from, from + CHUNK - 1);
     if (error) throw toRequestError('leer los productos del filtro', error);

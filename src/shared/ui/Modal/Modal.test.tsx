@@ -46,4 +46,18 @@ describe('Modal', () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
   });
+
+  it('al cambiar de paso (focusKey) mueve el foco al nuevo contenido', () => {
+    const step = (key: string, action: string) => (
+      <Modal open onClose={() => {}} title="Paso" dismissible={false} focusKey={key}>
+        <button type="button" data-autofocus>
+          {action}
+        </button>
+      </Modal>
+    );
+    const { rerender } = render(step('uno', 'Primero'));
+    expect(screen.getByRole('button', { name: 'Primero' })).toHaveFocus();
+    rerender(step('dos', 'Segundo'));
+    expect(screen.getByRole('button', { name: 'Segundo' })).toHaveFocus();
+  });
 });

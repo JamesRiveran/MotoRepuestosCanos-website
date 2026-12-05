@@ -1,17 +1,19 @@
-import { supabase } from '@/shared/supabase';
+import { getSupabase, type AppSupabaseClient } from '@/shared/supabase';
 import type { AdminCounters } from '../model';
 import { toRequestError } from './request-error';
 
-const head = () => supabase.rpc('admin_products', {}, { count: 'exact', head: true }).select('id');
+const head = (supabase: AppSupabaseClient) => () =>
+  supabase.rpc('admin_products', {}, { count: 'exact', head: true }).select('id');
 
 /** Cifras de la cabecera del panel. */
 export async function getAdminCounters(): Promise<AdminCounters> {
+  const count = head(await getSupabase());
   const results = await Promise.all([
-    head(),
-    head().eq('is_active', true),
-    head().eq('is_active', false),
-    head().is('image_path', null),
-    head().lt('stock', 0),
+    count(),
+    count().eq('is_active', true),
+    count().eq('is_active', false),
+    count().is('image_path', null),
+    count().lt('stock', 0),
   ]);
   const failed = results.find((r) => r.error);
   if (failed?.error) throw toRequestError('cargar los totales', failed.error);

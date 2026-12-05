@@ -8,7 +8,7 @@ export function AboutPhoto({ photo }: { photo: ContentImage | null }) {
   }
   return (
     <div className={styles.fallback}>
-      <img src="/logo-canos.png" alt="" className={styles.logo} />
+      <img src="/logo-canos.webp" alt="" width={512} height={258} className={styles.logo} />
     </div>
   );
 }

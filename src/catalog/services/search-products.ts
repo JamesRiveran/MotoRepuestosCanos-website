@@ -1,4 +1,4 @@
-import { supabase } from '@/shared/supabase';
+import { getSupabase } from '@/shared/supabase';
 import { pageRange, sortToOrder, type CatalogPage, type SortOption } from '../model';
 import { getProductImageUrl } from './get-product-image-url';
 
@@ -26,6 +26,7 @@ const nonEmpty = (values?: string[]) => (values && values.length > 0 ? values : 
  * Solo devuelve productos publicados por el administrador; el stock no interviene (RN-14).
  */
 export async function searchProducts(params: SearchProductsParams): Promise<CatalogPage> {
+  const supabase = await getSupabase();
   const { from, to } = pageRange(params.page, params.pageSize);
   const { column, ascending } = sortToOrder(params.sort);
 

@@ -44,6 +44,7 @@ export function CartQuote() {
         onClose={quote.close}
         title={step.name === 'idle' ? '' : TITLES[step.name]}
         dismissible={step.name !== 'checking'}
+        focusKey={step.name}
         size="sm"
         footer={
           step.name === 'error' ? (

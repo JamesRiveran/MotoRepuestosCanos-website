@@ -15,7 +15,8 @@ vi.mock('@/shared/supabase', () => {
     in: (...args: unknown[]) => (calls.in(...args), builder),
     eq: (...args: unknown[]) => (calls.eq(...args), Promise.resolve(calls.result)),
   };
-  return { supabase: { from: (...args: unknown[]) => (calls.from(...args), builder) } };
+  const client = { from: (...args: unknown[]) => (calls.from(...args), builder) };
+  return { getSupabase: () => Promise.resolve(client) };
 });
 
 describe('getCurrentProducts', () => {
