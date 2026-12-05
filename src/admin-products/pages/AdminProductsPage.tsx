@@ -4,6 +4,7 @@ import { getProductImageUrl } from '@/catalog';
 import { routes } from '@/shared/config';
 import { Button, ButtonLink, EmptyState, Spinner } from '@/shared/ui';
 import { BulkBar } from '../components/BulkBar/BulkBar';
+import { BulkConfirmDialog } from '../components/BulkConfirmDialog/BulkConfirmDialog';
 import { DeleteProductDialog } from '../components/DeleteProductDialog/DeleteProductDialog';
 import { DuplicateSkuAlert } from '../components/DuplicateSkuAlert/DuplicateSkuAlert';
 import { ListPagination } from '../components/ListPagination/ListPagination';
@@ -25,6 +26,7 @@ export function AdminProductsPage() {
   const state = useProductsList();
   const remove = useDeleteProduct();
   const [toDelete, setToDelete] = useState<AdminProduct | null>(null);
+  const [bulkAll, setBulkAll] = useState<boolean | null>(null);
   const { params, list } = state;
   const page = list.data;
   const filtered = hasActiveFilters(params);
@@ -59,7 +61,7 @@ export function AdminProductsPage() {
           filtered={filtered}
           busy={state.bulkBusy}
           onSelected={state.setSelectedVisibility}
-          onAllFiltered={state.setFilteredVisibility}
+          onAllFiltered={setBulkAll}
           onClear={state.clearSelection}
         />
 
@@ -110,6 +112,15 @@ export function AdminProductsPage() {
         )}
       </div>
 
+      <BulkConfirmDialog
+        isActive={bulkAll}
+        total={page?.total ?? 0}
+        busy={state.bulkBusy}
+        onCancel={() => setBulkAll(null)}
+        onConfirm={() =>
+          bulkAll !== null && state.setFilteredVisibility(bulkAll, () => setBulkAll(null))
+        }
+      />
       <DeleteProductDialog
         product={toDelete}
         deleting={remove.isPending}

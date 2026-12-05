@@ -128,6 +128,9 @@ describe('AdminProductsPage', () => {
     services.listFilteredProductIds.mockResolvedValue(['p1', 'p2']);
     renderWithProviders(<AdminProductsPage />, { route: '/admin?cat=electrico' });
     await userEvent.click(await screen.findByRole('button', { name: 'Ocultar los 2 del filtro' }));
+    expect(services.setProductsVisibility).not.toHaveBeenCalled();
+    const dialog = screen.getByRole('dialog', { name: '¿Ocultar 2 productos?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Sí, ocultar' }));
     expect(services.listFilteredProductIds).toHaveBeenCalledWith(
       expect.objectContaining({ category: 'electrico' }),
       ['e', 'e1'],

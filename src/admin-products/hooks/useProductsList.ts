@@ -55,8 +55,8 @@ export function useProductsList() {
   const setSelectedVisibility = (isActive: boolean) =>
     visibility.mutate({ ids: [...selected], isActive }, { onSuccess: clearSelection });
 
-  const setFilteredVisibility = (isActive: boolean) =>
-    visibility.mutate({ filter: params, categoryIds, isActive });
+  const setFilteredVisibility = (isActive: boolean, onSettled?: () => void) =>
+    visibility.mutate({ filter: params, categoryIds, isActive }, { onSettled });
 
   return {
     params,
