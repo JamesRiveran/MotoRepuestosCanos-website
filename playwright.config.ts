@@ -9,6 +9,14 @@ const PORT = 4173;
 /** Sitio publicado (p. ej. la demo en Vercel). Sin la variable se prueba el build local. */
 const REMOTE = process.env.E2E_BASE_URL?.replace(/\/+$/, '');
 
+/*
+ * Cada corrida guarda sus artefactos (traza, captura y video de las pruebas que fallan) en su propia
+ * carpeta, para que la corrida siguiente no borre la evidencia de una falla intermitente. Se fija en
+ * el proceso principal y los procesos de prueba la heredan. Las carpetas viejas se borran a mano.
+ */
+process.env.E2E_RUN_ID ??= new Date().toISOString().replace(/[:.]/g, '-');
+const RUN_DIR = `test-results/${process.env.E2E_RUN_ID}`;
+
 /**
  * Pruebas de punta a punta (fase 9) contra el build de producción (`vite preview`) y la base
  * real. Los navegadores se descargan aparte con `npx playwright install` (fuera del repositorio).
@@ -21,7 +29,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: [['list'], ['html', { open: 'never' }]],
+  outputDir: `${RUN_DIR}/artefactos`,
+  reporter: [['list'], ['html', { open: 'never', outputFolder: `${RUN_DIR}/informe` }]],
   use: {
     baseURL: REMOTE ?? `http://localhost:${PORT}`,
     // Preview protegido de Vercel: archivo con la cookie de un enlace para compartir (fuera del repositorio)
@@ -29,6 +38,7 @@ export default defineConfig({
     locale: 'es-CR',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
