@@ -43,5 +43,6 @@ El prototipo es anterior a los requerimientos v2.4. Donde no coincidan, **se imp
 - Navegación por secciones: Motor, Eléctrico, Chasis, Cascos, Equipo del motociclista, Accesorios, Herramientas y Otros repuestos (el prototipo muestra las categorías antiguas).
 - Cascos con filtros de tipo, talla y color; los filtros de talla y color son exclusivos de Cascos (en otras secciones esos datos van como etiquetas).
 - El stock no se muestra al cliente de ninguna forma (v2.4): las advertencias de disponibilidad del prototipo no se implementan. Ningún producto se oculta por su stock; solo el administrador decide la visibilidad.
-- Administración: interruptor de visibilidad, tarifa de IVA, stock decimal o negativo, talla y colores (solo cascos), descripción opcional, alerta de SKU duplicados y pegado de imágenes desde el portapapeles.
+- Administración: interruptor de visibilidad, stock decimal o negativo, talla y colores (solo cascos), descripción opcional, alerta de SKU duplicados y pegado de imágenes desde el portapapeles.
 - Los textos entre [corchetes] son contenido institucional pendiente del negocio.
+- Precios: todos se publican con IVA incluido (requerimientos v2.6); el campo de tarifa de IVA o exonerado del prototipo no se implementa.

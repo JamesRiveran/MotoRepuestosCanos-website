@@ -20,6 +20,10 @@
   margin: 0;
 }
 
+.brand ul {
+  margin-top: var(--space-2);
+}
+
 .heading {
   margin-bottom: var(--space-3);
   color: var(--text-inverse);
@@ -52,8 +56,18 @@
   font-size: var(--text-sm);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
   .grid {
     grid-template-columns: 2fr 1fr 1fr;
+  }
+
+  .grid.withSections {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
   }
 }

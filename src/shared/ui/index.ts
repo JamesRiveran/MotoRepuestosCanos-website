@@ -1,5 +1,7 @@
 export { Button } from './Button/Button';
 export type { ButtonProps, ButtonSize, ButtonVariant } from './Button/Button';
+export { ButtonLink } from './ButtonLink/ButtonLink';
+export type { ButtonLinkProps } from './ButtonLink/ButtonLink';
 export { IconButton } from './IconButton/IconButton';
 export type { IconButtonProps } from './IconButton/IconButton';
 export { Input } from './Input/Input';
@@ -23,4 +25,6 @@ export type { DrawerProps } from './Drawer/Drawer';
 export { ToastProvider } from './Toast/ToastProvider';
 export { useToast } from './Toast/useToast';
 export type { ToastAction, ToastInput, ToastTone } from './Toast/toast-context';
+export { SectionHeader } from './SectionHeader/SectionHeader';
+export type { SectionHeaderProps } from './SectionHeader/SectionHeader';
 export { cx } from './internal/cx';

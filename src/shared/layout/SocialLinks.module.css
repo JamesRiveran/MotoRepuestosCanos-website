@@ -1,16 +1,38 @@
 .list {
   display: flex;
-  gap: var(--space-4);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .list a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: inherit;
-  text-decoration: none;
 }
 
-.list a:hover {
-  text-decoration: underline;
+.compact a {
+  width: 28px;
+  height: 28px;
+}
+
+.circle a {
+  width: 40px;
+  height: 40px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+  transition:
+    background-color var(--duration-fast) var(--easing),
+    color var(--duration-fast) var(--easing);
+}
+
+.compact a:hover {
+  color: var(--text-inverse);
+}
+
+.circle a:hover {
+  background: var(--text-inverse);
+  color: var(--text-primary);
 }

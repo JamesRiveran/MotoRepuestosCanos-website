@@ -2,10 +2,13 @@ export { CatalogPage } from './pages/CatalogPage';
 export type { CatalogPageProps } from './pages/CatalogPage';
 export { HeaderSearch } from './pages/HeaderSearch';
 export type { HeaderSearchProps } from './pages/HeaderSearch';
+export { CatalogSectionLinks } from './pages/CatalogSectionLinks';
 
-// Piezas que reutilizan la ficha del producto y el carrito
+// Piezas que reutilizan la ficha del producto, el carrito y el inicio
+export { ProductCard } from './components/ProductCard/ProductCard';
+export type { ProductCardProps } from './components/ProductCard/ProductCard';
 export { ProductThumb } from './components/ProductThumb/ProductThumb';
 export type { ProductThumbProps } from './components/ProductThumb/ProductThumb';
-export { useCategoryTree } from './hooks';
+export { useCategoryTree, useRecentProducts } from './hooks';
 export { catalogHref, findCategoryPath, type CatalogProduct, type CategoryNode } from './model';
 export { getProductImageUrl } from './services';

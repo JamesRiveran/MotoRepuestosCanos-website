@@ -1,0 +1,77 @@
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as ConfigModule from '@/shared/config';
+import { emptyBusiness, fullBusiness, PLACEHOLDER_TEXT } from '@/test/site-fixtures';
+import { TopBar } from '../Header/TopBar';
+import { Footer } from './Footer';
+
+const site = vi.hoisted(() => ({ business: undefined as unknown }));
+
+vi.mock('@/shared/config', async (importOriginal) => {
+  const actual = await importOriginal<typeof ConfigModule>();
+  return {
+    ...actual,
+    get business() {
+      return site.business;
+    },
+  };
+});
+
+function renderLayout() {
+  return render(
+    <MemoryRouter>
+      <TopBar />
+      <Footer
+        sections={
+          <ul>
+            <li>Motor</li>
+          </ul>
+        }
+      />
+    </MemoryRouter>,
+  );
+}
+
+describe('barra superior y pie de página', () => {
+  beforeEach(() => {
+    site.business = fullBusiness;
+  });
+
+  it('con todos los datos muestran contacto, horario, ubicación y redes', () => {
+    renderLayout();
+    const footer = screen.getByRole('contentinfo');
+
+    expect(screen.getAllByText('Calle de prueba 123')).toHaveLength(2);
+    expect(
+      screen.getByText(
+        'Lunes a viernes: 8:00 a. m. a 5:00 p. m. · Sábado: 8:00 a. m. a 12:00 m. d.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(footer).getByRole('link', { name: 'Teléfono 1111-1111' })).toHaveAttribute(
+      'href',
+      'tel:+50611111111',
+    );
+    expect(within(footer).getByRole('link', { name: 'Ver en Google Maps' })).toBeInTheDocument();
+    expect(within(footer).getByRole('link', { name: 'prueba@example.com' })).toBeInTheDocument();
+    expect(within(footer).getByRole('link', { name: 'TikTok' })).toHaveAttribute(
+      'href',
+      'https://www.tiktok.com/@prueba',
+    );
+    expect(screen.getAllByRole('list', { name: 'Redes sociales' })).toHaveLength(2);
+    expect(
+      within(footer).getByRole('navigation', { name: 'Secciones del catálogo' }),
+    ).toBeInTheDocument();
+  });
+
+  it('con los datos en null muestran solo WhatsApp, sin redes ni relleno', () => {
+    site.business = emptyBusiness;
+    const { container } = renderLayout();
+
+    expect(screen.getAllByRole('link', { name: /WhatsApp 0000-0000/ })).toHaveLength(2);
+    expect(screen.queryByRole('list', { name: 'Redes sociales' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Teléfono/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ver en Google Maps' })).not.toBeInTheDocument();
+    expect(container.textContent).not.toMatch(PLACEHOLDER_TEXT);
+  });
+});

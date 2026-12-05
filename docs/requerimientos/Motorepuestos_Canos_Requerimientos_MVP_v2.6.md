@@ -3,7 +3,7 @@
 | Información | Detalle |
 |---|---|
 | Proyecto | Plataforma web Motorepuestos Canos |
-| Versión | 2.5 — MVP (decisiones del negocio v1.5 + sitio corporativo, diseño e implementación) |
+| Versión | 2.6 — MVP (decisiones del negocio v1.5 + sitio corporativo, diseño e implementación) |
 | Fecha | 4 de diciembre de 2026 |
 | Elaborado desde | Product Owner |
 | Destinatario | Líder técnico y equipo de desarrollo |
@@ -29,6 +29,7 @@
 | 2.3 | Decisiones de la fase 3 (carrito): la cantidad por producto en el carrito llega hasta 999 (RN-06); los productos visibles con advertencia de stock (cero o negativo) también se pueden agregar al carrito, con su advertencia, y la disponibilidad la confirma el vendedor (RF-11, RF-33). Se aprueban los textos del prototipo para la ficha y el carrito. |
 | 2.4 | **El stock no se muestra al cliente de ninguna forma** (decisión del cliente): sea positivo, cero o negativo, todos los productos se muestran igual, sin advertencias, insignias ni textos de disponibilidad. La visibilidad sigue dependiendo solo del interruptor del administrador y la disponibilidad real siempre se confirma por WhatsApp. La revalidación previa a WhatsApp solo revisa visibilidad y precio. El administrador sigue viendo el stock real. Cambian RF-11, RF-32, RF-33, RF-36, RN-14, RN-16, la fila Stock de la sección 6, los criterios de la sección 14 y las secciones 15, 20 y 21. |
 | 2.5 | Aclaraciones de la consulta por WhatsApp (fase 4), sin cambios de alcance: la **consulta individual** también muestra el aviso de condiciones (RF-21) antes de abrir WhatsApp, con el texto «Se abrirá WhatsApp con tu consulta ya escrita; solo tienes que enviarla.», y no lee ni modifica el carrito (RF-17). El **carrito se conserva** después de abrir WhatsApp, porque el sistema no puede saber si el cliente envió el mensaje (RF-15, sección 5.3). Cambian RF-17, RF-21, la sección 5.3, el flujo alternativo de la sección 8, la sección 15 y la sección 21 (decisión 14). |
+| 2.6 | **Todos los precios publicados incluyen IVA** (aclaración del cliente): la exoneración de IVA solo afecta cómo compra el negocio a sus proveedores y no se refleja en la web ni en el cliente final. Ya no hay tarifas de IVA por artículo ni productos exonerados para el cliente: el sitio dice siempre «IVA incluido». La carga inicial calcula todos los precios como precio de venta 1 × 1,13 y deja de clasificar artículos por IVA identificable. La columna `tax_rate` queda sin uso en el sitio (su tratamiento en la base está pendiente de decisión). Cambian RN-13, la fila Precio de la sección 6, la sección 15 (moneda e impuestos; precios e IVA; puntos por confirmar), la sección 19, la sección 20 y el punto 8 de la sección 21; se agrega la decisión 15. |
 
 ## 1. Contexto y necesidad del negocio
 
@@ -164,7 +165,7 @@ El envío efectivo del mensaje lo realiza el cliente dentro de WhatsApp. El sist
 |---|---|---|
 | SKU | Obligatorio; se debe alertar ante duplicados | Utilizar el código existente en el negocio. Si se detecta un duplicado, el sistema alerta al administrador y no modifica automáticamente el código. |
 | Nombre | Obligatorio | Nombre comercial del repuesto. |
-| Precio | Obligatorio, mayor que cero | En colones (₡), mostrando el precio final con el impuesto que corresponda. Para productos gravados se contempla el IVA aplicable; los artículos exonerados, como algunos cascos, deben conservar su condición tributaria. No se debe aplicar automáticamente el 13 % a productos exonerados. |
+| Precio | Obligatorio, mayor que cero | Precio final de venta en colones (₡), **IVA incluido** para todos los productos, sin excepciones (versión 2.6). La exoneración de IVA solo afecta la compra del negocio a sus proveedores y no se refleja en el precio publicado. El sitio nunca calcula impuestos: muestra el precio guardado y la leyenda «IVA incluido». |
 | Descripción | Suministrada por el administrador | Detalle y características relevantes del repuesto. La plataforma no genera ni modifica automáticamente este contenido. |
 | Imagen | Opcional en la carga inicial | Fotografía individual correspondiente al producto; se sube desde el mantenimiento. Sin foto, se muestra una imagen genérica. |
 | Stock | Obligatorio; admite enteros y decimales, incluidos valores negativos cuando corresponda | Cantidad registrada o ajustada por el administrador; solo él la ve. **No se muestra al cliente de ninguna forma** (ni cantidad ni advertencias de disponibilidad) y no determina la publicación. |
@@ -191,7 +192,7 @@ El envío efectivo del mensaje lo realiza el cliente dentro de WhatsApp. El sist
 | RN-10 | La consulta por WhatsApp no genera una orden de compra, reserva, factura ni movimiento de inventario. |
 | RN-11 | No se requiere registro ni autenticación para los clientes en el MVP. |
 | RN-12 | Los vendedores no requieren cuentas individuales en la plataforma para este MVP. |
-| RN-13 | Todos los precios se publican en colones costarricenses (₡) y reflejan el tratamiento tributario correspondiente a cada artículo. Los productos exonerados no deben recibir un cargo de IVA que no les corresponda. |
+| RN-13 | Todos los precios se publican en colones costarricenses (₡) con el **IVA incluido**, sin excepciones. La exoneración de IVA es solo de compra del negocio y no se refleja en la web (versión 2.6). |
 | RN-14 | Las existencias no publican ni ocultan productos y no se muestran al cliente de ninguna forma: con stock positivo, cero o negativo, un producto visible se muestra igual. Solo el administrador decide la visibilidad desde el panel. |
 | RN-15 | Solo las cuentas con rol de administrador pueden modificar el catálogo. La restricción se aplica en la base de datos, no únicamente ocultando pantallas. |
 | RN-16 | Mientras exista el sistema interno, el administrador podrá ajustar el stock de la plataforma. El stock no se muestra al cliente (RN-14); en una etapa futura, al integrar el sistema interno, se podrán sincronizar las cantidades disponibles. |
@@ -398,7 +399,7 @@ El Product Owner podrá validar la entrega funcional cuando:
 | Tema | Decisión |
 |---|---|
 | Número comercial de WhatsApp | +506 8565 5646 (`wa.me/50685655646`). |
-| Moneda e impuestos | Colones (₡); el precio publicado es final y refleja el impuesto aplicable a cada artículo, incluidos los casos de exoneración. |
+| Moneda e impuestos | Colones (₡); el precio publicado es final e **incluye el IVA** en todos los productos (versión 2.6). |
 | Persistencia del carrito | Se conserva al cerrar el navegador y también después de abrir WhatsApp (versión 2.5). |
 | Precios modificados durante la cotización | Se revalida contra la base de datos antes de abrir WhatsApp (RF-33). |
 | Protección administrativa | Login con correo y contraseña, rol de administrador y cuentas por invitación. |
@@ -420,7 +421,7 @@ El Product Owner podrá validar la entrega funcional cuando:
 | Calidad de datos: SKU duplicados | El sistema no corregirá automáticamente los SKU duplicados. Deberá generar una alerta para que el administrador revise cada caso y determine cómo proceder. |
 | Calidad de datos: stock negativo | Si un producto presenta existencias negativas, se muestra en el catálogo, si está visible, igual que los demás: el cliente no ve ninguna advertencia (versión 2.4). La condición sí es visible en la interfaz de inventario del administrador. |
 | Calidad de datos: stock decimal | Se permiten cantidades decimales para productos comercializados por fracciones, como cables, mangueras y aceites vendidos por litro o fracciones de litro. Por ejemplo, el aceite de estañón puede venderse por litros o décimas de litro. |
-| Calidad de datos: precios e IVA | Hay productos cuyos precios no vienen unificados con el impuesto y productos exonerados, como algunos cascos. **El inventario debe poder cargarse completo, sea el artículo exonerado o no**: la carga no se detiene por falta de información tributaria. Cada producto guarda su tarifa de IVA (13 % por defecto) y el administrador puede marcarlo como exonerado y corregir su precio final desde el mantenimiento. Los casos de IVA no identificable quedan señalados para revisión. |
+| Calidad de datos: precios e IVA | Hay productos cuyos precios no vienen unificados con el impuesto en el inventario. **Todos los precios de venta se calculan como precio de venta 1 × 1,13** y se publican con el IVA incluido; la exoneración que tienen algunos artículos, como ciertos cascos, es solo de compra del negocio y no cambia el precio al cliente (versión 2.6). El administrador corrige cualquier precio final desde el mantenimiento. |
 | Precios menores al costo | Se mantienen identificados para revisión. No se aplicará una corrección automática; el negocio deberá confirmar el precio correcto antes de modificarlo. |
 | Clasificación manual | La revisión y clasificación de los aproximadamente 1.200 artículos ubicados en «Otros repuestos» deberá realizarse manualmente. |
 | Responsable del stock | El administrador podrá ajustar el stock y controlar la disponibilidad de los artículos en la plataforma. El cliente no ve el stock de ninguna forma (versión 2.4). En una etapa futura, al integrarse el sistema interno, se espera obtener de allí las cantidades disponibles. |
@@ -447,7 +448,6 @@ Además de las decisiones anteriores, se incorporan los siguientes requerimiento
 - Entregar los archivos finales del logotipo para web y, si existe, la tipografía corporativa.
 - Revisar manualmente los artículos clasificados como «Otros repuestos».
 - Revisar los precios menores al costo antes de aplicar cambios.
-- Validar los casos de IVA no identificable con la información tributaria correspondiente a cada producto.
 
 ## 16. Solicitud al líder técnico
 
@@ -485,7 +485,7 @@ Disponer de un catálogo virtual funcional, administrable y protegido que permit
 - **Archivo:** https://www.figma.com/design/Q6wCaH2aymjr3Bfvev88MA (plan Starter).
 - **Páginas:** 01 Sitio — Escritorio (12 pantallas + guía de revisión), 02 Sitio — Móvil (14 pantallas, incluye menú y filtros), 03 Administración (8 pantallas escritorio + 4 móvil). Prototipo navegable con 176 interacciones.
 - **Revisión del PO:** comentarios directamente en Figma (cuenta gratuita, permiso «puede comentar»).
-- **Desfase con la versión 1.5 del PO:** el prototipo se hizo antes de estas decisiones. El frontend implementa este documento, no el prototipo, en estos puntos: contacto de un solo local (RF-43); navegación por secciones Chasis, Eléctrico y Motor y categoría Cascos (RF-39, RF-40); filtros de talla, color y tipo de casco (RF-41); sin ninguna indicación de stock para el cliente (RF-32, versión 2.4); interruptor de visibilidad (RF-38); pegado de imágenes desde el portapapeles (RF-29); alerta de SKU duplicado (RF-30); tarifa de IVA por artículo (RN-13); descripción opcional registrada solo por el administrador (RF-42).
+- **Desfase con la versión 1.5 del PO:** el prototipo se hizo antes de estas decisiones. El frontend implementa este documento, no el prototipo, en estos puntos: contacto de un solo local (RF-43); navegación por secciones Chasis, Eléctrico y Motor y categoría Cascos (RF-39, RF-40); filtros de talla, color y tipo de casco (RF-41); sin ninguna indicación de stock para el cliente (RF-32, versión 2.4); interruptor de visibilidad (RF-38); pegado de imágenes desde el portapapeles (RF-29); alerta de SKU duplicado (RF-30); precios siempre con IVA incluido, sin tarifa por artículo (RN-13, versión 2.6); descripción opcional registrada solo por el administrador (RF-42).
 - **Límites:** el plan Starter permite 3 páginas y unas 20 llamadas mensuales del conector MCP; por eso el frontend toma como referencia el HTML de las pantallas y este documento, y Figma queda para la revisión del PO.
 
 ## 20. Implementación en la base de datos (versión 1.8)
@@ -496,7 +496,7 @@ Disponer de un catálogo virtual funcional, administrable y protegido que permit
 | RF-36, RN-08 — stock decimal y negativo | `stock numeric(12,3)` sin restricción de signo. |
 | RF-32, RN-14, RN-18 — publicación | Visible solo si `is_active` (versión 2.0). Columna `stock_status`: `disponible` (> 0), `agotado` (= 0) o `posible_agotado` (< 0); no afecta la visibilidad. Desde la versión 2.4 solo la lee el administrador. |
 | RF-32 — el stock no se muestra al cliente | El público no tiene permiso de lectura sobre las columnas `stock` ni `stock_status`, y `search_products` no las devuelve (migración `stock_oculto_al_publico`, versión 2.4). |
-| RN-13 — IVA por artículo | `tax_rate` (0, 1, 2, 4 o 13 %; 0 = exonerado). `price` sigue siendo el precio final. Por defecto 13 %. La carga del inventario no depende de esta información; el administrador marca los exonerados desde el mantenimiento. |
+| RN-13 — precios con IVA incluido | `price` es el precio final con IVA incluido para todos los productos (versión 2.6). La columna `tax_rate` (0, 1, 2, 4 o 13 %) quedó del modelo anterior de IVA por artículo: el sitio no la lee ni la muestra y el panel no la edita. Su tratamiento en la base (eliminarla o dejarla fija en 13) está pendiente de decisión. |
 | RF-39, RF-40 — secciones y cascos | Árbol de hasta 3 niveles. **Motor**: subcategorías de motor, Transmisión, Escape, Lubricantes y químicos. **Eléctrico**: el antiguo Sistema eléctrico. **Chasis**: Frenos, Llantas y ruedas, Suspensión y dirección, Controles y manubrio, Carrocería y plásticos, Tornillería. **Cascos**: Cross, Pisteros, Modulares, Abiertos, Niños y juveniles, Visores y accesorios. Equipo del motociclista, Accesorios, Herramientas y Otros repuestos también son secciones del catálogo, después de las anteriores. |
 | RF-41 — filtros de cascos | Columnas `size` (talla) y `colors` (lista de colores normalizados), **usadas solo en productos de Cascos**; el tipo es la subcategoría. `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)` y `catalog_facets(category_slug)` para armar los filtros. En otros productos la talla o el color van como etiquetas. |
 | RF-05, RF-47 — búsqueda y filtro por marca o modelo | `search_products` busca sin tildes en nombre, SKU, descripción y etiquetas, e incluye las subcategorías de la categoría elegida. `filter_tags` filtra por marca o modelo: basta con que el producto tenga una de las etiquetas indicadas, sin distinguir mayúsculas. Solo devuelve productos visibles y nunca la columna `stock`. |
@@ -514,10 +514,11 @@ Disponer de un catálogo virtual funcional, administrable y protegido que permit
 | 5 | Secciones del catálogo | Equipo del motociclista, Accesorios, Herramientas y Otros repuestos **forman parte del catálogo** junto con Motor, Eléctrico, Chasis y Cascos. |
 | 6 | Tipos de casco | Cross, Pisteros, Modulares, Abiertos y Niños y juveniles. La clasificación por tipo será en buena medida manual; talla y color se extraen del nombre cuando es posible. |
 | 7 | «Stock insuficiente» (sección 14) | Superado en la versión 2.4: solo se informa cuando el producto deja de estar visible (se retira del carrito) o cambia su precio. |
-| 8 | IVA por artículo | El inventario **se carga completo, exonerado o no**. Tarifa 13 % por defecto; el administrador marca los exonerados y ajusta el precio desde el mantenimiento. |
+| 8 | IVA por artículo | El inventario **se carga completo**. *Superado por la decisión 15 (versión 2.6):* ya no hay tarifas por artículo ni exonerados en la web; todos los precios se calculan como precio de venta 1 × 1,13. |
 | 9 | Sucursales | **Existe un solo local; no hay sucursales.** Las consultas van al 8565-5646. |
 | 10 | Visibilidad y existencias (3 de diciembre de 2026) | **El administrador decide qué se publica**, sin importar si el stock es positivo, cero o negativo. Las existencias solo cambian la advertencia que ve el cliente. *Superado por la decisión 13 (versión 2.4).* |
 | 11 | Visibilidad inicial de la carga masiva (3 de diciembre de 2026) | **Todos los artículos importados entran ocultos** (`is_active = false`). El administrador los revisa y publica poco a poco. Los productos creados a mano desde el panel siguen naciendo visibles. |
 | 12 | Talla y color fuera de Cascos (3 de diciembre de 2026) | Los filtros de talla y color existen **solo en Cascos**. En Equipo del motociclista no hay filtros de talla ni color; esos datos se aprovechan únicamente si el administrador los agrega como **etiquetas**, para que el cliente los encuentre con el buscador. La carga masiva no crea esas etiquetas automáticamente. |
 | 13 | Stock y cliente (3 de diciembre de 2026) | **El stock no se muestra al cliente de ninguna forma.** Positivo, cero o negativo, todos los productos visibles se muestran igual, sin advertencias, insignias ni textos de disponibilidad. La disponibilidad real siempre se confirma por WhatsApp. La revalidación previa a WhatsApp solo revisa visibilidad y precio. El administrador sigue viendo el stock real y puede filtrar por existencias. |
 | 14 | Consulta individual y carrito tras WhatsApp (4 de diciembre de 2026) | La **consulta individual** muestra el aviso de condiciones antes de abrir WhatsApp («Se abrirá WhatsApp con tu consulta ya escrita; solo tienes que enviarla.») y no toca el carrito. El **carrito se conserva** después de abrir WhatsApp; el cliente lo vacía si quiere. |
+| 15 | Precios e IVA (4 de diciembre de 2026) | **Todos los precios publicados incluyen IVA; la exoneración es solo de compra del negocio y no se refleja en la web.** |

@@ -1,0 +1,14 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-block: var(--space-12);
+}
+
+.stack:empty {
+  display: none;
+}
+
+.contact {
+  padding-top: var(--space-12);
+}

@@ -15,12 +15,12 @@ function renderAt(path: string) {
 
 describe('rutas', () => {
   it.each([
-    ['/', 'Inicio'],
+    ['/', 'Motorepuestos Canos: Taller y motorepuestos'],
     ['/productos', 'Todos los productos'],
     ['/productos/abc', 'Este producto no está disponible'],
     ['/carrito', 'Tu lista de repuestos'],
     ['/nosotros', 'Quiénes somos'],
-    ['/contacto', 'Contacto'],
+    ['/contacto', 'Escríbenos'],
     ['/admin', 'Productos (administración)'],
     ['/admin/login', 'Ingreso de administradores'],
   ])('%s muestra «%s»', async (path, heading) => {

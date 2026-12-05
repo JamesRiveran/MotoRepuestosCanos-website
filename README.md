@@ -2,10 +2,11 @@
 
 Catálogo web de repuestos de moto con carrito de cotización por WhatsApp y panel de administración de productos.
 
-- **Requerimientos:** [`docs/requerimientos/`](docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.5.md)
+- **Requerimientos:** [`docs/requerimientos/`](docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.6.md)
 - **Plan de desarrollo (fases, estado y bitácora):** [`docs/PLAN_DE_DESARROLLO.md`](docs/PLAN_DE_DESARROLLO.md)
 - **Arquitectura:** [`docs/arquitectura/`](docs/arquitectura/) (abrir el `.drawio` con draw.io o la extensión de VS Code)
 - **Base de datos (Supabase):** [`supabase/README.md`](supabase/README.md)
+- **Contenido pendiente del negocio (qué dato va en qué campo):** [`docs/CONTENIDO_PENDIENTE.md`](docs/CONTENIDO_PENDIENTE.md)
 - **Diseño:** [`docs/referencia-diseno/`](docs/referencia-diseno/README.md) · Figma: https://www.figma.com/design/Q6wCaH2aymjr3Bfvev88MA
 - **Guía para Claude Code:** [`CLAUDE.md`](CLAUDE.md)
 

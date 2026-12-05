@@ -1,0 +1,159 @@
+.carousel {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+}
+
+.slide {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 460px;
+}
+
+.slide[hidden] {
+  display: none;
+}
+
+/* Foto de fondo con velo para que el texto conserve el contraste */
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slide:has(.image)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(4 3 2 / 0.88) 0%,
+    rgb(4 3 2 / 0.6) 60%,
+    rgb(4 3 2 / 0.35) 100%
+  );
+}
+
+/* Sin foto: un anillo con los colores de la marca, solo decorativo */
+.decoration {
+  position: absolute;
+  top: 50%;
+  right: -120px;
+  width: 360px;
+  height: 360px;
+  border: 28px dashed var(--action-primary);
+  border-radius: 50%;
+  opacity: 0.2;
+  transform: translateY(-50%);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  padding-block: var(--space-12) var(--space-16);
+}
+
+.eyebrow {
+  margin: 0 0 var(--space-3);
+  color: var(--text-inverse-muted);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.title {
+  max-width: 14ch;
+  margin: 0 0 var(--space-4);
+  color: var(--text-inverse);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+}
+
+.text {
+  max-width: 44ch;
+  margin: 0 0 var(--space-6);
+  color: var(--text-inverse-muted);
+  font-size: var(--text-lg);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.controls {
+  position: absolute;
+  right: 0;
+  bottom: var(--space-4);
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.dots {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dot::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 4px;
+  margin-inline: auto;
+  border-radius: var(--radius-full);
+  background: var(--color-walrus);
+}
+
+.dotActive::before {
+  width: 24px;
+  background: var(--action-primary);
+}
+
+.arrows {
+  display: flex;
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .slide {
+    min-height: 520px;
+  }
+
+  .title {
+    font-size: var(--text-4xl);
+  }
+}
+
+@media (min-width: 1024px) {
+  .decoration {
+    right: 6%;
+    width: 380px;
+    height: 380px;
+    opacity: 0.9;
+  }
+}
+
+@media (min-width: 1280px) {
+  .title {
+    font-size: 3.5rem;
+  }
+}

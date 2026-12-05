@@ -7,7 +7,7 @@ const colonesFormatter = new Intl.NumberFormat('es-CR', {
 
 /**
  * Formatea un monto en colones: ₡2.475.
- * El precio ya es final (incluye el impuesto que corresponda); aquí no se calcula IVA.
+ * El precio ya es final (IVA incluido); aquí no se calcula IVA.
  */
 export function formatColones(amount: number): string {
   // Intl usa espacio de no separación y el separador de miles de la configuración regional;

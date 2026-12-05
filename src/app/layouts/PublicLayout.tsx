@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router';
 import { useCartCount } from '@/cart';
-import { HeaderSearch } from '@/catalog';
+import { CatalogSectionLinks, HeaderSearch } from '@/catalog';
 import { Footer, Header } from '@/shared/layout';
 import styles from './PublicLayout.module.css';
 
@@ -20,7 +20,7 @@ export function PublicLayout() {
       <main id="contenido" className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
-      <Footer />
+      <Footer sections={<CatalogSectionLinks />} />
       <ScrollRestoration />
     </div>
   );

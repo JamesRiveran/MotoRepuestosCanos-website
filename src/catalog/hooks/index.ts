@@ -6,3 +6,4 @@ export { useDebouncedValue } from './useDebouncedValue';
 export { useFacets } from './useFacets';
 export { useHeaderSearch } from './useHeaderSearch';
 export { useQuickSearch } from './useQuickSearch';
+export { useRecentProducts } from './useRecentProducts';

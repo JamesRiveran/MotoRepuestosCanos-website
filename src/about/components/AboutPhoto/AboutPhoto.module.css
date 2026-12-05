@@ -1,0 +1,24 @@
+.photo,
+.fallback {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(253 253 253 / 0.12);
+  background: var(--bg-inverse-soft);
+}
+
+.logo {
+  width: 60%;
+  max-width: 320px;
+  height: auto;
+}

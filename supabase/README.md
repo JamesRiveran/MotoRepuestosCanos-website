@@ -15,7 +15,7 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 | Función `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)` | Sin tildes; nombre, SKU, descripción y etiquetas; incluye subcategorías a cualquier profundidad; filtro por marca o modelo (`filter_tags`, basta una coincidencia, sin distinguir mayúsculas); no devuelve `stock` ni `stock_status` (v2.4) |
 | Función `catalog_facets(category_slug)` | Tallas, colores y las 30 etiquetas más usadas de la categoría (filtros del catálogo y sugerencias de la lupa) |
 | Vista `admin_duplicate_skus` | Alerta de SKU duplicados para el administrador (no corrige nada) |
-| Columnas nuevas en `products` | `stock numeric(12,3)` (decimal y negativo), `tax_rate` (0 = exonerado), `size` y `colors[]` (solo cascos, v2.1), `stock_status` (disponible / posible_agotado / agotado) |
+| Columnas nuevas en `products` | `stock numeric(12,3)` (decimal y negativo), `tax_rate` (sin uso desde los requerimientos v2.6: todos los precios incluyen IVA; su destino está pendiente de decisión), `size` y `colors[]` (solo cascos, v2.1), `stock_status` (disponible / posible_agotado / agotado) |
 | Asesor de seguridad | Sin hallazgos |
 
 ## Migraciones (en orden)
