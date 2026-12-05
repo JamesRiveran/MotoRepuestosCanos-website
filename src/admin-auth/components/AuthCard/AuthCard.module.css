@@ -1,0 +1,48 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 100vh;
+  padding: var(--space-16) var(--space-4);
+  background: var(--bg-inverse-soft);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--bg-page);
+  box-shadow: var(--shadow-lg);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+}
+
+.lead {
+  margin: calc(var(--space-2) * -1) 0 0;
+  color: var(--text-secondary);
+}
+
+.footer {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.footer a {
+  color: var(--text-link);
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding-inline: var(--space-8);
+  }
+}
