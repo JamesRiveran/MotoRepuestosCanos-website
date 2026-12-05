@@ -12,7 +12,6 @@ const product = (productId: string, name: string, price: number): CartProduct =>
   name,
   price,
   imageUrl: null,
-  stockStatus: 'disponible',
 });
 
 const renderCart = () => renderWithProviders(<CartPage />, { route: '/carrito' });
@@ -37,7 +36,7 @@ describe('CartPage', () => {
     const cart = useCartStore.getState();
     cart.add(product('p1', 'Bujía NGK CR7HSA', 2475), 2);
     cart.add(product('p2', 'Cable de acelerador', 1975));
-    cart.add({ ...product('p3', 'Filtro de aire', 2375), stockStatus: 'posible_agotado' });
+    cart.add(product('p3', 'Filtro de aire', 2375));
     renderCart();
 
     const lines = within(
@@ -46,7 +45,8 @@ describe('CartPage', () => {
     expect(lines).toHaveLength(3);
     expect(lines[0]).toHaveTextContent('SKU P1 · ₡2.475 c/u');
     expect(lines[0]).toHaveTextContent('Subtotal: ₡4.950');
-    expect(lines[2]).toHaveTextContent('Podría estar agotado');
+    // El stock no se muestra al cliente de ninguna forma
+    expect(screen.queryByText(/existencias|agotado/i)).not.toBeInTheDocument();
     expect(screen.getByText('3 productos · 4 unidades')).toBeInTheDocument();
     expect(screen.getByText('₡9.300')).toBeInTheDocument();
     expect(screen.getByText(CART_CONDITIONS)).toBeInTheDocument();

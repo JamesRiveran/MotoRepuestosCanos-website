@@ -6,15 +6,6 @@ export type { HeaderSearchProps } from './pages/HeaderSearch';
 // Piezas que reutilizan la ficha del producto y el carrito
 export { ProductThumb } from './components/ProductThumb/ProductThumb';
 export type { ProductThumbProps } from './components/ProductThumb/ProductThumb';
-export { StockNotice } from './components/StockNotice/StockNotice';
 export { useCategoryTree } from './hooks';
-export {
-  catalogHref,
-  findCategoryPath,
-  parseStockStatus,
-  stockWarning,
-  type CatalogProduct,
-  type CategoryNode,
-  type StockStatus,
-} from './model';
+export { catalogHref, findCategoryPath, type CatalogProduct, type CategoryNode } from './model';
 export { getProductImageUrl } from './services';

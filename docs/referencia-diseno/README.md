@@ -37,11 +37,11 @@ Cada archivo HTML es autocontenido y se abre en el navegador; cada pantalla es u
 
 ## Importante: el documento manda sobre el diseño
 
-El prototipo es anterior a los requerimientos v2.3. Donde no coincidan, **se implementa lo que dicen los requerimientos** (sección 19). Diferencias conocidas:
+El prototipo es anterior a los requerimientos v2.4. Donde no coincidan, **se implementa lo que dicen los requerimientos** (sección 19). Diferencias conocidas:
 
 - Un solo local: el contacto no se separa por sucursales.
 - Navegación por secciones: Motor, Eléctrico, Chasis, Cascos, Equipo del motociclista, Accesorios, Herramientas y Otros repuestos (el prototipo muestra las categorías antiguas).
 - Cascos con filtros de tipo, talla y color; los filtros de talla y color son exclusivos de Cascos (en otras secciones esos datos van como etiquetas).
-- Advertencias de disponibilidad: «Sin existencias, consulte disponibilidad» (stock 0) y «Podría estar agotado» (stock negativo). Ningún producto se oculta por su stock; solo el administrador decide la visibilidad.
+- El stock no se muestra al cliente de ninguna forma (v2.4): las advertencias de disponibilidad del prototipo no se implementan. Ningún producto se oculta por su stock; solo el administrador decide la visibilidad.
 - Administración: interruptor de visibilidad, tarifa de IVA, stock decimal o negativo, talla y colores (solo cascos), descripción opcional, alerta de SKU duplicados y pegado de imágenes desde el portapapeles.
 - Los textos entre [corchetes] son contenido institucional pendiente del negocio.

@@ -1,11 +1,5 @@
 import { supabase } from '@/shared/supabase';
-import {
-  pageRange,
-  parseStockStatus,
-  sortToOrder,
-  type CatalogPage,
-  type SortOption,
-} from '../model';
+import { pageRange, sortToOrder, type CatalogPage, type SortOption } from '../model';
 import { getProductImageUrl } from './get-product-image-url';
 
 export type SearchProductsParams = {
@@ -19,8 +13,8 @@ export type SearchProductsParams = {
   pageSize?: number;
 };
 
-/** Columnas públicas. Nunca se pide `stock`: el público no tiene permiso sobre esa columna. */
-const COLUMNS = 'id, sku, name, price, image_path, stock_status, size, colors, created_at';
+/** Columnas públicas. El sitio no pide nada de stock: no se muestra al cliente de ninguna forma. */
+const COLUMNS = 'id, sku, name, price, image_path, size, colors, created_at';
 
 /** Código de PostgREST cuando la página pedida está fuera del total. */
 const RANGE_NOT_SATISFIABLE = 'PGRST103';
@@ -29,7 +23,7 @@ const nonEmpty = (values?: string[]) => (values && values.length > 0 ? values : 
 
 /**
  * Búsqueda del catálogo con orden, paginación y conteo (RPC `search_products`).
- * Solo devuelve productos publicados por el administrador, con cualquier stock (RN-14).
+ * Solo devuelve productos publicados por el administrador; el stock no interviene (RN-14).
  */
 export async function searchProducts(params: SearchProductsParams): Promise<CatalogPage> {
   const { from, to } = pageRange(params.page, params.pageSize);
@@ -66,7 +60,6 @@ export async function searchProducts(params: SearchProductsParams): Promise<Cata
       name: row.name,
       price: Number(row.price),
       imageUrl: getProductImageUrl(row.image_path),
-      stockStatus: parseStockStatus(row.stock_status),
       size: row.size ?? null,
       colors: row.colors ?? [],
       createdAt: row.created_at,

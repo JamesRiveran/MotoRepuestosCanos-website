@@ -9,7 +9,6 @@ const bujia: CartProduct = {
   name: 'Bujía NGK CR7HSA',
   price: 2475,
   imageUrl: null,
-  stockStatus: 'disponible',
 };
 const filtro: CartProduct = {
   ...bujia,
@@ -36,8 +35,8 @@ describe('addItem', () => {
   });
 
   it('actualiza los datos del producto con los más recientes al volver a agregarlo', () => {
-    const lines = addItem(addItem([], bujia), { ...bujia, price: 2600, stockStatus: 'agotado' });
-    expect(lines[0]).toMatchObject({ price: 2600, stockStatus: 'agotado', quantity: 2 });
+    const lines = addItem(addItem([], bujia), { ...bujia, price: 2600, name: 'Bujía NGK' });
+    expect(lines[0]).toMatchObject({ price: 2600, name: 'Bujía NGK', quantity: 2 });
   });
 
   it('no pasa del máximo por línea', () => {

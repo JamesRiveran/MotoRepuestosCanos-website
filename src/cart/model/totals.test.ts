@@ -8,7 +8,6 @@ const line = (price: number, quantity: number, id = String(price)): CartLine => 
   name: id,
   price,
   imageUrl: null,
-  stockStatus: 'disponible',
   quantity,
 });
 

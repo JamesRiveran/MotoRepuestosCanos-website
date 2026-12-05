@@ -3,7 +3,7 @@
 | Información | Detalle |
 |---|---|
 | Proyecto | Plataforma web Motorepuestos Canos |
-| Versión | 2.3 — MVP (decisiones del negocio v1.5 + sitio corporativo, diseño e implementación) |
+| Versión | 2.4 — MVP (decisiones del negocio v1.5 + sitio corporativo, diseño e implementación) |
 | Fecha | 3 de diciembre de 2026 |
 | Elaborado desde | Product Owner |
 | Destinatario | Líder técnico y equipo de desarrollo |
@@ -27,6 +27,7 @@
 | 2.1 | Los filtros de talla y color son **exclusivos de Cascos**. En Equipo del motociclista la talla y el color solo se aprovechan si el administrador los registra como etiquetas, para encontrarlos con el buscador. |
 | 2.2 | Sección 20 al día con la implementación del catálogo: filtro por marca o modelo (etiquetas) en `search_products` y etiquetas frecuentes en `catalog_facets` para los filtros y las sugerencias de la lupa (RF-46, RF-47). Sin cambios de alcance. |
 | 2.3 | Decisiones de la fase 3 (carrito): la cantidad por producto en el carrito llega hasta 999 (RN-06); los productos visibles con advertencia de stock (cero o negativo) también se pueden agregar al carrito, con su advertencia, y la disponibilidad la confirma el vendedor (RF-11, RF-33). Se aprueban los textos del prototipo para la ficha y el carrito. |
+| 2.4 | **El stock no se muestra al cliente de ninguna forma** (decisión del cliente): sea positivo, cero o negativo, todos los productos se muestran igual, sin advertencias, insignias ni textos de disponibilidad. La visibilidad sigue dependiendo solo del interruptor del administrador y la disponibilidad real siempre se confirma por WhatsApp. La revalidación previa a WhatsApp solo revisa visibilidad y precio. El administrador sigue viendo el stock real. Cambian RF-11, RF-32, RF-33, RF-36, RN-14, RN-16, la fila Stock de la sección 6, los criterios de la sección 14 y las secciones 15, 20 y 21. |
 
 ## 1. Contexto y necesidad del negocio
 
@@ -52,7 +53,7 @@ El MVP no constituye una tienda con venta en línea: no procesa pagos, no reserv
 
 ## 4. Alcance del MVP
 
-- Catálogo público con los productos que el administrador marca como visibles, sin importar sus existencias: nombre, SKU, precio en colones (IVA incluido), descripción e imagen individual (o imagen genérica si aún no tiene foto). Los productos con stock cero o negativo se muestran con una advertencia de disponibilidad.
+- Catálogo público con los productos que el administrador marca como visibles, sin importar sus existencias: nombre, SKU, precio en colones (IVA incluido), descripción e imagen individual (o imagen genérica si aún no tiene foto). El stock no se muestra al cliente de ninguna forma; la disponibilidad se confirma por WhatsApp.
 - Control administrativo individual para activar o desactivar la visibilidad de cada producto en el catálogo.
 - Organización general del catálogo en tres secciones principales: Chasis, Eléctrico y Motor, con sus categorías y subcategorías.
 - Categoría específica de cascos, con filtros por talla, color y tipo de casco.
@@ -88,14 +89,14 @@ Todos los requerimientos de esta sección forman parte del alcance base del MVP,
 | RF-08 | Ordenar por nombre | El cliente puede ordenar alfabéticamente los productos. |
 | RF-09 | Ordenar por novedad | El cliente puede visualizar primero los productos incorporados más recientemente. |
 | RF-10 | Búsqueda sin resultados | Si no existen coincidencias, el sistema informa al cliente y permite continuar buscando. |
-| RF-32 | Indicador de existencias | Las existencias **no determinan la publicación**: un producto visible (RF-38) aparece en el catálogo con stock positivo, cero o negativo. Con stock cero se muestra «Sin existencias, consulte disponibilidad»; con stock negativo, «Podría estar agotado». No se muestra la cantidad exacta al cliente. |
+| RF-32 | Existencias fuera de la vista del cliente | Las existencias **no determinan la publicación**: un producto visible (RF-38) aparece en el catálogo con stock positivo, cero o negativo. **El stock no se muestra al cliente de ninguna forma**: ni la cantidad ni advertencias, insignias o textos de disponibilidad. Todos los productos visibles se muestran igual; la disponibilidad real la confirma el vendedor por WhatsApp. |
 | RF-38 | Controlar visibilidad del producto | El administrador dispone de un interruptor (switch) en la interfaz de inventario para activar o desactivar individualmente la publicación de cada producto, **sea cual sea su stock**. Es la única condición de publicación: un producto desactivado no aparece en el catálogo público aunque tenga existencias, y uno activado aparece aunque su stock sea cero o negativo. |
 
 ### 5.2. Carrito de cotización
 
 | ID | Requerimiento | Criterio de aceptación |
 |---|---|---|
-| RF-11 | Agregar productos | El cliente puede incorporar productos disponibles al carrito y seleccionar la cantidad deseada. Un producto visible con stock cero o negativo también se puede agregar: muestra su advertencia y la disponibilidad la confirma el vendedor (RF-33). |
+| RF-11 | Agregar productos | El cliente puede incorporar productos disponibles al carrito y seleccionar la cantidad deseada. Cualquier producto visible se puede agregar, sea cual sea su stock; la disponibilidad la confirma el vendedor por WhatsApp. |
 | RF-12 | Modificar cantidades | El cliente puede cambiar las cantidades; los importes se actualizan de forma correspondiente. |
 | RF-13 | Eliminar productos | El cliente puede retirar productos del carrito y el total se recalcula. |
 | RF-14 | Consultar carrito | El carrito muestra los productos seleccionados, cantidades, precios unitarios, subtotales y total. |
@@ -103,7 +104,7 @@ Todos los requerimientos de esta sección forman parte del alcance base del MVP,
 | RF-16 | Revisar carrito | El cliente puede revisar los productos seleccionados y sus importes antes de contactar al negocio, sin generar documentos. |
 | RF-17 | Consultar un producto individual | Desde un producto, el cliente puede abrir WhatsApp con un mensaje que identifica dicho repuesto, sin agregarlo al carrito. |
 | RF-18 | Validar solicitud | No se permite iniciar una consulta desde un carrito vacío o con cantidades inválidas. La consulta individual es independiente del carrito. |
-| RF-33 | Revalidar antes de consultar | Antes de abrir WhatsApp desde el carrito, el sistema consulta la base de datos y verifica que cada producto siga publicado (visible según el interruptor del administrador), que su precio no haya cambiado y que el producto mantenga condiciones para la consulta. Si el stock es cero o negativo, se informa la advertencia correspondiente y se solicita confirmación de disponibilidad al vendedor por WhatsApp; el sistema no debe interpretar el valor negativo como unidades disponibles. Si algo cambió, el carrito se actualiza, se informa al cliente qué cambió y este debe confirmar nuevamente antes de continuar. |
+| RF-33 | Revalidar antes de consultar | Antes de abrir WhatsApp desde el carrito, el sistema consulta la base de datos y verifica que cada producto siga publicado (visible según el interruptor del administrador), y que su precio no haya cambiado. Un producto que dejó de estar visible se quita del carrito; si el precio cambió, se actualiza. **El stock no interviene ni genera avisos.** Si algo cambió, el carrito se actualiza, se informa al cliente qué cambió y este debe confirmar nuevamente antes de continuar. |
 
 ### 5.3. Integración con WhatsApp
 
@@ -126,7 +127,7 @@ El envío efectivo del mensaje lo realiza el cliente dentro de WhatsApp. El sist
 | RF-24 | Registrar productos | El administrador puede incorporar un producto completando sus datos obligatorios. El producto queda registrado; su publicación depende del estado de visibilidad y de las reglas de existencias. |
 | RF-25 | Editar productos | El administrador puede modificar nombre, SKU, precio, descripción, imagen, stock, categorías asignadas y etiquetas. Los cambios se reflejan en el catálogo. |
 | RF-26 | Retirar productos | El administrador puede retirar del catálogo un producto que ya no se comercializa. Una vez retirado, deja de aparecer en las consultas públicas. |
-| RF-36 | Gestionar stock | El administrador puede ajustar manualmente las existencias. Se admiten cantidades decimales para productos vendidos por fracciones y valores negativos cuando se presenten en el inventario; estos últimos deben generar la advertencia definida para el catálogo. |
+| RF-36 | Gestionar stock | El administrador puede ajustar manualmente las existencias. Se admiten cantidades decimales para productos vendidos por fracciones y valores negativos cuando se presenten en el inventario; estos últimos se señalan en la interfaz de inventario del administrador, nunca al cliente. |
 | RF-27 | Gestionar categorías | **Fase 2.** En el MVP el árbol de categorías se carga una única vez mediante script y el administrador solo puede asignar categorías existentes a los productos. |
 | RF-28 | Gestionar etiquetas | El administrador puede asignar y retirar etiquetas de los productos, y crear etiquetas nuevas desde el formulario del producto. |
 | RF-29 | Gestionar fotografías | El administrador puede cargar, reemplazar o asignar por primera vez la imagen individual de cada producto. La carga debe funcionar desde computadoras y dispositivos móviles, y permitir pegar una imagen copiada al portapapeles en el espacio destinado a la fotografía. |
@@ -165,7 +166,7 @@ El envío efectivo del mensaje lo realiza el cliente dentro de WhatsApp. El sist
 | Precio | Obligatorio, mayor que cero | En colones (₡), mostrando el precio final con el impuesto que corresponda. Para productos gravados se contempla el IVA aplicable; los artículos exonerados, como algunos cascos, deben conservar su condición tributaria. No se debe aplicar automáticamente el 13 % a productos exonerados. |
 | Descripción | Suministrada por el administrador | Detalle y características relevantes del repuesto. La plataforma no genera ni modifica automáticamente este contenido. |
 | Imagen | Opcional en la carga inicial | Fotografía individual correspondiente al producto; se sube desde el mantenimiento. Sin foto, se muestra una imagen genérica. |
-| Stock | Obligatorio; admite enteros y decimales, incluidos valores negativos cuando corresponda | Cantidad registrada o ajustada por el administrador. No se muestra la cantidad exacta al público ni determina la publicación. Stock cero o negativo: el producto se muestra con una advertencia de disponibilidad si está visible. |
+| Stock | Obligatorio; admite enteros y decimales, incluidos valores negativos cuando corresponda | Cantidad registrada o ajustada por el administrador; solo él la ve. **No se muestra al cliente de ninguna forma** (ni cantidad ni advertencias de disponibilidad) y no determina la publicación. |
 | Categorías | Una o más | Clasificación por tipo de repuesto, elegidas del árbol cargado inicialmente. |
 | Etiquetas | Opcionales | Marcas, modelos y otras palabras relacionadas. |
 | Talla y colores | Solo para cascos | Datos normalizados que alimentan los filtros de RF-41. En otros productos (guantes, chaquetas, botas, capas) no se registran aquí: si el administrador lo desea, los agrega como etiquetas (por ejemplo «talla M», «negro») para facilitar la búsqueda. |
@@ -190,9 +191,9 @@ El envío efectivo del mensaje lo realiza el cliente dentro de WhatsApp. El sist
 | RN-11 | No se requiere registro ni autenticación para los clientes en el MVP. |
 | RN-12 | Los vendedores no requieren cuentas individuales en la plataforma para este MVP. |
 | RN-13 | Todos los precios se publican en colones costarricenses (₡) y reflejan el tratamiento tributario correspondiente a cada artículo. Los productos exonerados no deben recibir un cargo de IVA que no les corresponda. |
-| RN-14 | Las existencias no publican ni ocultan productos. Un producto visible con stock cero o negativo se muestra con una advertencia de disponibilidad. Solo el administrador decide la visibilidad desde el panel. |
+| RN-14 | Las existencias no publican ni ocultan productos y no se muestran al cliente de ninguna forma: con stock positivo, cero o negativo, un producto visible se muestra igual. Solo el administrador decide la visibilidad desde el panel. |
 | RN-15 | Solo las cuentas con rol de administrador pueden modificar el catálogo. La restricción se aplica en la base de datos, no únicamente ocultando pantallas. |
-| RN-16 | Mientras exista el sistema interno, el administrador podrá ajustar el stock de la plataforma. Inicialmente la disponibilidad podrá mostrarse sin indicar cantidades exactas; en una etapa futura, al integrar el sistema interno, se podrán sincronizar las cantidades disponibles. |
+| RN-16 | Mientras exista el sistema interno, el administrador podrá ajustar el stock de la plataforma. El stock no se muestra al cliente (RN-14); en una etapa futura, al integrar el sistema interno, se podrán sincronizar las cantidades disponibles. |
 | RN-17 | Las descripciones son responsabilidad exclusiva del usuario con rol de administrador; el sistema no debe generarlas ni modificarlas automáticamente. |
 | RN-18 | La publicación de cada producto depende **únicamente** de su estado de visibilidad manual. |
 | RN-19 | Las fotografías de productos pueden incorporarse desde computadora o dispositivo móvil, o pegarse desde el portapapeles. |
@@ -368,11 +369,11 @@ El Product Owner podrá validar la entrega funcional cuando:
 - [ ] Pueda buscar un producto existente por SKU, nombre, descripción o etiqueta.
 - [ ] Pueda navegar por categorías y ordenar los resultados.
 - [ ] Cada producto publicado muestre sus datos obligatorios, precio en colones y su fotografía o la imagen genérica.
-- [ ] Un producto visible aparece en el catálogo con cualquier stock; con stock cero o negativo muestra su advertencia de disponibilidad. Un producto oculto por el administrador no aparece aunque tenga existencias.
+- [ ] Un producto visible aparece en el catálogo con cualquier stock y sin ninguna indicación de existencias. Un producto oculto por el administrador no aparece aunque tenga existencias.
 - [ ] Pueda agregar varios productos, modificar cantidades y retirar productos del carrito.
 - [ ] Los subtotales y el total estimado del carrito sean correctos.
 - [ ] El carrito se conserve después de cerrar y volver a abrir el navegador.
-- [ ] Si un precio cambia, un producto se retira o el stock es insuficiente, el sistema lo informe antes de abrir WhatsApp.
+- [ ] Si un precio cambia o un producto se retira, el sistema lo informe antes de abrir WhatsApp. El stock no genera avisos.
 - [ ] Se pueda consultar un producto individual por WhatsApp sin agregarlo al carrito y sin modificar la selección existente.
 - [ ] Se abra el número +506 8565 5646 con el mensaje correspondiente al carrito o al producto individual, sin solicitar nombre, teléfono ni registro y sin generar documentos.
 - [ ] No se confirme ninguna compra, reserva ni disponibilidad definitiva desde la plataforma.
@@ -403,7 +404,7 @@ El Product Owner podrá validar la entrega funcional cuando:
 | Categorías | Carga inicial única por script; mantenimiento en fase 2. |
 | Inventario | Stock básico manual en la plataforma; visión de e-commerce centralizado a futuro. |
 | Identidad visual | Paleta de colores definida (sección 11). |
-| Productos sin existencias | Se publican si el administrador los mantiene visibles; muestran una advertencia de disponibilidad (versión 2.0). |
+| Productos sin existencias | Se publican si el administrador los mantiene visibles y se muestran igual que los demás, sin advertencias (versión 2.4). |
 | Imágenes | Se cargan vacías y se suben desde el mantenimiento. |
 | Cuentas administrativas | picadof202@gmail.com y james.rivera.nunez@gmail.com; invitación cuando el frontend esté listo. |
 | Plataforma de datos | Supabase, proyecto `uqcqafnyiguwrgykbqxx` (us-east-1, PostgreSQL 17), con 7 migraciones aplicadas (la última alinea la base con este documento; ver sección 20). |
@@ -416,12 +417,12 @@ El Product Owner podrá validar la entrega funcional cuando:
 |---|---|
 | Descripciones | Las descripciones de los productos deberán ser suministradas estrictamente por un usuario con rol de administrador. La plataforma no deberá generarlas ni modificarlas automáticamente. |
 | Calidad de datos: SKU duplicados | El sistema no corregirá automáticamente los SKU duplicados. Deberá generar una alerta para que el administrador revise cada caso y determine cómo proceder. |
-| Calidad de datos: stock negativo | Si un producto presenta existencias negativas, se muestra en el catálogo, si está visible, con un mensaje de advertencia que indique al cliente que podría estar agotado. La condición también debe ser visible en la interfaz de inventario del administrador. |
+| Calidad de datos: stock negativo | Si un producto presenta existencias negativas, se muestra en el catálogo, si está visible, igual que los demás: el cliente no ve ninguna advertencia (versión 2.4). La condición sí es visible en la interfaz de inventario del administrador. |
 | Calidad de datos: stock decimal | Se permiten cantidades decimales para productos comercializados por fracciones, como cables, mangueras y aceites vendidos por litro o fracciones de litro. Por ejemplo, el aceite de estañón puede venderse por litros o décimas de litro. |
 | Calidad de datos: precios e IVA | Hay productos cuyos precios no vienen unificados con el impuesto y productos exonerados, como algunos cascos. **El inventario debe poder cargarse completo, sea el artículo exonerado o no**: la carga no se detiene por falta de información tributaria. Cada producto guarda su tarifa de IVA (13 % por defecto) y el administrador puede marcarlo como exonerado y corregir su precio final desde el mantenimiento. Los casos de IVA no identificable quedan señalados para revisión. |
 | Precios menores al costo | Se mantienen identificados para revisión. No se aplicará una corrección automática; el negocio deberá confirmar el precio correcto antes de modificarlo. |
 | Clasificación manual | La revisión y clasificación de los aproximadamente 1.200 artículos ubicados en «Otros repuestos» deberá realizarse manualmente. |
-| Responsable del stock | El administrador podrá ajustar el stock y controlar la disponibilidad de los artículos en la plataforma. Inicialmente, los productos podrán mostrarse como disponibles sin publicar cantidades exactas. En una etapa futura, al integrarse el sistema interno, se espera obtener de allí las cantidades disponibles. |
+| Responsable del stock | El administrador podrá ajustar el stock y controlar la disponibilidad de los artículos en la plataforma. El cliente no ve el stock de ninguna forma (versión 2.4). En una etapa futura, al integrarse el sistema interno, se espera obtener de allí las cantidades disponibles. |
 | Información comercial | Se confirma que contacto, redes sociales, ubicación y la sección «Quiénes somos» son necesarios desde la primera entrega. |
 | Identidad visual | La página deberá mantener la identidad corporativa de Motorepuestos Canos, respetando el logotipo y sus colores. El rojo del logotipo se agregará a la paleta de la plataforma. |
 | Publicación | Está pendiente definir y confirmar el dominio. Se solicita al proveedor indicar el entorno de entrega, las condiciones de publicación y el procedimiento para habilitar el acceso público. |
@@ -483,7 +484,7 @@ Disponer de un catálogo virtual funcional, administrable y protegido que permit
 - **Archivo:** https://www.figma.com/design/Q6wCaH2aymjr3Bfvev88MA (plan Starter).
 - **Páginas:** 01 Sitio — Escritorio (12 pantallas + guía de revisión), 02 Sitio — Móvil (14 pantallas, incluye menú y filtros), 03 Administración (8 pantallas escritorio + 4 móvil). Prototipo navegable con 176 interacciones.
 - **Revisión del PO:** comentarios directamente en Figma (cuenta gratuita, permiso «puede comentar»).
-- **Desfase con la versión 1.5 del PO:** el prototipo se hizo antes de estas decisiones. El frontend implementa este documento, no el prototipo, en estos puntos: contacto de un solo local (RF-43); navegación por secciones Chasis, Eléctrico y Motor y categoría Cascos (RF-39, RF-40); filtros de talla, color y tipo de casco (RF-41); advertencia de posible agotamiento (RF-32); interruptor de visibilidad (RF-38); pegado de imágenes desde el portapapeles (RF-29); alerta de SKU duplicado (RF-30); tarifa de IVA por artículo (RN-13); descripción opcional registrada solo por el administrador (RF-42).
+- **Desfase con la versión 1.5 del PO:** el prototipo se hizo antes de estas decisiones. El frontend implementa este documento, no el prototipo, en estos puntos: contacto de un solo local (RF-43); navegación por secciones Chasis, Eléctrico y Motor y categoría Cascos (RF-39, RF-40); filtros de talla, color y tipo de casco (RF-41); sin ninguna indicación de stock para el cliente (RF-32, versión 2.4); interruptor de visibilidad (RF-38); pegado de imágenes desde el portapapeles (RF-29); alerta de SKU duplicado (RF-30); tarifa de IVA por artículo (RN-13); descripción opcional registrada solo por el administrador (RF-42).
 - **Límites:** el plan Starter permite 3 páginas y unas 20 llamadas mensuales del conector MCP; por eso el frontend toma como referencia el HTML de las pantallas y este documento, y Figma queda para la revisión del PO.
 
 ## 20. Implementación en la base de datos (versión 1.8)
@@ -492,8 +493,8 @@ Disponer de un catálogo virtual funcional, administrable y protegido que permit
 |---|---|
 | RF-30, RN-01 — SKU duplicados | Se quitó la restricción de unicidad. La vista `admin_duplicate_skus` lista los duplicados para que el administrador los revise; nada se corrige automáticamente. |
 | RF-36, RN-08 — stock decimal y negativo | `stock numeric(12,3)` sin restricción de signo. |
-| RF-32, RN-14, RN-18 — publicación | Visible solo si `is_active` (versión 2.0). Columna informativa `stock_status`: `disponible` (> 0), `agotado` (= 0) o `posible_agotado` (< 0); no afecta la visibilidad. |
-| RF-32 — no mostrar la cantidad exacta | El público no tiene permiso de lectura sobre la columna `stock`; solo ve `stock_status`. |
+| RF-32, RN-14, RN-18 — publicación | Visible solo si `is_active` (versión 2.0). Columna `stock_status`: `disponible` (> 0), `agotado` (= 0) o `posible_agotado` (< 0); no afecta la visibilidad. Desde la versión 2.4 solo la lee el administrador. |
+| RF-32 — el stock no se muestra al cliente | El público no tiene permiso de lectura sobre las columnas `stock` ni `stock_status`, y `search_products` no las devuelve (migración `stock_oculto_al_publico`, versión 2.4). |
 | RN-13 — IVA por artículo | `tax_rate` (0, 1, 2, 4 o 13 %; 0 = exonerado). `price` sigue siendo el precio final. Por defecto 13 %. La carga del inventario no depende de esta información; el administrador marca los exonerados desde el mantenimiento. |
 | RF-39, RF-40 — secciones y cascos | Árbol de hasta 3 niveles. **Motor**: subcategorías de motor, Transmisión, Escape, Lubricantes y químicos. **Eléctrico**: el antiguo Sistema eléctrico. **Chasis**: Frenos, Llantas y ruedas, Suspensión y dirección, Controles y manubrio, Carrocería y plásticos, Tornillería. **Cascos**: Cross, Pisteros, Modulares, Abiertos, Niños y juveniles, Visores y accesorios. Equipo del motociclista, Accesorios, Herramientas y Otros repuestos también son secciones del catálogo, después de las anteriores. |
 | RF-41 — filtros de cascos | Columnas `size` (talla) y `colors` (lista de colores normalizados), **usadas solo en productos de Cascos**; el tipo es la subcategoría. `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)` y `catalog_facets(category_slug)` para armar los filtros. En otros productos la talla o el color van como etiquetas. |
@@ -505,15 +506,16 @@ Disponer de un catálogo virtual funcional, administrable y protegido que permit
 
 | # | Tema | Resolución del PO |
 |---|---|---|
-| 1 | RF-33 frente a RF-32 | Superado en la versión 2.0: la revalidación solo exige que el producto siga visible y con el mismo precio; el stock cero o negativo muestra su advertencia. |
+| 1 | RF-33 frente a RF-32 | Superado en la versión 2.0 y en la 2.4: la revalidación solo exige que el producto siga visible y con el mismo precio; el stock no interviene. |
 | 2 | Importación masiva | Por script entra en la **fase 1**; desde el panel queda para la fase 2. |
 | 3 | Contacto, redes, ubicación y Quiénes somos | Entran en la **fase 1**. El boletín queda fuera. |
 | 4 | Color de acción | Rojo Canos `#D61118` para acciones; Kenyan Copper para enlaces y acentos. |
 | 5 | Secciones del catálogo | Equipo del motociclista, Accesorios, Herramientas y Otros repuestos **forman parte del catálogo** junto con Motor, Eléctrico, Chasis y Cascos. |
 | 6 | Tipos de casco | Cross, Pisteros, Modulares, Abiertos y Niños y juveniles. La clasificación por tipo será en buena medida manual; talla y color se extraen del nombre cuando es posible. |
-| 7 | «Stock insuficiente» (sección 14) | Se informa cuando el producto deja de estar visible (se retira del carrito) o cuando su stock es cero o negativo (advertencia). |
+| 7 | «Stock insuficiente» (sección 14) | Superado en la versión 2.4: solo se informa cuando el producto deja de estar visible (se retira del carrito) o cambia su precio. |
 | 8 | IVA por artículo | El inventario **se carga completo, exonerado o no**. Tarifa 13 % por defecto; el administrador marca los exonerados y ajusta el precio desde el mantenimiento. |
 | 9 | Sucursales | **Existe un solo local; no hay sucursales.** Las consultas van al 8565-5646. |
-| 10 | Visibilidad y existencias (3 de diciembre de 2026) | **El administrador decide qué se publica**, sin importar si el stock es positivo, cero o negativo. Las existencias solo cambian la advertencia que ve el cliente. |
+| 10 | Visibilidad y existencias (3 de diciembre de 2026) | **El administrador decide qué se publica**, sin importar si el stock es positivo, cero o negativo. Las existencias solo cambian la advertencia que ve el cliente. *Superado por la decisión 13 (versión 2.4).* |
 | 11 | Visibilidad inicial de la carga masiva (3 de diciembre de 2026) | **Todos los artículos importados entran ocultos** (`is_active = false`). El administrador los revisa y publica poco a poco. Los productos creados a mano desde el panel siguen naciendo visibles. |
 | 12 | Talla y color fuera de Cascos (3 de diciembre de 2026) | Los filtros de talla y color existen **solo en Cascos**. En Equipo del motociclista no hay filtros de talla ni color; esos datos se aprovechan únicamente si el administrador los agrega como **etiquetas**, para que el cliente los encuentre con el buscador. La carga masiva no crea esas etiquetas automáticamente. |
+| 13 | Stock y cliente (3 de diciembre de 2026) | **El stock no se muestra al cliente de ninguna forma.** Positivo, cero o negativo, todos los productos visibles se muestran igual, sin advertencias, insignias ni textos de disponibilidad. La disponibilidad real siempre se confirma por WhatsApp. La revalidación previa a WhatsApp solo revisa visibilidad y precio. El administrador sigue viendo el stock real y puede filtrar por existencias. |

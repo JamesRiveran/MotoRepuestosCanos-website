@@ -8,7 +8,6 @@ const bujia: CartProduct = {
   name: 'Bujía NGK CR7HSA',
   price: 2475,
   imageUrl: 'https://test.supabase.co/img.webp',
-  stockStatus: 'disponible',
 };
 
 const stored = () => JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY) ?? 'null');

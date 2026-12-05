@@ -1,10 +1,10 @@
-import { getProductImageUrl, parseStockStatus } from '@/catalog';
+import { getProductImageUrl } from '@/catalog';
 import { supabase } from '@/shared/supabase';
 import type { ProductDetail } from '../model';
 
-/** Columnas públicas. Nunca se pide `stock`: el público no tiene permiso sobre esa columna. */
+/** Columnas públicas. El sitio no pide nada de stock: no se muestra al cliente de ninguna forma. */
 const COLUMNS =
-  'id, sku, name, price, description, image_path, stock_status, size, colors, product_categories(categories(slug)), product_tags(tags(name))';
+  'id, sku, name, price, description, image_path, size, colors, product_categories(categories(slug)), product_tags(tags(name))';
 
 /**
  * Ficha de un producto publicado, o null si no existe o el administrador lo ocultó (RN-18).
@@ -28,7 +28,6 @@ export async function getProduct(id: string): Promise<ProductDetail | null> {
     price: Number(data.price),
     description: data.description,
     imageUrl: getProductImageUrl(data.image_path),
-    stockStatus: parseStockStatus(data.stock_status),
     size: data.size ?? null,
     colors: data.colors ?? [],
     categorySlugs: data.product_categories.flatMap((link) =>

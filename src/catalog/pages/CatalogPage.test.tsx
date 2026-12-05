@@ -18,7 +18,6 @@ const product = (overrides: Partial<CatalogProduct>): CatalogProduct => ({
   name: 'Batería de gel YTX4L-BS HYT',
   price: 10975,
   imageUrl: null,
-  stockStatus: 'disponible',
   size: null,
   colors: [],
   createdAt: '2026-12-01T00:00:00Z',
@@ -52,15 +51,14 @@ beforeEach(() => {
         sku: '10455',
         name: 'Bujía NGK BPR6ES',
         price: 2385,
-        stockStatus: 'agotado',
       }),
-      product({ id: 'p3', sku: '99', name: 'Kit negativo', stockStatus: 'posible_agotado' }),
+      product({ id: 'p3', sku: '99', name: 'Kit negativo' }),
     ],
   });
 });
 
 describe('CatalogPage', () => {
-  it('muestra los productos con precio en colones y advertencias de existencias', async () => {
+  it('muestra los productos con precio en colones y sin nada de stock', async () => {
     renderAt('/productos');
     expect(
       await screen.findByRole('link', { name: 'Batería de gel YTX4L-BS HYT' }),
@@ -71,8 +69,7 @@ describe('CatalogPage', () => {
     expect(screen.getByText('3 productos')).toBeInTheDocument();
     expect(screen.getAllByText('₡10.975')).toHaveLength(2);
     expect(screen.getByText('₡2.385')).toBeInTheDocument();
-    expect(screen.getByText('Sin existencias, consulte disponibilidad')).toBeInTheDocument();
-    expect(screen.getByText('Podría estar agotado')).toBeInTheDocument();
+    expect(screen.queryByText(/existencias|agotado|disponib/i)).not.toBeInTheDocument();
     expect(screen.getAllByText('Foto próximamente')).toHaveLength(3);
   });
 

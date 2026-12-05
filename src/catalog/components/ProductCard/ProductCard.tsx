@@ -4,7 +4,6 @@ import { routes } from '@/shared/config';
 import { formatColones } from '@/shared/format';
 import type { CatalogProduct } from '../../model';
 import { ProductThumb } from '../ProductThumb/ProductThumb';
-import { StockNotice } from '../StockNotice/StockNotice';
 import styles from './ProductCard.module.css';
 
 export type ProductCardProps = {
@@ -28,7 +27,6 @@ export function ProductCard({ product, actions }: ProductCardProps) {
           </Link>
         </h3>
         <p className={styles.sku}>SKU {product.sku}</p>
-        <StockNotice status={product.stockStatus} />
         <div className={styles.footer}>
           <p className={styles.price}>{formatColones(product.price)}</p>
           {actions && <div className={styles.actions}>{actions}</div>}

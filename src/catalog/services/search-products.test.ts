@@ -39,7 +39,6 @@ const row = {
   name: 'Bujía NGK BPR6ES',
   price: '2385',
   image_path: null,
-  stock_status: 'agotado',
   size: null,
   colors: [],
   created_at: '2026-12-01T00:00:00Z',
@@ -73,13 +72,12 @@ describe('searchProducts', () => {
     );
   });
 
-  it('nunca pide la columna stock (el público no tiene permiso)', async () => {
+  it('no pide nada de stock: ni la cantidad ni su estado', async () => {
     await searchProducts({ sort: 'recientes', page: 1 });
     const columns = String(calls.select.mock.calls[0]?.[0])
       .split(',')
       .map((c) => c.trim());
-    expect(columns).toContain('stock_status');
-    expect(columns).not.toContain('stock');
+    expect(columns.filter((c) => c.includes('stock'))).toEqual([]);
   });
 
   it('ordena con desempate por id y pide el rango de la página', async () => {
@@ -91,7 +89,7 @@ describe('searchProducts', () => {
     expect(calls.range).toHaveBeenCalledWith(24, 47);
   });
 
-  it('convierte las filas: precio numérico, imagen genérica y estado de existencias', async () => {
+  it('convierte las filas: precio numérico e imagen genérica', async () => {
     const page = await searchProducts({ sort: 'recientes', page: 1 });
     expect(page).toEqual({
       total: 30,
@@ -102,7 +100,6 @@ describe('searchProducts', () => {
           name: 'Bujía NGK BPR6ES',
           price: 2385,
           imageUrl: null,
-          stockStatus: 'agotado',
           size: null,
           colors: [],
           createdAt: '2026-12-01T00:00:00Z',

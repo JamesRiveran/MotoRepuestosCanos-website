@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { catalogHref, StockNotice, type CategoryNode } from '@/catalog';
+import { catalogHref, type CategoryNode } from '@/catalog';
 import { formatColones } from '@/shared/format';
 import type { ProductDetail } from '../../model';
 import styles from './ProductInfo.module.css';
@@ -27,7 +27,6 @@ export function ProductInfo({ product, description, category, otherCategories }:
         <span className={styles.price}>{formatColones(product.price)}</span>
         <span className={styles.tax}>IVA incluido</span>
       </p>
-      <StockNotice status={product.stockStatus} />
       {description && <p className={styles.description}>{description}</p>}
 
       {(product.size || product.colors.length > 0) && (

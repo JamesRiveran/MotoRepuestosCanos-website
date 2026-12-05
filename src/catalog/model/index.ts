@@ -5,5 +5,4 @@ export * from './category-tree';
 export * from './pagination';
 export * from './product';
 export * from './sort-options';
-export * from './stock-status';
 export * from './quick-search';
