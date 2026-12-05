@@ -193,6 +193,30 @@ export type Database = {
       }
     }
     Functions: {
+      admin_products: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          colors: string[]
+          created_at: string
+          description: string | null
+          id: string
+          image_path: string | null
+          is_active: boolean
+          name: string
+          price: number
+          size: string | null
+          sku: string
+          stock: number
+          stock_status: string | null
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "products"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       catalog_facets: {
         Args: { category_slug?: string }
         Returns: {

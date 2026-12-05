@@ -14,9 +14,10 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 | Bucket `product-images`                                                               | Público, 2 MB, JPEG/PNG/WebP; escritura solo admin                                                                                                                                                                                                                                                                 |
 | Función `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)` | Sin tildes; nombre, SKU, descripción y etiquetas; incluye subcategorías a cualquier profundidad; filtro por marca o modelo (`filter_tags`, basta una coincidencia, sin distinguir mayúsculas); no devuelve `stock` ni `stock_status` (v2.4)                                                                        |
 | Función `catalog_facets(category_slug)`                                               | Tallas, colores y las 30 etiquetas más usadas de la categoría (filtros del catálogo y sugerencias de la lupa)                                                                                                                                                                                                      |
-| Vista `admin_duplicate_skus`                                                          | Alerta de SKU duplicados para el administrador (no corrige nada)                                                                                                                                                                                                                                                   |
+| Vista `admin_duplicate_skus`                                                          | Alerta de SKU duplicados (no corrige nada). Sin filas para quien no es administrador; el visitante no tiene permiso                                                                                                                                                                                                |
+| Función `admin_products()`                                                            | Productos con stock para el panel; solo administradores (si no, error 42501). PostgREST filtra, ordena, pagina, cuenta e incluye relaciones sobre el resultado                                                                                                                                                     |
 | Columnas nuevas en `products`                                                         | `stock numeric(12,3)` (decimal y negativo), `size` y `colors[]` (solo cascos, v2.1), `stock_status` (disponible / posible_agotado / agotado)                                                                                                                                                                       |
-| Asesor de seguridad                                                                   | Sin hallazgos de la base. Un aviso de Auth: «Leaked Password Protection Disabled» (revisión de contraseñas filtradas, se activa en el dashboard; pendiente de decisión)                                                                                                                                            |
+| Asesor de seguridad                                                                   | Dos avisos esperados: `admin_products()` es `security definer` y la ejecuta `authenticated` (lint 0029: intencional, la función verifica `is_admin()` y falla con 42501 si no es administrador); y «Leaked Password Protection Disabled» de Auth (pendiente de decisión)                                           |
 
 ## Migraciones (en orden)
 
@@ -34,6 +35,7 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 12. `20261204054917_stock_oculto_al_publico.sql` — el stock no se muestra al cliente (requerimientos v2.4): `anon` ya no lee `stock_status` y `search_products` deja de devolverla; el administrador la sigue leyendo
 13. `20261205030636_quitar_tax_rate.sql` — todos los precios incluyen IVA (requerimientos v2.6): se elimina `tax_rate` con su restricción y `search_products` deja de devolverla (mismos parámetros, lógica y permisos; `catalog_facets` sin cambios)
 14. `20261205033321_rol_admin_persistente.sql` — el rol de administrador se perdía porque Supabase Auth reescribe `raw_app_meta_data` al iniciar sesión: el disparador también escucha esa columna, y se devolvió el rol a las cuentas confirmadas de la lista
+15. `20261205035823_stock_solo_administradores.sql` — el stock y la alerta de SKU duplicados solo los lee un administrador: `authenticated` lee las mismas columnas que el visitante (sin `stock` ni `stock_status`), función `admin_products()` para el panel y `admin_duplicate_skus` sin filas para quien no es administrador
 
 `seed.sql` carga categorías y los 20 productos de muestra (ya aplicado en el proyecto).
 
@@ -42,16 +44,29 @@ Los nombres de los archivos coinciden versión por versión con el historial rem
 
 ## Reglas de acceso
 
-| Quién                                 | Puede                                                                                                                                                                                                                          |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Visitante (sin sesión)                | Leer categorías, etiquetas y productos con `is_active = true`, sea cual sea su stock. **No puede leer las columnas `stock` ni `stock_status`** (privilegios por columna; el stock no se muestra al cliente, v2.4)              |
-| Usuario con sesión sin rol            | Lo mismo que el visitante, **salvo que todavía puede leer `stock` y `stock_status`**: se restringe al inicio de la fase 7 (opción A aprobada). Con el registro público desactivado, solo existe una cuenta así si se la invita |
-| Admin (`app_metadata.role = 'admin'`) | Ver todos los productos; crear, editar y borrar productos, sus categorías y etiquetas; subir imágenes                                                                                                                          |
-| Categorías                            | Nadie las edita por API en el MVP (fase 2)                                                                                                                                                                                     |
+| Quién                                 | Puede                                                                                                                                                                                                                                  |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visitante (sin sesión)                | Leer categorías, etiquetas y productos con `is_active = true`, sea cual sea su stock. **No puede leer las columnas `stock` ni `stock_status`** (privilegios por columna; el stock no se muestra al cliente, v2.4)                      |
+| Usuario con sesión sin rol            | Lo mismo que el visitante: no lee `stock` ni `stock_status`, `admin_products()` le da error de permisos y `admin_duplicate_skus` no le devuelve filas. Con el registro público desactivado, solo existe una cuenta así si se la invita |
+| Admin (`app_metadata.role = 'admin'`) | Ver todos los productos (con stock, **solo por `admin_products()`**: ni el administrador lee `stock` directamente en la tabla); crear, editar y borrar productos, sus categorías y etiquetas; subir imágenes                           |
+| Categorías                            | Nadie las edita por API en el MVP (fase 2)                                                                                                                                                                                             |
 
 ## Uso desde el frontend
 
 ```ts
+// Panel: productos con stock (solo administradores). Mismos filtros, orden y paginación de PostgREST
+const { data, count } = await supabase
+  .rpc('admin_products', {}, { count: 'exact' })
+  .select(
+    'id, sku, name, price, stock, stock_status, is_active, product_categories(categories(name))',
+  )
+  .ilike('name', '%bujia%')
+  .order('updated_at', { ascending: false })
+  .range(0, 24);
+
+// Guardar el stock: siempre valor absoluto (stock = 5); una expresión que lea el stock actual falla
+await supabase.from('products').update({ stock: 5 }).eq('id', id).select('id'); // sin pedir stock
+
 // Catálogo con búsqueda, filtro, orden y paginación
 const { data, count } = await supabase
   .rpc('search_products', { q: 'bujia', category_slug: 'electrico' }, { count: 'exact' })

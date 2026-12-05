@@ -311,6 +311,7 @@ Estas reglas se hacen cumplir con ESLint (`no-restricted-imports` por capa en `e
 4. Modo de prueba (`--dry-run`) que solo genera el reporte; modo real por lotes con reintentos.
 5. Usa la clave de servicio **solo en la máquina local** (variable de entorno, nunca en el repositorio ni en el frontend).
 6. Reporte final: insertados, omitidos, advertencias.
+7. Medir el tiempo de `admin_products()` con el inventario completo (~14.600 productos): listado del panel con búsqueda, filtros, orden y una página. Si tarda más de ~1 segundo, proponer (con aprobación) agregarle parámetros de búsqueda y paginación a la función.
 
 **Verificación.** Primero contra una rama de Supabase o con `--dry-run`; luego en producción. Conteos coinciden con el Excel.
 

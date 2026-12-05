@@ -91,6 +91,7 @@ Detalle en `supabase/README.md`. Lo esencial:
 - Tablas: `products`, `categories` (árbol: secciones → categorías → subcategorías), `product_categories`, `tags`, `product_tags`.
 - RPC `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)`: búsqueda sin tildes y filtro por marca o modelo; orden y paginación con PostgREST (`.order()`, `.range()`, `count: 'exact'`).
 - RPC `catalog_facets(category_slug)`: tallas, colores y etiquetas frecuentes para filtros.
+- RPC `admin_products()`: productos con `stock` y `stock_status` para el panel; solo administradores (si no, error 42501). **Nadie, ni el administrador, lee `stock` directamente en la tabla**: el panel lo lee con `admin_products()` (con `.select()`, filtros, `.order()`, `.range()`, `count` y relaciones embebidas). El formulario guarda el stock **siempre como valor absoluto** y el `.select()` después de guardar no pide `stock`. `admin_duplicate_skus` no devuelve filas a quien no es administrador.
 - Bucket público `product-images` (2 MB, JPEG/PNG/WebP; escritura solo admin).
 - Tipos generados: `src/shared/supabase/database.types.ts`. Si cambia el esquema, regenerarlos con `npm run types` (requiere `npx supabase login`; sin sesión, la CLI deja el archivo vacío: restaurarlo y usar `generate_typescript_types` del MCP de Supabase).
 - Cambios de esquema: **nueva migración** en `supabase/migrations/` (nunca editar las aplicadas) y actualizar `supabase/README.md`.
