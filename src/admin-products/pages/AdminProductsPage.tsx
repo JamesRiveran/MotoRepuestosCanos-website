@@ -40,8 +40,12 @@ export function AdminProductsPage() {
             <h1 className={styles.title}>Productos</h1>
             <p className={styles.lead}>Lo que cambies aquí se ve en el catálogo al instante.</p>
           </div>
-          <ButtonLink to={routes.adminNewProduct} size="lg">
-            <Plus size={18} aria-hidden="true" /> Nuevo producto
+          <ButtonLink
+            to={routes.adminNewProduct}
+            size="lg"
+            leftIcon={<Plus size={18} aria-hidden="true" />}
+          >
+            Nuevo producto
           </ButtonLink>
         </header>
 

@@ -22,7 +22,14 @@ export function BulkBar({
   onAllFiltered,
   onClear,
 }: BulkBarProps) {
-  const scope = filtered ? `los ${filteredTotal} del filtro` : `los ${filteredTotal}`;
+  const one = filteredTotal === 1;
+  const scope = filtered
+    ? one
+      ? 'el producto del filtro'
+      : `los ${filteredTotal} del filtro`
+    : one
+      ? 'el producto'
+      : `los ${filteredTotal}`;
   return (
     <div className={styles.bar} aria-label="Acciones por lote" role="group">
       {selectedCount > 0 ? (

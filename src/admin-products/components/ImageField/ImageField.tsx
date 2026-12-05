@@ -74,16 +74,22 @@ export function ImageField({
         </p>
       )}
       <div className={styles.actions}>
-        <Button variant="secondary" size="sm" onClick={() => fileInput.current?.click()}>
-          <Upload size={16} aria-hidden="true" /> {imageUrl ? 'Reemplazar' : 'Elegir foto'}
+        <Button
+          variant="secondary"
+          size="sm"
+          leftIcon={<Upload size={16} aria-hidden="true" />}
+          onClick={() => fileInput.current?.click()}
+        >
+          {imageUrl ? 'Reemplazar' : 'Elegir foto'}
         </Button>
         <Button
           variant="secondary"
           size="sm"
+          leftIcon={<Camera size={16} aria-hidden="true" />}
           onClick={() => cameraInput.current?.click()}
           className={styles.camera}
         >
-          <Camera size={16} aria-hidden="true" /> Tomar foto
+          Tomar foto
         </Button>
         {imageUrl && (
           <Button variant="ghost" size="sm" onClick={onRemove}>

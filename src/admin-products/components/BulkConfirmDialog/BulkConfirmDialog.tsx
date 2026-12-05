@@ -19,6 +19,10 @@ export function BulkConfirmDialog({
 }: BulkConfirmDialogProps) {
   const verb = isActive ? 'Publicar' : 'Ocultar';
   const noun = total === 1 ? 'producto' : 'productos';
+  const subject =
+    total === 1
+      ? 'El producto que cumple los filtros'
+      : `Los ${total} productos que cumplen los filtros`;
   return (
     <Modal
       open={isActive !== null}
@@ -39,8 +43,8 @@ export function BulkConfirmDialog({
     >
       <p>
         {isActive
-          ? `Los ${total} ${noun} que cumplen los filtros aparecerán en el catálogo.`
-          : `Los ${total} ${noun} que cumplen los filtros dejarán de aparecer en el catálogo.`}{' '}
+          ? `${subject} aparecer${total === 1 ? 'á' : 'án'} en el catálogo.`
+          : `${subject} dejar${total === 1 ? 'á' : 'án'} de aparecer en el catálogo.`}{' '}
         Se puede revertir con la acción contraria.
       </p>
     </Modal>
