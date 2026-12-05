@@ -72,7 +72,7 @@ Reglas de dependencia (las hace cumplir ESLint con `no-restricted-imports` en `e
 
 ## Reglas de negocio que el código no puede romper
 
-- **Precio:** `products.price` es el precio final en colones con **IVA incluido, en todos los productos y sin excepciones** (requerimientos v2.6: la exoneración es solo de compra del negocio y no se refleja en la web). El frontend **nunca** calcula IVA y **no usa `tax_rate`** (columna sin uso; su destino en la base está pendiente de decisión). Donde el sitio hable de impuestos dice «IVA incluido». Formatear siempre con `formatColones()` (₡, sin decimales).
+- **Precio:** `products.price` es el precio final en colones con **IVA incluido, en todos los productos y sin excepciones** (requerimientos v2.6: la exoneración es solo de compra del negocio y no se refleja en la web). El frontend **nunca** calcula IVA (la columna `tax_rate` se eliminó en la migración `20261205030636_quitar_tax_rate`). Donde el sitio hable de impuestos dice «IVA incluido». Formatear siempre con `formatColones()` (₡, sin decimales).
 - **Tono:** el sitio tutea al cliente (tú) en todos sus textos.
 - **Publicación:** la decide **solo el administrador** con `is_active`. Las existencias nunca ocultan ni publican.
 - **Stock:** **no se muestra al cliente de ninguna forma** (requerimientos v2.4): ni cantidad, ni advertencias, insignias o textos de disponibilidad; positivo, 0 o negativo, todos los productos se ven igual. El visitante no tiene permiso sobre `stock` ni `stock_status` (privilegios por columna) y `search_products` no los devuelve; pedirlos como visitante da error de permisos. Solo el panel del administrador muestra y filtra existencias. La disponibilidad se confirma por WhatsApp.
@@ -92,7 +92,7 @@ Detalle en `supabase/README.md`. Lo esencial:
 - RPC `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)`: búsqueda sin tildes y filtro por marca o modelo; orden y paginación con PostgREST (`.order()`, `.range()`, `count: 'exact'`).
 - RPC `catalog_facets(category_slug)`: tallas, colores y etiquetas frecuentes para filtros.
 - Bucket público `product-images` (2 MB, JPEG/PNG/WebP; escritura solo admin).
-- Tipos generados: `src/shared/supabase/database.types.ts`. Si cambia el esquema, regenerarlos con `npm run types` (requiere `npx supabase login`).
+- Tipos generados: `src/shared/supabase/database.types.ts`. Si cambia el esquema, regenerarlos con `npm run types` (requiere `npx supabase login`; sin sesión, la CLI deja el archivo vacío: restaurarlo y usar `generate_typescript_types` del MCP de Supabase).
 - Cambios de esquema: **nueva migración** en `supabase/migrations/` (nunca editar las aplicadas) y actualizar `supabase/README.md`.
 
 ## Identidad visual

@@ -129,7 +129,6 @@ export type Database = {
           sku: string
           stock: number
           stock_status: string | null
-          tax_rate: number
           updated_at: string
         }
         ComputedFields: never
@@ -146,7 +145,6 @@ export type Database = {
           sku: string
           stock?: number
           stock_status?: never
-          tax_rate?: number
           updated_at?: string
         }
         Update: {
@@ -162,7 +160,6 @@ export type Database = {
           sku?: string
           stock?: number
           stock_status?: never
-          tax_rate?: number
           updated_at?: string
         }
         Relationships: []
@@ -224,7 +221,6 @@ export type Database = {
           price: number
           size: string
           sku: string
-          tax_rate: number
           updated_at: string
         }[]
       }
