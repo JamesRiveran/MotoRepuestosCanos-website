@@ -2,6 +2,10 @@
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
+import {
+  productPrefetchConfig,
+  productPrefetchScript,
+} from './src/product-detail/services/product-prefetch';
 
 // Node ≥ 22 trae un localStorage experimental que tapa el de jsdom en las pruebas (en Node 26 está activo
 // y falla sin --localstorage-file). Se apaga solo en los procesos de prueba; el navegador no se afecta.
@@ -87,8 +91,39 @@ function siteIndexing(env: Record<string, string>): Plugin {
   };
 }
 
+/**
+ * Ficha de producto (fase 10c): un script en línea pide el producto en cuanto llega el HTML, en
+ * paralelo con el JavaScript (ver src/product-detail/services/product-prefetch.ts). Va justo después
+ * de `viewport` y antes de las hojas de estilo: un script en línea detrás de un CSS espera a que
+ * ese CSS cargue. Sin las variables de Supabase no se agrega y la ficha consulta como siempre.
+ */
+function prefetchProductDetail(env: Record<string, string>): Plugin {
+  const supabaseUrl = (env.VITE_SUPABASE_URL ?? '').trim();
+  const publishableKey = (env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim();
+  const storageBucket = (env.VITE_STORAGE_BUCKET ?? '').trim() || 'product-images';
+  const ANCHOR = /<meta name="viewport"[^>]*>/;
+
+  return {
+    name: 'prefetch-product-detail',
+    transformIndexHtml(html) {
+      if (!supabaseUrl || !publishableKey) return html;
+      const anchor = ANCHOR.exec(html);
+      if (!anchor) throw new Error('index.html ya no tiene <meta name="viewport">');
+      const script = productPrefetchScript(
+        productPrefetchConfig({ supabaseUrl, publishableKey, storageBucket }),
+      );
+      return html.replace(anchor[0], `${anchor[0]}\n    <script>${script}</script>`);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), preloadSupabaseClient(), siteIndexing(loadEnv(mode, process.cwd(), 'VITE_'))],
+  plugins: [
+    react(),
+    preloadSupabaseClient(),
+    siteIndexing(loadEnv(mode, process.cwd(), 'VITE_')),
+    prefetchProductDetail(loadEnv(mode, process.cwd(), 'VITE_')),
+  ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
