@@ -95,6 +95,8 @@ describe('planProduct', () => {
   });
 });
 
+const RUN = { mode: 'Prueba', load: null };
+
 describe('reporte', () => {
   const planned = [
     item({ row: 2, sku: 'A', stock: -2 }),
@@ -116,7 +118,7 @@ describe('reporte', () => {
   });
 
   it('arma las hojas del reporte con el resumen primero', () => {
-    const sheets = buildReport('inventario.xlsx', planned, []);
+    const sheets = buildReport('inventario.xlsx', planned, [], RUN);
     expect(sheets.map((s) => s.name)).toEqual([
       'Resumen',
       'SKU repetidos',
@@ -134,9 +136,12 @@ describe('reporte', () => {
   });
 
   it('agrega la hoja de filas rechazadas solo si hay', () => {
-    const sheets = buildReport('x.xlsx', planned, [
-      { row: 9, sku: '', name: 'X', problem: 'Sin código de artículo' },
-    ]);
+    const sheets = buildReport(
+      'x.xlsx',
+      planned,
+      [{ row: 9, sku: '', name: 'X', problem: 'Sin código de artículo' }],
+      RUN,
+    );
     expect(sheets.at(-1)!.name).toBe('No se pueden cargar');
   });
 });

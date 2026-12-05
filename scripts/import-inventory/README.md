@@ -4,7 +4,7 @@ Script de Node que se ejecuta **en la máquina local**, nunca en el navegador. N
 TypeScript directamente (el proyecto usa Node 26); no tiene dependencias nuevas: el Excel se lee y el
 reporte se escribe con `node:zlib`.
 
-## Modo de prueba (disponible)
+## Modo de prueba
 
 ```
 npm run import:inventory -- --dry-run
@@ -42,15 +42,49 @@ El costo nunca se carga en la base.
   5 de diciembre de 2026; las reglas vienen de `docs/datos/clasificador/clasificar.py`).
 - `plan.ts`: artículo → producto a cargar.
 - `report.ts`: hallazgos y hojas del reporte.
+- `load.ts`: comparación con la base (nuevos, existentes, excluidos).
+- `database.ts`: consultas a Supabase con la clave secreta (una función por consulta).
+- `apply.ts`, `rollback.ts`, `manifest.ts`, `retry.ts`: carga por lotes, reversión, lista de lo cargado y reintentos.
 
-## Carga real (pendiente)
+## Comparación con la base
 
-Se escribe cuando el cliente entregue los 9 SKU corregidos y el usuario la apruebe. Usará la clave
-secreta de Supabase **solo en esta máquina**:
+La carga reconoce los productos existentes **por SKU** (requerimientos v2.7, sección 21, punto 16):
 
-1. En Supabase: _Project Settings → API Keys → Secret keys → New secret key_ (por ejemplo,
-   `carga-inventario`).
-2. Pegarla en `.env.local` (ignorado por Git), en una línea propia:
+- SKU repetido en el Excel → la fila **se excluye** y queda en la hoja «Excluidos de la carga» para
+  agregarla cuando el cliente entregue los códigos corregidos.
+- SKU que ya existe una vez en la base → **solo se actualizan precio y stock** (nunca visibilidad, nombre,
+  categorías, etiquetas ni foto). Hoja «Existentes actualizados» con antes y después.
+- SKU repetido en la base → no se toca y se lista.
+- El resto → producto nuevo, **oculto**.
+
+El modo de prueba lee los productos existentes de la base (con la clave) o de un JSON
+`[{ "id", "sku", "price", "stock" }]` con `--existing archivo.json`.
+
+## Carga real
+
+```
+npm run import:inventory -- --apply
+```
+
+1. Necesita la clave secreta en `.env.local` (ignorado por Git), en una línea propia **sin `#` al inicio**:
    `SUPABASE_SERVICE_ROLE_KEY=sb_secret_...`. Sin el prefijo `VITE_`, Vite nunca la expone al navegador.
-3. No escribirla en el chat, en el repositorio ni en otro archivo. El script la leerá de `.env.local`.
-4. Al terminar la carga, borrar esa clave en Supabase (y la línea de `.env.local`).
+   Se crea en _Project Settings → API Keys → Secret keys_; no se escribe en el chat ni en el repositorio.
+2. El rol `service_role` necesita permisos sobre `products`, `product_categories` y `categories`
+   (migración `carga_inventario_service_role`).
+3. Comprueba que todas las categorías existan en la base; si falta alguna, no carga nada.
+4. Guarda **antes de escribir** la lista de lo cargado en `data/reportes/carga_AAAAMMDD_HHMMSS.json`: los id
+   de los productos nuevos (se generan en el script), los valores anteriores de los existentes y los
+   excluidos. Inserta por lotes de 500 con reintentos (idempotente: reintentar un lote no duplica) y al
+   final cuenta en la base que estén todos. La lista queda «completa» o «incompleta» con el error.
+5. Al terminar, borrar la clave en Supabase y su línea en `.env.local`.
+
+## Reversión
+
+```
+npm run import:inventory -- --rollback data/reportes/carga_….json --dry-run   # solo cuenta
+npm run import:inventory -- --rollback data/reportes/carga_….json
+```
+
+Borra los productos creados por esa carga (por id, con sus categorías en cascada) **solo si siguen ocultos
+y sin foto**: lo que el administrador ya publicó o fotografió se conserva y se informa. Devuelve a los
+existentes el precio y el stock que tenían antes. Sirve también si la carga se cortó a medias.

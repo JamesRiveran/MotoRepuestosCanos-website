@@ -6,6 +6,7 @@ import { categoryPath } from './categories.ts';
 import { OTHER_PARTS } from './classify.ts';
 import { HELMETS_WITHOUT_TYPE } from './helmets.ts';
 import type { RowProblem } from './inventory.ts';
+import { hasChanges, type LoadPlan } from './load.ts';
 import { isHelmetCategory, type PlannedItem } from './plan.ts';
 
 export type Column = { header: string; width: number; format?: 'colones' | 'decimal' | 'integer' };
@@ -53,11 +54,28 @@ const base = ({ item, product }: PlannedItem): SheetValue[] => [
   item.row,
 ];
 
+/** Datos de la corrida: modo y, si se comparó con la base, qué se inserta, actualiza o excluye. */
+export type RunInfo = { mode: string; load: LoadPlan | null };
+
+function loadRows(load: LoadPlan | null): SheetValue[][] {
+  if (!load) return [];
+  return [
+    [],
+    ['Resultado de la carga', 'Cantidad'],
+    ['Productos nuevos (entran ocultos)', load.inserts.length],
+    ['Productos existentes reconocidos por SKU (solo precio y stock)', load.updates.length],
+    ['   … con algún cambio de precio o stock', load.updates.filter(hasChanges).length],
+    ['Excluidos: SKU repetido en el Excel (hoja «Excluidos de la carga»)', load.excluded.length],
+    ['Excluidos: SKU repetido en la base', load.conflicts.length],
+  ];
+}
+
 function summarySheet(
   source: string,
   planned: readonly PlannedItem[],
   rejected: readonly RowProblem[],
   f: ReportFindings,
+  run: RunInfo,
 ): Sheet {
   const bySection = new Map<string, number>();
   for (const { product } of planned) {
@@ -68,12 +86,13 @@ function summarySheet(
   const rows: SheetValue[][] = [
     ['Archivo', source],
     ['Generado', new Date().toLocaleString('es-CR', { timeZone: 'America/Costa_Rica' })],
-    ['Modo', 'Prueba (--dry-run): no se cargó nada en la base'],
+    ['Modo', run.mode],
     [],
     ['Artículos en el Excel', planned.length + rejected.length],
     ['Artículos que se cargarían', planned.length],
     ['Filas que no se pueden cargar', rejected.length],
     ['Todos entran ocultos', 'Sí: el administrador los publica desde el panel'],
+    ...loadRows(run.load),
     [],
     ['Para revisión del negocio', 'Cantidad'],
     ['SKU repetidos (filas)', f.duplicateSkus.length],
@@ -122,10 +141,11 @@ export function buildReport(
   source: string,
   planned: readonly PlannedItem[],
   rejected: readonly RowProblem[],
+  run: RunInfo,
 ): Sheet[] {
   const f = findIssues(planned);
   const sheets: Sheet[] = [
-    summarySheet(source, planned, rejected, f),
+    summarySheet(source, planned, rejected, f, run),
     {
       name: 'SKU repetidos',
       columns: [SKU, NAME, ROW, STOCK, PRICE],
@@ -211,6 +231,7 @@ export function buildReport(
       ]),
     },
   ];
+  if (run.load) sheets.splice(1, 0, ...loadSheets(run.load));
   if (rejected.length > 0) {
     sheets.push({
       name: 'No se pueden cargar',
@@ -219,4 +240,47 @@ export function buildReport(
     });
   }
   return sheets;
+}
+
+/** Hojas de la comparación con la base: excluidos (para cargarlos después) y existentes actualizados. */
+function loadSheets(load: LoadPlan): Sheet[] {
+  return [
+    {
+      name: 'Excluidos de la carga',
+      columns: [SKU, NAME, ROW, STOCK, PRICE, { header: 'Motivo', width: 34 }],
+      rows: [
+        ...load.excluded.map((p) => [
+          ...base(p),
+          p.product.stock,
+          p.product.price,
+          'SKU repetido en el Excel',
+        ]),
+        ...load.conflicts.map((p) => [
+          ...base(p),
+          p.product.stock,
+          p.product.price,
+          'SKU repetido en la base',
+        ]),
+      ],
+    },
+    {
+      name: 'Existentes actualizados',
+      columns: [
+        SKU,
+        { header: 'Nombre en el Excel', width: 60 },
+        ROW,
+        { header: 'Precio antes (₡)', width: 14, format: 'colones' },
+        { header: 'Precio después (₡)', width: 14, format: 'colones' },
+        { header: 'Stock antes', width: 11, format: 'decimal' },
+        { header: 'Stock después', width: 11, format: 'decimal' },
+      ],
+      rows: load.updates.map((u) => [
+        ...base(u.planned),
+        u.before.price,
+        u.after.price,
+        u.before.stock,
+        u.after.stock,
+      ]),
+    },
+  ];
 }
