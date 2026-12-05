@@ -6,7 +6,7 @@ Catálogo web de repuestos de moto con carrito de cotización que se envía por 
 
 1. Lee `docs/PLAN_DE_DESARROLLO.md`: la tabla **Estado** y la **Bitácora** dicen en qué fase vamos.
 2. Sigue el **protocolo de fase** del plan (rama `fase-N-nombre`, verificación, documentación, bitácora).
-3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.6.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
+3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.7.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
 4. Diseño: `docs/referencia-diseno/` (HTML y capturas). Si el diseño y los requerimientos no coinciden, mandan los requerimientos.
 
 Órdenes habituales del usuario: «Ejecuta la fase N» · «Continúa donde quedamos» · «Actualiza la documentación».

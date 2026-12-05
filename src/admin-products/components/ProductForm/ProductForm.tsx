@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, type ReactNode } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { Button } from '@/shared/ui';
 import {
   isInSubtree,
@@ -13,6 +13,7 @@ import {
 import { CatalogPreview } from '../CatalogPreview/CatalogPreview';
 import { FormSection } from '../FormSection/FormSection';
 import { ClassificationFields } from './ClassificationFields';
+import { VisibilityField } from '../VisibilityField/VisibilityField';
 import { InfoFields } from './InfoFields';
 import styles from './ProductForm.module.css';
 
@@ -27,6 +28,7 @@ export type ProductFormProps = {
   /** Columna de la foto (la arma la página). */
   photo: ReactNode;
   hasPhoto: boolean;
+  isNew: boolean;
   submitLabel: string;
   submitting: boolean;
   onSubmit: (values: ProductFormValues, isHelmet: boolean) => void;
@@ -55,6 +57,17 @@ export function ProductForm(props: ProductFormProps) {
     <form onSubmit={submit} noValidate className={styles.form}>
       <div className={styles.columns}>
         <div className={styles.main}>
+          <Controller
+            control={form.control}
+            name="isActive"
+            render={({ field }) => (
+              <VisibilityField
+                checked={field.value}
+                onChange={field.onChange}
+                isNew={props.isNew}
+              />
+            )}
+          />
           <FormSection title="Información del producto">
             <InfoFields form={form} skuMatches={props.skuMatches} />
           </FormSection>

@@ -229,6 +229,38 @@ describe('AdminProductFormPage', () => {
       }),
     );
     expect(screen.getByTestId('location')).toHaveTextContent(/^\/admin$/);
+    expect(
+      await screen.findByText(
+        'Producto creado y oculto: no aparece en el catálogo hasta que lo publiques.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('el interruptor de publicación arranca apagado y decide al guardar', async () => {
+    renderNew();
+    const toggle = await screen.findByRole('switch', { name: 'Publicar en el catálogo' });
+    expect(toggle).not.toBeChecked();
+    expect(
+      screen.getByRole('heading', { name: 'Oculto: no aparecerá en el catálogo' }),
+    ).toBeInTheDocument();
+    await userEvent.click(toggle);
+    expect(
+      screen.getByRole('heading', { name: 'Publicado: aparecerá en el catálogo' }),
+    ).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/^SKU/), '20002');
+    await userEvent.type(screen.getByLabelText(/^Nombre/), 'Filtro de aire');
+    await userEvent.type(screen.getByLabelText(/^Precio final/), '5000');
+    await userEvent.type(screen.getByLabelText(/^Categorías/), 'encend');
+    await userEvent.click(screen.getByRole('button', { name: 'Sistema eléctrico › Encendido' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar producto' }));
+    await waitFor(() =>
+      expect(services.saveProduct).toHaveBeenCalledWith(
+        expect.objectContaining({ isActive: true }),
+      ),
+    );
+    expect(
+      await screen.findByText('Producto creado y publicado: ya aparece en el catálogo.'),
+    ).toBeInTheDocument();
   });
 
   it('talla y colores solo aparecen para cascos', async () => {

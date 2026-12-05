@@ -59,6 +59,7 @@ function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
             />
           }
           hasPhoto={state.image.url !== null}
+          isNew={isNew}
           submitLabel={isNew ? 'Guardar producto' : 'Guardar cambios'}
           submitting={state.saving}
           onSubmit={state.submit}

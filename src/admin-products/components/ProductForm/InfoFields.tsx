@@ -1,5 +1,5 @@
-import { Controller, type UseFormReturn } from 'react-hook-form';
-import { Input, Switch, Textarea } from '@/shared/ui';
+import { type UseFormReturn } from 'react-hook-form';
+import { Input, Textarea } from '@/shared/ui';
 import { formatColones } from '@/shared/format';
 import {
   parseDecimal,
@@ -24,9 +24,9 @@ function stockHint(text: string): string {
   return 'Admite decimales y negativos. El cliente no lo ve.';
 }
 
-/** SKU, nombre, descripción, precio, stock y publicación. */
+/** SKU, nombre, descripción, precio y stock. */
 export function InfoFields({ form, skuMatches }: InfoFieldsProps) {
-  const { register, formState, watch, control } = form;
+  const { register, formState, watch } = form;
   const { errors } = formState;
   const price = parseDecimal(watch('price'), PRICE_DECIMALS);
   const skuWarning =
@@ -50,23 +50,6 @@ export function InfoFields({ form, skuMatches }: InfoFieldsProps) {
               {skuWarning}
             </p>
           )}
-        </div>
-        <div className={styles.switchField}>
-          <span className={styles.switchLabel}>Visibilidad</span>
-          <Controller
-            control={control}
-            name="isActive"
-            render={({ field }) => (
-              <Switch
-                checked={field.value}
-                onCheckedChange={field.onChange}
-                label={field.value ? 'Publicado en el catálogo' : 'Oculto del catálogo'}
-              />
-            )}
-          />
-          <span className={styles.hint}>
-            Solo este interruptor decide si se publica; el stock no influye.
-          </span>
         </div>
       </div>
       <Input label="Nombre" required error={errors.name?.message} {...register('name')} />

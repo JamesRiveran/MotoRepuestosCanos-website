@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { routes } from '@/shared/config';
 import { useToast } from '@/shared/ui';
-import { formatBytes, type AdminProduct, type ProductFormValues } from '../model';
+import { formatBytes, savedMessage, type AdminProduct, type ProductFormValues } from '../model';
 import { useImagePicker } from './useImagePicker';
 import { useSaveProduct, useTagSuggestions } from './useProductEditor';
 import { useSkuMatches } from './useSkuMatches';
@@ -41,9 +41,11 @@ export function useProductEditorState(
         onSuccess: ({ oldImageRemoved }) => {
           showToast({
             tone: 'success',
-            message: oldImageRemoved
-              ? 'Cambios guardados.'
-              : 'Cambios guardados. La foto anterior no se pudo borrar del almacenamiento (no se muestra).',
+            message: savedMessage({
+              isNew: product === null,
+              isActive: values.isActive,
+              oldImageRemoved,
+            }),
           });
           navigate(routes.admin);
         },

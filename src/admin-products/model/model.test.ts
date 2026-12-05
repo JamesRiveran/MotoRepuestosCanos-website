@@ -10,6 +10,7 @@ import {
   isInSubtree,
   parseDecimal,
   parseListParams,
+  savedMessage,
   productFormSchema,
   searchCategories,
   stockLevel,
@@ -186,5 +187,19 @@ describe('foto', () => {
 
   it('guarda cada foto con un nombre nuevo dentro de la carpeta del producto', () => {
     expect(imageStoragePath('p1', 'f1', 'image/jpeg')).toBe('products/p1/f1.jpg');
+  });
+});
+
+describe('mensaje al guardar', () => {
+  it('dice siempre si quedó publicado u oculto', () => {
+    expect(savedMessage({ isNew: true, isActive: false, oldImageRemoved: true })).toBe(
+      'Producto creado y oculto: no aparece en el catálogo hasta que lo publiques.',
+    );
+    expect(savedMessage({ isNew: false, isActive: true, oldImageRemoved: true })).toBe(
+      'Cambios guardados. El producto está publicado en el catálogo.',
+    );
+    expect(savedMessage({ isNew: false, isActive: false, oldImageRemoved: false })).toMatch(
+      /^Cambios guardados\. El producto está oculto: no aparece en el catálogo\. La foto anterior no se pudo borrar/,
+    );
   });
 });

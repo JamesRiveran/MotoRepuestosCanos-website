@@ -6,3 +6,4 @@ export * from './list-params';
 export * from './product-form';
 export * from './stock';
 export * from './request-error';
+export * from './saved-message';
