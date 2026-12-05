@@ -194,7 +194,7 @@ export type Database = {
     }
     Functions: {
       admin_products: {
-        Args: Record<PropertyKey, never>
+        Args: { category_ids?: string[] }
         Returns: {
           colors: string[]
           created_at: string

@@ -11,7 +11,8 @@ const sanitize = (q: string) => q.replace(/[%_*,()"\\]/g, ' ').trim();
 
 /**
  * Consulta `admin_products()` con los filtros del listado. `categoryIds` son la categoría elegida
- * y sus subcategorías; se filtran con un alias aparte para que el producto muestre todas las suyas.
+ * y sus subcategorías; van como parámetro de la función porque PostgREST no filtra por relaciones
+ * embebidas sobre el resultado de una función. El producto sigue mostrando todas sus categorías.
  */
 export function adminProductsQuery(
   columns: string,
@@ -19,12 +20,11 @@ export function adminProductsQuery(
   categoryIds: readonly string[] | null,
   options: { count?: 'exact'; head?: boolean } = {},
 ) {
-  const select = categoryIds ? `${columns}, filtro:product_categories!inner(category_id)` : columns;
-  let query = supabase.rpc('admin_products', {}, options).select(select);
+  const args = categoryIds ? { category_ids: [...categoryIds] } : {};
+  let query = supabase.rpc('admin_products', args, options).select(columns);
 
   const q = sanitize(params.q);
   if (q) query = query.or(`name.ilike.*${q}*,sku.ilike.*${q}*`);
-  if (categoryIds) query = query.in('filtro.category_id', [...categoryIds]);
   if (params.visibility === 'publicados') query = query.eq('is_active', true);
   if (params.visibility === 'ocultos') query = query.eq('is_active', false);
   if (params.stock === 'con-stock') query = query.gt('stock', 0);
