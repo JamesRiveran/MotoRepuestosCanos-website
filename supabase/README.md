@@ -165,8 +165,8 @@ update auth.users set raw_app_meta_data = raw_app_meta_data - 'role' where email
 Se hace a mano en el dashboard (no hay migración para esto). Estado al 5 de diciembre de 2026:
 
 - **Registro público desactivado** (Authentication → Sign In / Providers → «Allow new users to sign up» apagado). Hasta el 5 de diciembre estuvo **habilitado** por error (este archivo decía que ya estaba hecho); se detectó en la fase 6 con `GET /auth/v1/settings` (`disable_signup`) y el usuario lo desactivó ese día. Las invitaciones siguen funcionando.
-- **Site URL:** `http://localhost:5173` (cambiar por el dominio al publicar el sitio, fase 9).
-- **Redirect URLs:** `http://localhost:5173/**` (agregar el dominio al publicar).
+- **Site URL:** `http://localhost:5173`. Para la demo de la fase 10a: `https://motorepuestoscanos.vercel.app` (lo configura el usuario; en la 10b, el dominio).
+- **Redirect URLs:** `http://localhost:5173/**`; para la demo se agrega `https://motorepuestoscanos.vercel.app/**` (sin quitar `localhost`). En la 10b se agrega el dominio.
 - **Email OTP Expiration:** 24 horas (vigencia de los enlaces de invitación y recuperación).
 - **Cuentas:** james.rivera.nunez@gmail.com (admin), creada el 5 de diciembre con «Add user» (ya confirmada; se usó porque se agotó el límite de envío de correos de Supabase) y el disparador le asignó el rol al crearla. Falta invitar a picadof202@gmail.com. El flujo completo de invitación por correo con el disparador corregido no se ha vuelto a probar: comprobar el rol al invitar a picadof202.
 - Los enlaces de los correos vuelven a la Site URL o a `/admin/definir-clave`; el sitio lleva a esa página en ambos casos (`AuthCallbackRedirect`).
