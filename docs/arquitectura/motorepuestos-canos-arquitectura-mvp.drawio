@@ -6,7 +6,7 @@
         <mxCell id="1" parent="0" />
 
         
-        <mxCell id="title" value="&lt;b&gt;Motorepuestos Canos — Arquitectura MVP v2.3&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Catálogo autoadministrable + carrito de cotización + consulta por WhatsApp (inventario básico manual, sin pagos) · Supabase uqcqafnyiguwrgykbqxx&lt;/font&gt; · Diseño fuente: Figma Q6wCaH2aymjr3Bfvev88MA" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;" vertex="1" parent="1">
+        <mxCell id="title" value="&lt;b&gt;Motorepuestos Canos — Arquitectura MVP v2.4&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Catálogo autoadministrable + carrito de cotización + consulta por WhatsApp (inventario básico manual, sin pagos) · Supabase uqcqafnyiguwrgykbqxx&lt;/font&gt; · Diseño fuente: Figma Q6wCaH2aymjr3Bfvev88MA" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;" vertex="1" parent="1">
           <mxGeometry x="40" y="10" width="900" height="60" as="geometry" />
         </mxCell>
 
@@ -58,7 +58,7 @@
         <mxCell id="grpAdmin" value="Panel administrativo  ( /admin )  — mismo build, carga diferida (lazy)" style="swimlane;whiteSpace=wrap;html=1;startSize=26;fillColor=#ffffff;strokeColor=#d79b00;rounded=1;" vertex="1" parent="1">
           <mxGeometry x="220" y="580" width="520" height="310" as="geometry" />
         </mxCell>
-        <mxCell id="aGuard" value="&lt;b&gt;Login (correo + contraseña) + guard por rol&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;solo si el JWT trae role = admin se muestran las pantallas /admin; si no, acceso denegado&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+        <mxCell id="aGuard" value="&lt;b&gt;Login (correo + contraseña) + guard por rol&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;solo si el JWT trae role = admin se muestran las pantallas /admin; si no, acceso denegado&lt;br&gt;/admin/login · /admin/definir-clave (invitación y recuperación) · /admin/recuperar-clave · barra superior&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
           <mxGeometry x="235" y="620" width="490" height="45" as="geometry" />
         </mxCell>
         <mxCell id="aProductos" value="&lt;b&gt;Productos (CRUD) — único módulo MVP&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;listar · crear · editar · retirar · &lt;b&gt;stock&lt;/b&gt;&lt;br&gt;precio en ₡ con IVA incluido · ajuste manual de existencias&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
@@ -89,7 +89,7 @@
         <mxCell id="sApi" value="&lt;b&gt;Data API (PostgREST)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;tablas + RPC search_products · catalog_facets · orden, paginación y conteo por parámetros&lt;br&gt;clave publicable (visitantes) · JWT de sesión (admin) · sin acceso automático a tablas nuevas: permisos explícitos&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
           <mxGeometry x="860" y="220" width="480" height="65" as="geometry" />
         </mxCell>
-        <mxCell id="sAuth" value="&lt;b&gt;Supabase Auth&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;correo + contraseña · registro público DESHABILITADO · solo invitación (se invita cuando el frontend esté listo)&lt;br&gt;trigger en auth.users: si el correo confirmado está en private.admin_emails → app_metadata.role = 'admin'&lt;br&gt;(fase 2: registro de clientes para comprar con SINPE)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+        <mxCell id="sAuth" value="&lt;b&gt;Supabase Auth&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;correo + contraseña · registro público DESHABILITADO (desde el 5-dic) · cuentas por invitación o «Add user» · enlaces a /admin/definir-clave&lt;br&gt;trigger en auth.users: si el correo confirmado está en private.admin_emails → app_metadata.role = 'admin'&lt;br&gt;(fase 2: registro de clientes para comprar con SINPE)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
           <mxGeometry x="860" y="305" width="480" height="65" as="geometry" />
         </mxCell>
         <mxCell id="sStorage" value="&lt;b&gt;Storage — bucket «product-images»&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;lectura pública vía CDN · escritura solo admin&lt;br&gt;ruta: products/{product_id}/{uuid}.webp · límite de tamaño y tipo MIME&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
@@ -261,7 +261,7 @@
           <mxGeometry x="40" y="740" width="1240" height="50" as="geometry" />
         </mxCell>
 
-        <mxCell id="authNote" value="&lt;b&gt;private.admin_emails&lt;/b&gt; (no expuesta en la API)&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;email citext PK · added_at&lt;br&gt;picadof202@gmail.com · james.rivera.nunez@gmail.com&lt;br&gt;trigger trg_assign_admin_role en auth.users: al confirmar el correo → raw_app_meta_data.role = 'admin'&lt;/font&gt;" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+        <mxCell id="authNote" value="&lt;b&gt;private.admin_emails&lt;/b&gt; (no expuesta en la API)&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;email citext PK · added_at&lt;br&gt;picadof202@gmail.com · james.rivera.nunez@gmail.com&lt;br&gt;trigger trg_assign_admin_role en auth.users: al confirmar el correo y cada vez que Auth reescribe raw_app_meta_data → raw_app_meta_data.role = 'admin'&lt;/font&gt;" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
           <mxGeometry x="960" y="640" width="320" height="80" as="geometry" />
         </mxCell>
         <mxCell id="catSeed" value="&lt;font style=&quot;font-size:10px&quot;&gt;MVP: categorías cargadas por seed SQL (sin pantalla de administración)&lt;/font&gt;" style="text;html=1;align=left;fontColor=#777777;" vertex="1" parent="1">
