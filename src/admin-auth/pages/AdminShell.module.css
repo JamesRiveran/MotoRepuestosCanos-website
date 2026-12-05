@@ -1,0 +1,12 @@
+.shell {
+  min-height: 100vh;
+  background: var(--bg-surface);
+}
+
+.main {
+  padding-block: var(--space-8);
+}
+
+.main:focus {
+  outline: none;
+}

@@ -1,0 +1,53 @@
+.header {
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 60px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.badge {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inverse-soft);
+  color: var(--text-inverse-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.link {
+  color: var(--text-inverse);
+  font-weight: 600;
+}
+
+.email {
+  color: var(--text-inverse-muted);
+  font-size: var(--text-sm);
+}
+
+.hideOnMobile {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hideOnMobile {
+    display: inline;
+  }
+}

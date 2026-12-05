@@ -1,13 +1,14 @@
 import { Outlet } from 'react-router';
+import { AdminSessionProvider } from '@/admin-auth';
 import styles from './AdminLayout.module.css';
 
-/** Estructura mínima del panel. La barra lateral y la guardia de rol llegan en la fase 6. */
+/** Rutas de /admin: comparten la sesión. Las pantallas protegidas van dentro de `RequireAdmin`. */
 export function AdminLayout() {
   return (
-    <div className={styles.layout}>
-      <main className={styles.main}>
+    <AdminSessionProvider>
+      <div className={styles.layout}>
         <Outlet />
-      </main>
-    </div>
+      </div>
+    </AdminSessionProvider>
   );
 }

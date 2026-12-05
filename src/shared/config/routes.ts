@@ -9,6 +9,8 @@ export const routes = {
   contact: '/contacto',
   admin: '/admin',
   adminLogin: '/admin/login',
+  adminSetPassword: '/admin/definir-clave',
+  adminResetPassword: '/admin/recuperar-clave',
 } as const;
 
 export const mainNavigation = [

@@ -3,7 +3,7 @@
 Proyecto: `uqcqafnyiguwrgykbqxx` · región us-east-1 · PostgreSQL 17
 URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 
-## Estado (3 de diciembre de 2026)
+## Estado (5 de diciembre de 2026)
 
 | Elemento                                                                              | Estado                                                                                                                                                                                                                                                                                                             |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -16,7 +16,7 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 | Función `catalog_facets(category_slug)`                                               | Tallas, colores y las 30 etiquetas más usadas de la categoría (filtros del catálogo y sugerencias de la lupa)                                                                                                                                                                                                      |
 | Vista `admin_duplicate_skus`                                                          | Alerta de SKU duplicados para el administrador (no corrige nada)                                                                                                                                                                                                                                                   |
 | Columnas nuevas en `products`                                                         | `stock numeric(12,3)` (decimal y negativo), `size` y `colors[]` (solo cascos, v2.1), `stock_status` (disponible / posible_agotado / agotado)                                                                                                                                                                       |
-| Asesor de seguridad                                                                   | Sin hallazgos                                                                                                                                                                                                                                                                                                      |
+| Asesor de seguridad                                                                   | Sin hallazgos de la base. Un aviso de Auth: «Leaked Password Protection Disabled» (revisión de contraseñas filtradas, se activa en el dashboard; pendiente de decisión)                                                                                                                                            |
 
 ## Migraciones (en orden)
 
@@ -33,6 +33,7 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 11. `20261204043428_filtro_etiquetas_catalogo.sql` — filtro por marca o modelo en `search_products` (`filter_tags`, RF-47) y etiquetas frecuentes en `catalog_facets` (RF-46)
 12. `20261204054917_stock_oculto_al_publico.sql` — el stock no se muestra al cliente (requerimientos v2.4): `anon` ya no lee `stock_status` y `search_products` deja de devolverla; el administrador la sigue leyendo
 13. `20261205030636_quitar_tax_rate.sql` — todos los precios incluyen IVA (requerimientos v2.6): se elimina `tax_rate` con su restricción y `search_products` deja de devolverla (mismos parámetros, lógica y permisos; `catalog_facets` sin cambios)
+14. `20261205033321_rol_admin_persistente.sql` — el rol de administrador se perdía porque Supabase Auth reescribe `raw_app_meta_data` al iniciar sesión: el disparador también escucha esa columna, y se devolvió el rol a las cuentas confirmadas de la lista
 
 `seed.sql` carga categorías y los 20 productos de muestra (ya aplicado en el proyecto).
 
@@ -41,12 +42,12 @@ Los nombres de los archivos coinciden versión por versión con el historial rem
 
 ## Reglas de acceso
 
-| Quién                                 | Puede                                                                                                                                                                                                             |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Visitante (sin sesión)                | Leer categorías, etiquetas y productos con `is_active = true`, sea cual sea su stock. **No puede leer las columnas `stock` ni `stock_status`** (privilegios por columna; el stock no se muestra al cliente, v2.4) |
-| Usuario con sesión sin rol            | Lo mismo que el visitante                                                                                                                                                                                         |
-| Admin (`app_metadata.role = 'admin'`) | Ver todos los productos; crear, editar y borrar productos, sus categorías y etiquetas; subir imágenes                                                                                                             |
-| Categorías                            | Nadie las edita por API en el MVP (fase 2)                                                                                                                                                                        |
+| Quién                                 | Puede                                                                                                                                                                                                                          |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Visitante (sin sesión)                | Leer categorías, etiquetas y productos con `is_active = true`, sea cual sea su stock. **No puede leer las columnas `stock` ni `stock_status`** (privilegios por columna; el stock no se muestra al cliente, v2.4)              |
+| Usuario con sesión sin rol            | Lo mismo que el visitante, **salvo que todavía puede leer `stock` y `stock_status`**: se restringe al inicio de la fase 7 (opción A aprobada). Con el registro público desactivado, solo existe una cuenta así si se la invita |
+| Admin (`app_metadata.role = 'admin'`) | Ver todos los productos; crear, editar y borrar productos, sus categorías y etiquetas; subir imágenes                                                                                                                          |
+| Categorías                            | Nadie las edita por API en el MVP (fase 2)                                                                                                                                                                                     |
 
 ## Uso desde el frontend
 
@@ -97,7 +98,10 @@ Correos autorizados (tabla `private.admin_emails`, no expuesta en la API):
 - james.rivera.nunez@gmail.com
 
 El trigger `trg_assign_admin_role` agrega `app_metadata.role = 'admin'` cuando uno de esos correos
-queda confirmado (al aceptar la invitación). Un correo que no está en la lista nunca recibe el rol.
+queda confirmado (al aceptar la invitación) y lo vuelve a aplicar cada vez que Supabase Auth reescribe
+`raw_app_meta_data` (lo hace al iniciar sesión; antes de la migración 14 el rol se perdía). Un correo que
+no está en la lista nunca recibe el rol. Tras recibir el rol, la sesión abierta lo ve al renovarse el JWT
+(o al salir y volver a entrar).
 
 Agregar otro administrador (SQL Editor), luego invitarlo desde el dashboard:
 
@@ -114,10 +118,41 @@ update auth.users set raw_app_meta_data = raw_app_meta_data - 'role' where email
 
 (El JWT que ya tenga sigue vigente hasta que expire, 1 hora por defecto.)
 
-## Pendiente (manual en el dashboard)
+## Configuración de Supabase Auth (dashboard)
 
-1. ~~Desactivar el registro público~~ (hecho).
-2. **Authentication → URL Configuration**: definir la URL del sitio (Site URL) y las Redirect URLs.
-   Mientras no exista el frontend, el enlace de la invitación lleva a `http://localhost:3000`.
-3. **Authentication → Users → Invite user**: invitar a picadof202@gmail.com y james.rivera.nunez@gmail.com.
-   El rol se asigna solo al aceptar la invitación.
+Se hace a mano en el dashboard (no hay migración para esto). Estado al 5 de diciembre de 2026:
+
+- **Registro público desactivado** (Authentication → Sign In / Providers → «Allow new users to sign up» apagado). Hasta el 5 de diciembre estuvo **habilitado** por error (este archivo decía que ya estaba hecho); se detectó en la fase 6 con `GET /auth/v1/settings` (`disable_signup`) y el usuario lo desactivó ese día. Las invitaciones siguen funcionando.
+- **Site URL:** `http://localhost:5173` (cambiar por el dominio al publicar el sitio, fase 9).
+- **Redirect URLs:** `http://localhost:5173/**` (agregar el dominio al publicar).
+- **Email OTP Expiration:** 24 horas (vigencia de los enlaces de invitación y recuperación).
+- **Cuentas:** james.rivera.nunez@gmail.com (admin), creada el 5 de diciembre con «Add user» (ya confirmada; se usó porque se agotó el límite de envío de correos de Supabase) y el disparador le asignó el rol al crearla. Falta invitar a picadof202@gmail.com. El flujo completo de invitación por correo con el disparador corregido no se ha vuelto a probar: comprobar el rol al invitar a picadof202.
+- Los enlaces de los correos vuelven a la Site URL o a `/admin/definir-clave`; el sitio lleva a esa página en ambos casos (`AuthCallbackRedirect`).
+
+### Plantillas de correo (Authentication → Email Templates)
+
+**Invite user.** Asunto: `Invitación al panel de Motorepuestos Canos`
+
+```html
+<h2>Te invitamos al panel de administración</h2>
+<p>
+  Hola. Te invitaron a administrar el catálogo de Motorepuestos Canos con la cuenta {{ .Email }}.
+</p>
+<p><a href="{{ .ConfirmationURL }}">Aceptar la invitación y crear mi contraseña</a></p>
+<p>El enlace funciona una sola vez y vence pronto. Si no esperabas este correo, ignóralo.</p>
+```
+
+**Reset password.** Asunto: `Restablece tu contraseña · Motorepuestos Canos`
+
+```html
+<h2>Restablece tu contraseña</h2>
+<p>
+  Recibimos una solicitud para cambiar la contraseña de {{ .Email }} en el panel de Motorepuestos
+  Canos.
+</p>
+<p><a href="{{ .ConfirmationURL }}">Definir una contraseña nueva</a></p>
+<p>
+  El enlace funciona una sola vez y vence pronto. Si no lo pediste, ignora este correo: tu
+  contraseña no cambia.
+</p>
+```

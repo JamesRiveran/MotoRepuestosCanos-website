@@ -1,6 +1,12 @@
 import type { RouteObject } from 'react-router';
 import { AboutPage } from '@/about';
-import { AdminLoginPage } from '@/admin-auth';
+import {
+  AdminLoginPage,
+  AdminShell,
+  RequireAdmin,
+  ResetPasswordPage,
+  SetPasswordPage,
+} from '@/admin-auth';
 import { AdminProductsPage } from '@/admin-products';
 import { AddToCartButton, CartPage } from '@/cart';
 import { CatalogPage, type CatalogProduct } from '@/catalog';
@@ -11,6 +17,7 @@ import { CartQuote, ProductQuote } from '@/quote';
 import { routes } from '@/shared/config';
 import { AdminLayout } from './layouts/AdminLayout';
 import { PublicLayout } from './layouts/PublicLayout';
+import { RootLayout } from './layouts/RootLayout';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 /** Botones de cada tarjeta de producto: consulta por WhatsApp y «Agregar» al carrito. */
@@ -25,26 +32,40 @@ function productActions(product: CatalogProduct) {
 
 export const appRoutes: RouteObject[] = [
   {
-    element: <PublicLayout />,
+    element: <RootLayout />,
     children: [
-      { path: routes.home, element: <HomePage renderProductActions={productActions} /> },
       {
-        path: routes.catalog,
-        element: <CatalogPage renderProductActions={productActions} />,
+        element: <PublicLayout />,
+        children: [
+          { path: routes.home, element: <HomePage renderProductActions={productActions} /> },
+          {
+            path: routes.catalog,
+            element: <CatalogPage renderProductActions={productActions} />,
+          },
+          { path: routes.productPattern, element: <ProductDetailPage /> },
+          { path: routes.cart, element: <CartPage quoteAction={<CartQuote />} /> },
+          { path: routes.about, element: <AboutPage /> },
+          { path: routes.contact, element: <ContactPage /> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
       },
-      { path: routes.productPattern, element: <ProductDetailPage /> },
-      { path: routes.cart, element: <CartPage quoteAction={<CartQuote />} /> },
-      { path: routes.about, element: <AboutPage /> },
-      { path: routes.contact, element: <ContactPage /> },
-      { path: '*', element: <NotFoundPage /> },
-    ],
-  },
-  {
-    path: routes.admin,
-    element: <AdminLayout />,
-    children: [
-      { index: true, element: <AdminProductsPage /> },
-      { path: 'login', element: <AdminLoginPage /> },
+      {
+        path: routes.admin,
+        element: <AdminLayout />,
+        children: [
+          { path: routes.adminLogin, element: <AdminLoginPage /> },
+          { path: routes.adminSetPassword, element: <SetPasswordPage /> },
+          { path: routes.adminResetPassword, element: <ResetPasswordPage /> },
+          {
+            element: (
+              <RequireAdmin>
+                <AdminShell />
+              </RequireAdmin>
+            ),
+            children: [{ index: true, element: <AdminProductsPage /> }],
+          },
+        ],
+      },
     ],
   },
 ];
