@@ -24,6 +24,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: REMOTE ?? `http://localhost:${PORT}`,
+    // Preview protegido de Vercel: archivo con la cookie de un enlace para compartir (fuera del repositorio)
+    storageState: process.env.E2E_STORAGE_STATE || undefined,
     locale: 'es-CR',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
