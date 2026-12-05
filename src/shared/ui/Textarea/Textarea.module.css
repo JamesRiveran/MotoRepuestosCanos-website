@@ -1,0 +1,5 @@
+.textarea {
+  padding-block: var(--space-2);
+  line-height: var(--leading-normal, 1.5);
+  resize: vertical;
+}

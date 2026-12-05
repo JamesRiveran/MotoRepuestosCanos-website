@@ -7,7 +7,6 @@ import {
   ResetPasswordPage,
   SetPasswordPage,
 } from '@/admin-auth';
-import { AdminProductsPage } from '@/admin-products';
 import { AddToCartButton, CartPage } from '@/cart';
 import { CatalogPage, type CatalogProduct } from '@/catalog';
 import { ContactPage } from '@/contact';
@@ -19,6 +18,9 @@ import { AdminLayout } from './layouts/AdminLayout';
 import { PublicLayout } from './layouts/PublicLayout';
 import { RootLayout } from './layouts/RootLayout';
 import { NotFoundPage } from './pages/NotFoundPage';
+
+/** Pantallas de productos del panel: se descargan solo al entrar (carga diferida). */
+const loadAdminProducts = () => import('@/admin-products');
 
 /** Botones de cada tarjeta de producto: consulta por WhatsApp y «Agregar» al carrito. */
 function productActions(product: CatalogProduct) {
@@ -62,7 +64,22 @@ export const appRoutes: RouteObject[] = [
                 <AdminShell />
               </RequireAdmin>
             ),
-            children: [{ index: true, element: <AdminProductsPage /> }],
+            children: [
+              {
+                index: true,
+                lazy: () => loadAdminProducts().then((m) => ({ Component: m.AdminProductsPage })),
+              },
+              {
+                path: routes.adminNewProduct,
+                lazy: () =>
+                  loadAdminProducts().then((m) => ({ Component: m.AdminProductFormPage })),
+              },
+              {
+                path: routes.adminProductPattern,
+                lazy: () =>
+                  loadAdminProducts().then((m) => ({ Component: m.AdminProductFormPage })),
+              },
+            ],
           },
         ],
       },

@@ -6,6 +6,8 @@ export { IconButton } from './IconButton/IconButton';
 export type { IconButtonProps } from './IconButton/IconButton';
 export { Input } from './Input/Input';
 export type { InputProps } from './Input/Input';
+export { Textarea } from './Textarea/Textarea';
+export type { TextareaProps } from './Textarea/Textarea';
 export { Select } from './Select/Select';
 export type { SelectOption, SelectProps } from './Select/Select';
 export { Checkbox } from './Checkbox/Checkbox';

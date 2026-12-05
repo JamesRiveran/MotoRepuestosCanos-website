@@ -193,6 +193,47 @@ export type Database = {
       }
     }
     Functions: {
+      admin_products: {
+        Args: { category_ids?: string[] }
+        Returns: {
+          colors: string[]
+          created_at: string
+          description: string | null
+          id: string
+          image_path: string | null
+          is_active: boolean
+          name: string
+          price: number
+          size: string | null
+          sku: string
+          stock: number
+          stock_status: string | null
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "products"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      admin_save_product: {
+        Args: {
+          p_category_ids: string[]
+          p_colors: string[]
+          p_description: string
+          p_id: string
+          p_image_path: string
+          p_is_active: boolean
+          p_name: string
+          p_price: number
+          p_size: string
+          p_sku: string
+          p_stock: number
+          p_tag_names: string[]
+        }
+        Returns: string
+      }
       catalog_facets: {
         Args: { category_slug?: string }
         Returns: {
