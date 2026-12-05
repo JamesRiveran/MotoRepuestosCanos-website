@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
+    "import:inventory": "node scripts/import-inventory/main.ts",
     "types": "supabase gen types typescript --project-id uqcqafnyiguwrgykbqxx --schema public > src/shared/supabase/database.types.ts"
   },
   "dependencies": {

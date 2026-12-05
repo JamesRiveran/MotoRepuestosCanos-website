@@ -23,7 +23,8 @@ const BUSINESS_MODULES = [
 /** Un módulo solo se consume por su API pública (`@/modulo`), nunca por sus carpetas internas. */
 const noDeepModuleImports = {
   group: BUSINESS_MODULES.map((m) => `@/${m}/*`),
-  message: 'Importa otro módulo solo desde su index.ts (por ejemplo, "@/catalog"). Dentro del mismo módulo usa rutas relativas.',
+  message:
+    'Importa otro módulo solo desde su index.ts (por ejemplo, "@/catalog"). Dentro del mismo módulo usa rutas relativas.',
 };
 
 const supabaseImports = {
@@ -37,7 +38,9 @@ const servicesImports = {
 };
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'node_modules', 'docs', 'src/shared/supabase/database.types.ts'] },
+  {
+    ignores: ['dist', 'coverage', 'node_modules', 'docs', 'src/shared/supabase/database.types.ts'],
+  },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
@@ -115,6 +118,11 @@ export default tseslint.config(
   {
     files: ['**/*.test.{ts,tsx}', 'src/test/**'],
     rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  // Scripts de la máquina (carga del inventario): Node, nunca el navegador
+  {
+    files: ['scripts/**/*.ts'],
+    languageOptions: { globals: globals.node },
   },
   {
     files: ['*.config.{js,ts}'],
