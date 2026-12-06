@@ -2,7 +2,7 @@
 import { DARK_QUERY, THEME_COLORS, THEME_STORAGE_KEY } from './theme';
 
 /*
- * Script en línea de index.html (lo agrega vite.config.ts justo después de <meta charset>): aplica
+ * Script en línea de index.html (lo agrega vite.config.ts tras las etiquetas theme-color): aplica
  * el tema antes del primer pintado, para que la página no parpadee en claro al cargar en oscuro.
  * Este archivo lo importa vite.config.ts: solo importaciones relativas y sin dependencias.
  */

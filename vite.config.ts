@@ -98,13 +98,24 @@ function siteIndexing(env: Record<string, string>): Plugin {
  * ficha). La lógica está en src/shared/layout/theme/theme-script.ts.
  */
 function applyThemeEarly(): Plugin {
-  const ANCHOR = /<meta charset="UTF-8"\s*\/>/;
+  // Después de las etiquetas theme-color (el script las ajusta a la elección guardada) y antes de
+  // cualquier hoja de estilos
+  const ANCHOR = /(?:<meta name="theme-color"[^>]*\/>\s*)+/;
   return {
     name: 'apply-theme-early',
     transformIndexHtml(html) {
       const anchor = ANCHOR.exec(html);
-      if (!anchor) throw new Error('index.html ya no tiene <meta charset="UTF-8" />');
-      return html.replace(anchor[0], `${anchor[0]}\n    <script>${themeScript()}</script>`);
+      if (!anchor)
+        throw new Error('index.html ya no tiene las etiquetas <meta name="theme-color">');
+      if (
+        html.indexOf('rel="stylesheet"') !== -1 &&
+        html.indexOf('rel="stylesheet"') < anchor.index
+      )
+        throw new Error('el script del tema debe ir antes de las hojas de estilos');
+      return html.replace(
+        anchor[0],
+        `${anchor[0].trimEnd()}\n    <script>${themeScript()}</script>\n    `,
+      );
     },
   };
 }
