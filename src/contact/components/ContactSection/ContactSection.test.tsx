@@ -26,10 +26,20 @@ describe('ContactSection', () => {
       'href',
       'https://www.instagram.com/prueba',
     );
-    expect(screen.getByRole('link', { name: 'Abrir en Google Maps' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Cómo llegar' })).toHaveAttribute(
       'href',
       'https://maps.google.com/?q=prueba',
     );
+    // En el inicio no se incrusta el mapa
+    expect(screen.queryByTitle(/Mapa con la ubicación/)).not.toBeInTheDocument();
+  });
+
+  it('en la página de Contacto incrusta el mapa, con nombre accesible y carga diferida', () => {
+    render(<ContactSection info={fullBusiness} whatsappHref={WHATSAPP} level={1} showMap />);
+    const map = screen.getByTitle('Mapa con la ubicación de Motorepuestos Canos');
+    expect(map).toHaveAttribute('src', fullBusiness.mapEmbedUrl);
+    expect(map).toHaveAttribute('loading', 'lazy');
+    expect(screen.getByRole('link', { name: 'Cómo llegar' })).toBeInTheDocument();
   });
 
   it('con los datos en null muestra solo WhatsApp, sin huecos ni textos de relleno', () => {
@@ -42,7 +52,7 @@ describe('ContactSection', () => {
     for (const label of ['Teléfono', 'Dirección', 'Horario', 'Correo', 'Redes sociales']) {
       expect(screen.queryByText(label)).not.toBeInTheDocument();
     }
-    expect(screen.queryByRole('link', { name: 'Abrir en Google Maps' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Cómo llegar' })).not.toBeInTheDocument();
     expect(container.textContent).not.toMatch(PLACEHOLDER_TEXT);
   });
 });

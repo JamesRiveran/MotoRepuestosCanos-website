@@ -27,8 +27,13 @@ export type BusinessInfo = {
   secondaryPhone: BusinessPhone | null;
   /** Dirección del local en una línea. */
   address: string | null;
-  /** Enlace para abrir la ubicación en Google Maps. */
+  /** «Cómo llegar»: indicaciones de Google Maps hasta el local. */
   mapUrl: string | null;
+  /**
+   * Mapa incrustado de Google Maps (iframe, sin clave de API). Solo en la página de Contacto:
+   * en el inicio pesaría demasiado.
+   */
+  mapEmbedUrl: string | null;
   /** Una línea por grupo de días, p. ej. «Lunes a viernes: 8:00 a. m. a 5:00 p. m.». */
   openingHours: readonly string[] | null;
   email: string | null;
@@ -41,6 +46,8 @@ export type BusinessInfo = {
  * Qué falta y en qué formato: `docs/CONTENIDO_PENDIENTE.md`.
  * Un solo local, sin sucursales (RF-43).
  */
+const LOCATION = '9.3755875,-83.7041138';
+
 export const business: BusinessInfo = {
   name: 'Motorepuestos Canos',
   tagline: 'Taller y motorepuestos',
@@ -50,12 +57,15 @@ export const business: BusinessInfo = {
   },
   secondaryPhone: null,
   address: null,
-  mapUrl: null,
+  // Coordenadas del local (lugar «Motorepuestos Canos» en Google Maps). El enlace corto que envió el
+  // negocio traía también el punto de partida de quien lo creó: no se publica.
+  mapUrl: `https://www.google.com/maps/dir/?api=1&destination=${LOCATION}`,
+  mapEmbedUrl: `https://www.google.com/maps?q=${LOCATION}&z=17&output=embed`,
   openingHours: null,
   email: null,
   social: {
-    facebook: null,
-    instagram: null,
-    tiktok: null,
+    facebook: 'https://www.facebook.com/motorepuestoscanoscr/',
+    instagram: 'https://www.instagram.com/repuestoscanos_cr/',
+    tiktok: 'https://www.tiktok.com/@canosmotore',
   },
 };

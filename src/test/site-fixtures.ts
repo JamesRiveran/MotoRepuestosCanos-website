@@ -11,6 +11,7 @@ export const fullBusiness: BusinessInfo = {
   secondaryPhone: { display: '1111-1111', tel: '+50611111111' },
   address: 'Calle de prueba 123',
   mapUrl: 'https://maps.google.com/?q=prueba',
+  mapEmbedUrl: 'https://maps.google.com/?q=prueba&output=embed',
   openingHours: ['Lunes a viernes: 8:00 a. m. a 5:00 p. m.', 'Sábado: 8:00 a. m. a 12:00 m. d.'],
   email: 'prueba@example.com',
   social: {
@@ -25,6 +26,7 @@ export const emptyBusiness: BusinessInfo = {
   secondaryPhone: null,
   address: null,
   mapUrl: null,
+  mapEmbedUrl: null,
   openingHours: null,
   email: null,
   social: { facebook: null, instagram: null, tiktok: null },

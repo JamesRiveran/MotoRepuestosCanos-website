@@ -8,6 +8,8 @@ import styles from './ContactCards.module.css';
 export type ContactCardsProps = {
   info: BusinessInfo;
   whatsappHref: string;
+  /** Incrusta el mapa de Google (solo en la página de Contacto). */
+  showMap?: boolean;
 };
 
 const SOCIAL_LABELS = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok' } as const;
@@ -38,7 +40,7 @@ function Card({
  * Datos de contacto del local (RF-43, RF-44). WhatsApp siempre está; cada dato pendiente
  * (`null`) se omite sin dejar huecos. La ubicación va en su propia tarjeta si hay enlace al mapa.
  */
-export function ContactCards({ info, whatsappHref }: ContactCardsProps) {
+export function ContactCards({ info, whatsappHref, showMap = false }: ContactCardsProps) {
   const socials = (Object.keys(SOCIAL_LABELS) as Array<keyof typeof SOCIAL_LABELS>).flatMap(
     (key) => (info.social[key] ? [{ key, url: info.social[key] }] : []),
   );
@@ -92,7 +94,13 @@ export function ContactCards({ info, whatsappHref }: ContactCardsProps) {
           </Card>
         )}
       </ul>
-      {info.mapUrl && <LocationCard address={info.address} mapUrl={info.mapUrl} />}
+      {info.mapUrl && (
+        <LocationCard
+          address={info.address}
+          mapUrl={info.mapUrl}
+          mapEmbedUrl={showMap ? info.mapEmbedUrl : null}
+        />
+      )}
     </div>
   );
 }
