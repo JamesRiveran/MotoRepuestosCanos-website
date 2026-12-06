@@ -1,6 +1,7 @@
 import { MessageCircle } from 'lucide-react';
 import type { AboutContent } from '@/shared/config';
 import { ButtonLink, cx } from '@/shared/ui';
+import { MAIN_PHOTO_SIZES } from '../../model/main-photo';
 import { AboutGallery } from '../AboutGallery/AboutGallery';
 import { AboutPhoto } from '../AboutPhoto/AboutPhoto';
 import styles from './AboutDetails.module.css';
@@ -12,9 +13,6 @@ export type AboutDetailsProps = {
   catalogHref: string;
   whatsappHref: string;
 };
-
-/** Junto al texto: media pantalla en escritorio, ancho completo en móvil. */
-const MAIN_PHOTO_SIZES = '(min-width: 1024px) 600px, 100vw';
 
 /** Cuerpo de /nosotros (RF-44). Cada dato pendiente (`null`) se omite; nunca se rellena. */
 export function AboutDetails({ about, tagline, catalogHref, whatsappHref }: AboutDetailsProps) {

@@ -2,6 +2,10 @@
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { MAIN_PHOTO_SIZES } from './src/about/model/main-photo';
+import { mainPhotoPreloadScript } from './src/about/services/main-photo-preload';
+import { content } from './src/shared/config/content';
+import { routes } from './src/shared/config/routes';
 import { themeScript } from './src/shared/layout/theme/theme-script';
 import {
   productPrefetchConfig,
@@ -146,6 +150,30 @@ function prefetchProductDetail(env: Record<string, string>): Plugin {
   };
 }
 
+/**
+ * Quiénes somos: un script en línea anuncia la foto principal (su LCP) en cuanto llega el HTML, con
+ * el mismo srcset y sizes de la página (ver src/about/services/main-photo-preload.ts).
+ */
+function preloadAboutPhoto(): Plugin {
+  const ANCHOR = /<meta name="viewport"[^>]*>/;
+  return {
+    name: 'preload-about-photo',
+    transformIndexHtml(html) {
+      const photo = content.about.photos[0];
+      if (!photo) return html;
+      const anchor = ANCHOR.exec(html);
+      if (!anchor) throw new Error('index.html ya no tiene <meta name="viewport">');
+      const script = mainPhotoPreloadScript({
+        path: routes.about,
+        src: photo.src,
+        srcSet: photo.srcSet,
+        sizes: MAIN_PHOTO_SIZES,
+      });
+      return html.replace(anchor[0], `${anchor[0]}\n    <script>${script}</script>`);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
@@ -153,6 +181,7 @@ export default defineConfig(({ mode }) => ({
     siteIndexing(loadEnv(mode, process.cwd(), 'VITE_')),
     prefetchProductDetail(loadEnv(mode, process.cwd(), 'VITE_')),
     applyThemeEarly(),
+    preloadAboutPhoto(),
   ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

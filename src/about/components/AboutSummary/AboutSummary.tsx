@@ -1,5 +1,6 @@
 import type { AboutContent } from '@/shared/config';
 import { ButtonLink, cx, SectionHeader } from '@/shared/ui';
+import { MAIN_PHOTO_SIZES } from '../../model/main-photo';
 import { AboutPhoto } from '../AboutPhoto/AboutPhoto';
 import styles from './AboutSummary.module.css';
 
@@ -19,7 +20,7 @@ export function AboutSummary({ about, href }: AboutSummaryProps) {
   return (
     <section className={styles.section} aria-labelledby="nosotros-titulo">
       <div className={cx('container', styles.grid)}>
-        <AboutPhoto photo={about.photos[0] ?? null} sizes="(min-width: 1024px) 600px, 100vw" />
+        <AboutPhoto photo={about.photos[0] ?? null} sizes={MAIN_PHOTO_SIZES} />
         <div>
           <SectionHeader
             eyebrow="Nosotros"
