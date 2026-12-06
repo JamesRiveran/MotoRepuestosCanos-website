@@ -13,6 +13,6 @@
 }
 
 .list a:hover {
-  color: var(--text-inverse);
+  color: var(--text-chrome);
   text-decoration: underline;
 }

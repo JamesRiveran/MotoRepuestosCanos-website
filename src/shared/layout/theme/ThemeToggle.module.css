@@ -1,0 +1,23 @@
+.full {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing);
+}
+
+.full:hover {
+  background: var(--hover-chrome);
+}
+
+.icon {
+  display: inline-flex;
+}

@@ -6,7 +6,7 @@
   padding-left: var(--space-4);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-full);
-  background: var(--color-brilliance);
+  background: var(--bg-input);
 }
 
 .wrapper:focus-within {

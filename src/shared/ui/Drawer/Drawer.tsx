@@ -13,7 +13,7 @@ export type DrawerProps = {
   footer?: ReactNode;
   /** left: menú móvil · right: carrito · bottom: filtros en móvil · top: búsqueda */
   side?: 'left' | 'right' | 'bottom' | 'top';
-  variant?: 'light' | 'dark';
+  variant?: 'light' | 'chrome';
 };
 
 export function Drawer({

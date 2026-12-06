@@ -106,7 +106,7 @@
   padding: 0 var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-full);
-  background: var(--color-brilliance);
+  background: var(--bg-input);
   font-size: var(--text-sm);
   cursor: pointer;
 }

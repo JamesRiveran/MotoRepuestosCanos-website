@@ -5,6 +5,7 @@ import { business, mainNavigation, routes, whatsappUrl } from '@/shared/config';
 import { cx, IconButton } from '@/shared/ui';
 import { Logo } from '../Logo/Logo';
 import { MobileMenu } from '../MobileMenu/MobileMenu';
+import { ThemeToggle } from '../theme';
 import { TopBar } from './TopBar';
 import styles from './Header.module.css';
 
@@ -26,7 +27,7 @@ export function Header({ cartCount = 0, onSearchClick }: HeaderProps) {
           className={styles.menuButton}
           label="Abrir menú"
           icon={<Menu size={24} />}
-          variant="inverse"
+          variant="ghost"
           onClick={() => setMenuOpen(true)}
         />
         <Logo />
@@ -46,11 +47,12 @@ export function Header({ cartCount = 0, onSearchClick }: HeaderProps) {
           </ul>
         </nav>
         <div className={styles.actions}>
+          <ThemeToggle />
           {onSearchClick ? (
             <IconButton
               label="Buscar productos"
               icon={<Search size={22} />}
-              variant="inverse"
+              variant="ghost"
               onClick={onSearchClick}
             />
           ) : (

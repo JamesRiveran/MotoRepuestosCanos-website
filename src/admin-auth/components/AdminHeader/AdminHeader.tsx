@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { routes } from '@/shared/config';
-import { Logo } from '@/shared/layout';
+import { Logo, ThemeToggle } from '@/shared/layout';
 import { Button, cx } from '@/shared/ui';
 import styles from './AdminHeader.module.css';
 
@@ -24,7 +24,8 @@ export function AdminHeader({ email, onSignOut, signingOut }: AdminHeaderProps) 
             Ver catálogo
           </Link>
           {email && <span className={cx(styles.email, styles.hideOnMobile)}>{email}</span>}
-          <Button variant="inverse" size="sm" onClick={onSignOut} loading={signingOut}>
+          <ThemeToggle />
+          <Button variant="secondary" size="sm" onClick={onSignOut} loading={signingOut}>
             Salir
           </Button>
         </nav>

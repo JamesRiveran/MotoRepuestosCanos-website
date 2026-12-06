@@ -13,7 +13,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgb(253 253 253 / 0.12);
+  border: 1px solid var(--border-on-inverse);
   background: var(--bg-inverse-soft);
 }
 

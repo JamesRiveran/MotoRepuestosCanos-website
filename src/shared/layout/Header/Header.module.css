@@ -2,14 +2,15 @@
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
+  border-bottom: 1px solid var(--border-chrome);
+  background: var(--bg-chrome);
+  color: var(--text-chrome);
 }
 
 /* Barra superior */
 .topBar {
-  background: var(--bg-inverse-soft);
-  color: var(--text-inverse-muted);
+  background: var(--bg-chrome-soft);
+  color: var(--text-chrome-muted);
   font-size: var(--text-sm);
 }
 
@@ -40,7 +41,7 @@
 }
 
 .contactList a:hover {
-  color: var(--text-inverse);
+  color: var(--text-chrome);
 }
 
 /* Barra principal */
@@ -71,7 +72,7 @@
 .navLink {
   position: relative;
   padding: var(--space-2) 0;
-  color: var(--text-inverse-muted);
+  color: var(--text-chrome-muted);
   font-family: var(--font-heading);
   font-size: var(--text-lg);
   font-weight: 600;
@@ -82,7 +83,7 @@
 
 .navLink:hover,
 .active {
-  color: var(--text-inverse);
+  color: var(--text-chrome);
 }
 
 .active::after {
@@ -110,11 +111,11 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius-full);
-  color: var(--text-inverse);
+  color: var(--text-chrome);
 }
 
 .iconLink:hover {
-  background: rgb(253 253 253 / 0.12);
+  background: var(--hover-chrome);
 }
 
 .count {

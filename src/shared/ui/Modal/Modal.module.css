@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   padding: var(--space-4);
-  background: rgb(4 3 2 / 0.6);
+  background: var(--overlay-backdrop);
 }
 
 .panel {

@@ -8,7 +8,7 @@
 }
 
 .negative {
-  color: var(--color-error);
+  color: var(--status-error);
   font-weight: 700;
 }
 

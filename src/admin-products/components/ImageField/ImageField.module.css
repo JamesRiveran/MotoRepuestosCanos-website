@@ -23,7 +23,7 @@
 .filled {
   border-style: solid;
   border-width: 1px;
-  background: var(--color-brilliance);
+  background: var(--bg-input);
 }
 
 .image {
@@ -58,7 +58,7 @@
 
 .error {
   margin: 0;
-  color: var(--color-error);
+  color: var(--status-error);
   font-size: var(--text-sm);
   font-weight: 600;
 }

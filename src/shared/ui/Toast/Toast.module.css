@@ -26,7 +26,7 @@
 }
 
 .success {
-  border-left-color: var(--color-success);
+  border-left-color: var(--status-success-solid);
 }
 
 .error {
@@ -34,7 +34,7 @@
 }
 
 .info {
-  border-left-color: var(--color-walrus);
+  border-left-color: var(--border-strong);
 }
 
 .message {
@@ -46,8 +46,8 @@
   padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--color-brilliance);
-  color: var(--text-primary);
+  background: var(--text-inverse);
+  color: var(--bg-inverse);
   font-family: var(--font-heading);
   font-weight: 700;
   cursor: pointer;
@@ -55,7 +55,7 @@
 }
 
 .action:hover {
-  background: var(--color-drifting-cloud);
+  background: var(--text-inverse-muted);
 }
 
 .close {

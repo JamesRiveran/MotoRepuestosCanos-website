@@ -21,7 +21,7 @@
 }
 
 .on {
-  color: var(--color-success);
+  color: var(--status-success);
 }
 
 .off {

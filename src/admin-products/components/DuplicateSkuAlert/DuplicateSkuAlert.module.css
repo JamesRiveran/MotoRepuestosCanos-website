@@ -3,12 +3,12 @@
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-lg);
-  background: var(--color-warning-bg);
+  background: var(--status-warning-bg);
 }
 
 .icon {
   flex-shrink: 0;
-  color: var(--color-warning);
+  color: var(--status-warning);
 }
 
 .title {

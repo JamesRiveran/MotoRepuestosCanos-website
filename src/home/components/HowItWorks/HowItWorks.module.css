@@ -20,7 +20,7 @@
 .number {
   display: block;
   margin-bottom: var(--space-3);
-  color: var(--action-primary);
+  color: var(--text-accent);
   font-family: var(--font-heading);
   font-size: var(--text-3xl);
   font-weight: 700;

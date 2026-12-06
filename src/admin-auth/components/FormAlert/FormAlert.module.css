@@ -5,11 +5,11 @@
 }
 
 .error {
-  background: var(--color-error-bg);
-  color: var(--color-error);
+  background: var(--status-error-bg);
+  color: var(--status-error);
 }
 
 .success {
   background: var(--bg-surface);
-  color: var(--color-success);
+  color: var(--status-success);
 }

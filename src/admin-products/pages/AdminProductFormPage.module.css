@@ -32,8 +32,8 @@
   margin: 0;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  background: var(--color-error-bg);
-  color: var(--color-error);
+  background: var(--status-error-bg);
+  color: var(--status-error);
   font-weight: 600;
 }
 

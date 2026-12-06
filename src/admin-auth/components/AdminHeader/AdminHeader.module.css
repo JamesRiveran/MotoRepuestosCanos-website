@@ -1,6 +1,7 @@
 .header {
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
+  border-bottom: 1px solid var(--border-chrome);
+  background: var(--bg-chrome);
+  color: var(--text-chrome);
 }
 
 .bar {
@@ -20,8 +21,8 @@
 .badge {
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
-  background: var(--bg-inverse-soft);
-  color: var(--text-inverse-muted);
+  background: var(--bg-chrome-soft);
+  color: var(--text-chrome-muted);
   font-size: var(--text-sm);
   font-weight: 600;
 }
@@ -33,12 +34,12 @@
 }
 
 .link {
-  color: var(--text-inverse);
+  color: var(--text-chrome);
   font-weight: 600;
 }
 
 .email {
-  color: var(--text-inverse-muted);
+  color: var(--text-chrome-muted);
   font-size: var(--text-sm);
 }
 

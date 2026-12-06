@@ -2,6 +2,7 @@ import { NavLink } from 'react-router';
 import { business, mainNavigation, routes, whatsappUrl } from '@/shared/config';
 import { Drawer } from '@/shared/ui';
 import { SocialLinks } from '../SocialLinks';
+import { ThemeToggle } from '../theme';
 import styles from './MobileMenu.module.css';
 
 export type MobileMenuProps = {
@@ -11,7 +12,7 @@ export type MobileMenuProps = {
 
 export function MobileMenu({ open, onClose }: MobileMenuProps) {
   return (
-    <Drawer open={open} onClose={onClose} title="Menú" side="left" variant="dark">
+    <Drawer open={open} onClose={onClose} title="Menú" side="left" variant="chrome">
       <nav aria-label="Menú móvil">
         <ul className={styles.list}>
           {mainNavigation.map((item) => (
@@ -37,6 +38,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
         >
           WhatsApp {business.whatsapp.display}
         </a>
+        <ThemeToggle variant="full" />
         <SocialLinks />
       </div>
     </Drawer>

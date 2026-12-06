@@ -2,6 +2,7 @@
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { themeScript } from './src/shared/layout/theme/theme-script';
 import {
   productPrefetchConfig,
   productPrefetchScript,
@@ -92,6 +93,23 @@ function siteIndexing(env: Record<string, string>): Plugin {
 }
 
 /**
+ * Modo claro y oscuro (RF-54): un script en línea aplica el tema antes del primer pintado (sin
+ * parpadeo). Va justo después de <meta charset>, antes de todo lo demás (también del script de la
+ * ficha). La lógica está en src/shared/layout/theme/theme-script.ts.
+ */
+function applyThemeEarly(): Plugin {
+  const ANCHOR = /<meta charset="UTF-8"\s*\/>/;
+  return {
+    name: 'apply-theme-early',
+    transformIndexHtml(html) {
+      const anchor = ANCHOR.exec(html);
+      if (!anchor) throw new Error('index.html ya no tiene <meta charset="UTF-8" />');
+      return html.replace(anchor[0], `${anchor[0]}\n    <script>${themeScript()}</script>`);
+    },
+  };
+}
+
+/**
  * Ficha de producto (fase 10c): un script en línea pide el producto en cuanto llega el HTML, en
  * paralelo con el JavaScript (ver src/product-detail/services/product-prefetch.ts). Va justo después
  * de `viewport` y antes de las hojas de estilo: un script en línea detrás de un CSS espera a que
@@ -123,6 +141,7 @@ export default defineConfig(({ mode }) => ({
     preloadSupabaseClient(),
     siteIndexing(loadEnv(mode, process.cwd(), 'VITE_')),
     prefetchProductDetail(loadEnv(mode, process.cwd(), 'VITE_')),
+    applyThemeEarly(),
   ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
