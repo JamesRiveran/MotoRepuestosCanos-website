@@ -1,13 +1,14 @@
-import { Facebook, Instagram, Music2 } from 'lucide-react';
+import { Facebook, Instagram } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { business, type BusinessSocial } from '@/shared/config';
 import { cx } from '@/shared/ui';
+import { TikTokIcon } from './TikTokIcon';
 import styles from './SocialLinks.module.css';
 
 const NETWORKS: ReadonlyArray<{ key: keyof BusinessSocial; label: string; icon: ReactNode }> = [
   { key: 'facebook', label: 'Facebook', icon: <Facebook size={16} aria-hidden="true" /> },
   { key: 'instagram', label: 'Instagram', icon: <Instagram size={16} aria-hidden="true" /> },
-  { key: 'tiktok', label: 'TikTok', icon: <Music2 size={16} aria-hidden="true" /> },
+  { key: 'tiktok', label: 'TikTok', icon: <TikTokIcon size={16} /> },
 ];
 
 export type SocialLinksProps = {

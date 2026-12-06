@@ -61,7 +61,7 @@
 
 .secondary:hover:not(:disabled) {
   background: var(--text-primary);
-  color: var(--text-inverse);
+  color: var(--bg-page);
 }
 
 .ghost {
@@ -81,5 +81,5 @@
 
 .inverse:hover:not(:disabled) {
   background: var(--text-inverse);
-  color: var(--text-primary);
+  color: var(--bg-inverse);
 }

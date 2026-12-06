@@ -80,7 +80,7 @@ describe('HomePage', () => {
     expect(screen.getByText('Marca A')).toBeInTheDocument();
     expect(screen.getByText('Resumen del negocio.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Visítanos o escríbenos' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Abrir en Google Maps' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cómo llegar' })).toBeInTheDocument();
   });
 
   it('con los datos del negocio en null omite marcas, Quiénes somos y datos de contacto', () => {
@@ -99,7 +99,7 @@ describe('HomePage', () => {
     expect(screen.getByRole('heading', { name: 'Escríbenos' })).toBeInTheDocument();
     expect(screen.queryByText('Dirección')).not.toBeInTheDocument();
     expect(screen.queryByText('Horario')).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Abrir en Google Maps' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Cómo llegar' })).not.toBeInTheDocument();
     expect(container.textContent).not.toMatch(PLACEHOLDER_TEXT);
   });
 });

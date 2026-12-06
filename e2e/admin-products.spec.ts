@@ -26,7 +26,7 @@ test('panel: crear (nace oculto) → publicar → catálogo → ocultar → reti
 }) => {
   const stamp = Date.now();
   const sku = `${E2E_SKU_PREFIX}${stamp}`;
-  const name = `Producto de prueba E2E ${stamp}`;
+  const name = `Producto de prueba E2E ${stamp}`; // lo reconoce TEMPORARY_PRODUCT_NAME (support/catalog.ts)
 
   await signIn(page, credentials!);
 

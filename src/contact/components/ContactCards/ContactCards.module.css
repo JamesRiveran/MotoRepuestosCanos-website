@@ -6,6 +6,8 @@
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  align-items: start;
+  align-content: start;
   gap: var(--space-4);
   margin: 0;
   padding: 0;
@@ -81,6 +83,22 @@
   text-align: center;
 }
 
+.withMap {
+  justify-content: flex-start;
+  padding: 0 0 var(--space-6);
+  overflow: hidden;
+  border-style: solid;
+  border-color: var(--border-default);
+}
+
+.map {
+  display: block;
+  width: 100%;
+  height: 320px;
+  margin-bottom: var(--space-3);
+  border: 0;
+}
+
 .locationIcon {
   color: var(--text-link);
 }
@@ -105,4 +123,15 @@
   .withLocation .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.note {
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.withMap .locationAddress {
+  padding-inline: var(--space-4);
 }

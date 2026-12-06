@@ -7,8 +7,8 @@
 .link {
   display: block;
   padding: var(--space-3) 0;
-  border-bottom: 1px solid rgb(253 253 253 / 0.12);
-  color: var(--text-inverse);
+  border-bottom: 1px solid var(--border-chrome);
+  color: var(--text-chrome);
   font-family: var(--font-heading);
   font-size: var(--text-xl);
   font-weight: 700;
@@ -17,7 +17,7 @@
 }
 
 .link[aria-current='page'] {
-  color: var(--color-canos-red);
+  color: var(--text-accent);
 }
 
 .contact {
@@ -25,7 +25,7 @@
   flex-direction: column;
   gap: var(--space-4);
   margin-top: var(--space-8);
-  color: var(--text-inverse-muted);
+  color: var(--text-chrome-muted);
 }
 
 .whatsapp {

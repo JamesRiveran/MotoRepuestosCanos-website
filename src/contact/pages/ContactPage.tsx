@@ -8,7 +8,7 @@ export function ContactPage() {
     <>
       <title>Contacto · Motorepuestos Canos</title>
       <div className={`container ${styles.page}`}>
-        <ContactSection info={business} whatsappHref={whatsappUrl()} level={1} />
+        <ContactSection info={business} whatsappHref={whatsappUrl()} level={1} showMap />
       </div>
     </>
   );

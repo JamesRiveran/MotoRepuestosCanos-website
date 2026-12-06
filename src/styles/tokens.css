@@ -1,6 +1,9 @@
 /*
- * Tokens de diseño — Requerimientos v1.9, sección 11.
- * Los componentes usan solo estas variables; los colores no se escriben sueltos.
+ * Tokens de diseño — Requerimientos v2.8, sección 11 (paleta) y RF-51 (modo claro y oscuro).
+ * Los componentes usan solo los roles (--bg-*, --text-*, --border-*, --status-*…); los colores no
+ * se escriben sueltos. El tema activo lo marca <html data-theme="light|dark">: lo pone un script en
+ * index.html antes del primer pintado (ver src/shared/layout/theme/theme-script.ts).
+ * Contraste (WCAG AA) verificado para cada par texto/fondo de los dos temas.
  */
 :root {
   /* Paleta de marca */
@@ -15,19 +18,36 @@
   --color-canos-red: #d61118;
   --color-canos-red-hover: #b30e14;
 
-  /* Colores de apoyo (legibilidad y estados) */
+  /* Colores de apoyo del tema claro (legibilidad y estados) */
   --color-surface: #eef2f1;
   --color-text-secondary: #56615c;
   --color-success: #1f7a4d;
+  --color-success-bg: #e6f2ec;
   --color-warning: #8a5a00;
   --color-warning-bg: #fff4db;
   --color-error: #a4161a;
   --color-error-bg: #fdecec;
 
-  /* Roles */
+  /* Colores de apoyo del tema oscuro (derivados de Scandinavian Liquorice) */
+  --color-dark-section: #261617;
+  --color-dark-surface: #2b1b1c;
+  --color-dark-border: #5a4647;
+  --color-dark-accent: #ff6b70;
+  --color-dark-success: #6fd3a0;
+  --color-dark-success-bg: #14301f;
+  --color-dark-warning: #f2c46d;
+  --color-dark-warning-bg: #352707;
+  --color-dark-error: #ff8a8e;
+  --color-dark-error-bg: #3a1214;
+
+  /* ===== Roles: tema claro (predeterminado) ===== */
+  color-scheme: light;
+
   --bg-page: var(--color-brilliance);
   --bg-section: var(--color-drifting-cloud);
   --bg-surface: var(--color-surface);
+  --bg-input: var(--color-brilliance);
+  /* Bandas oscuras de énfasis (carrusel, resumen del carrito, avisos): oscuras en los dos temas */
   --bg-inverse: var(--color-black);
   --bg-inverse-soft: var(--color-liquorice);
   --text-primary: var(--color-ravens-coat);
@@ -35,12 +55,44 @@
   --text-inverse: var(--color-brilliance);
   --text-inverse-muted: var(--color-drifting-cloud);
   --text-link: var(--color-kenyan-copper);
+  /* Texto rojo (acentos): el rojo de marca no alcanza 4,5:1 sobre fondo oscuro */
+  --text-accent: var(--color-canos-red);
   --action-primary: var(--color-canos-red);
   --action-primary-hover: var(--color-canos-red-hover);
   --action-on-primary: var(--color-brilliance);
   --border-default: var(--color-drifting-cloud);
   --border-strong: var(--color-walrus);
   --focus-ring: var(--color-kenyan-copper);
+
+  /* Marco del sitio (encabezado, pie, barra del panel, menú móvil): donde va el logotipo */
+  --bg-chrome: var(--color-brilliance);
+  --bg-chrome-soft: var(--color-drifting-cloud);
+  --text-chrome: var(--color-ravens-coat);
+  --text-chrome-muted: var(--color-text-secondary);
+  --border-chrome: var(--color-drifting-cloud);
+  --bg-chrome-strong: var(--color-drifting-cloud);
+  --hover-chrome: rgb(4 3 2 / 0.06);
+  /* Bordes y realces sobre las bandas oscuras */
+  --border-on-inverse: rgb(253 253 253 / 0.12);
+  --hover-on-inverse: rgb(253 253 253 / 0.12);
+  --hover-neutral: rgb(127 127 127 / 0.15);
+  --overlay-backdrop: rgb(4 3 2 / 0.6);
+
+  /* Estados */
+  --status-success: var(--color-success);
+  --status-success-bg: var(--color-success-bg);
+  /* Relleno verde con texto o perilla blanca (interruptor, avisos): igual en los dos temas */
+  --status-success-solid: var(--color-success);
+  --status-warning: var(--color-warning);
+  --status-warning-bg: var(--color-warning-bg);
+  --status-error: var(--color-error);
+  --status-error-bg: var(--color-error-bg);
+
+  /* Sobre fotografías (carrusel del inicio): igual en los dos temas */
+  --text-on-media: var(--color-brilliance);
+  --scrim-strong: rgb(4 3 2 / 0.88);
+  --scrim-medium: rgb(4 3 2 / 0.6);
+  --scrim-soft: rgb(4 3 2 / 0.35);
 
   /* Tipografía */
   --font-heading: 'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif;
@@ -88,6 +140,47 @@
   --duration-fast: 120ms;
   --duration-normal: 200ms;
   --easing: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ===== Roles: tema oscuro ===== */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-page: var(--color-liquorice);
+  --bg-section: var(--color-dark-section);
+  --bg-surface: var(--color-dark-surface);
+  --bg-input: var(--color-dark-surface);
+  --bg-inverse: var(--color-ravens-coat);
+  --bg-inverse-soft: var(--color-dark-surface);
+  --text-primary: var(--color-brilliance);
+  --text-secondary: var(--color-walrus);
+  --text-inverse: var(--color-brilliance);
+  --text-inverse-muted: var(--color-drifting-cloud);
+  --text-link: var(--color-femme-fatale);
+  --text-accent: var(--color-dark-accent);
+  --border-default: var(--color-dark-border);
+  --border-strong: var(--color-walrus);
+  --focus-ring: var(--color-femme-fatale);
+
+  --bg-chrome: var(--color-ravens-coat);
+  --bg-chrome-soft: var(--color-liquorice);
+  --text-chrome: var(--color-brilliance);
+  --text-chrome-muted: var(--color-drifting-cloud);
+  --border-chrome: rgb(253 253 253 / 0.12);
+  --bg-chrome-strong: var(--color-ravens-coat);
+  --hover-chrome: rgb(253 253 253 / 0.12);
+  --overlay-backdrop: rgb(0 0 0 / 0.7);
+
+  --status-success: var(--color-dark-success);
+  --status-success-bg: var(--color-dark-success-bg);
+  --status-warning: var(--color-dark-warning);
+  --status-warning-bg: var(--color-dark-warning-bg);
+  --status-error: var(--color-dark-error);
+  --status-error-bg: var(--color-dark-error-bg);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -29,13 +29,13 @@
   width: 18px;
   height: 18px;
   border-radius: var(--radius-full);
-  background: var(--color-brilliance);
+  background: var(--text-inverse);
   box-shadow: var(--shadow-sm);
   transition: transform var(--duration-normal) var(--easing);
 }
 
 .on {
-  background: var(--color-success);
+  background: var(--status-success-solid);
 }
 
 .on .thumb {

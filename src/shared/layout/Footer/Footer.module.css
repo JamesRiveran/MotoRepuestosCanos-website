@@ -1,7 +1,7 @@
 .footer {
   margin-top: var(--space-16);
-  background: var(--bg-inverse);
-  color: var(--text-inverse-muted);
+  background: var(--bg-chrome-strong);
+  color: var(--text-chrome-muted);
 }
 
 .grid {
@@ -26,9 +26,15 @@
 
 .heading {
   margin-bottom: var(--space-3);
-  color: var(--text-inverse);
+  color: var(--text-chrome);
   font-size: var(--text-lg);
   text-transform: uppercase;
+}
+
+.subheading {
+  margin: var(--space-2) 0 var(--space-1);
+  color: var(--text-chrome);
+  font-size: var(--text-base);
 }
 
 .list {
@@ -46,13 +52,13 @@
 }
 
 .list a:hover {
-  color: var(--text-inverse);
+  color: var(--text-chrome);
   text-decoration: underline;
 }
 
 .legal {
   padding-block: var(--space-4);
-  border-top: 1px solid rgb(253 253 253 / 0.12);
+  border-top: 1px solid var(--border-chrome);
   font-size: var(--text-sm);
 }
 

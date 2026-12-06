@@ -37,7 +37,7 @@
 }
 
 .inverse:hover {
-  background: rgb(253 253 253 / 0.12);
+  background: var(--hover-on-inverse);
 }
 
 .primary {

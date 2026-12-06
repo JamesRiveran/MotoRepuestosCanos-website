@@ -13,6 +13,26 @@ export type ContentImage = {
   alt: string;
 };
 
+/**
+ * Foto con varios tamaños (srcset): WebP sin metadatos en `public/`, uno por ancho de
+ * `PHOTO_WIDTHS`, con el nombre `{base}-{ancho}.webp`. Ancho y alto evitan saltos de diseño.
+ */
+export type ResponsivePhoto = ContentImage & { srcSet: string; width: number; height: number };
+
+/** Anchos generados de cada foto institucional (proporción 4:3). */
+export const PHOTO_WIDTHS = [480, 800, 1200, 1600] as const;
+
+/** Foto 4:3 de `public/{base}-{ancho}.webp`. */
+export function photo(base: string, alt: string): ResponsivePhoto {
+  return {
+    src: `${base}-800.webp`,
+    srcSet: PHOTO_WIDTHS.map((width) => `${base}-${width}.webp ${width}w`).join(', '),
+    width: 1600,
+    height: 1200,
+    alt,
+  };
+}
+
 export type ContentLink = { label: string; to: string };
 
 export type HeroSlide = {
@@ -38,7 +58,8 @@ export type AboutContent = {
   /** Texto completo de Quiénes somos, un elemento por párrafo. */
   paragraphs: readonly string[] | null;
   yearsOfExperience: number | null;
-  photo: ContentImage | null;
+  /** Fotos del local (la primera es la principal). Vacía: el logotipo sobre el fondo de la marca. */
+  photos: readonly ResponsivePhoto[];
 };
 
 export type SiteContent = {
@@ -127,8 +148,28 @@ export const content: SiteContent = {
   featuredSectionSlugs: ['cascos'],
   about: {
     summary: null,
-    paragraphs: null,
+    paragraphs: [
+      'En Motorepuestos Canos encontrarás cascos, llantas, repuestos y accesorios para tu motocicleta. Trabajamos con marcas reconocidas para ofrecerte productos que se ajusten a tus necesidades.',
+      '¡Todo lo que buscas para tu moto, en un solo lugar!',
+    ],
     yearsOfExperience: null,
-    photo: null,
+    photos: [
+      photo(
+        '/nosotros/local-mostrador',
+        'Interior de Motorepuestos Canos: asientos de moto en la pared, estantes con repuestos y llantas, y el mostrador de atención.',
+      ),
+      photo(
+        '/nosotros/local-cascos-entrada',
+        'Exhibidor de cascos junto a la entrada del local, bajo las luces hexagonales del techo.',
+      ),
+      photo(
+        '/nosotros/local-cascos-exhibidor',
+        'Estantería metálica con cascos de muchos colores, modelos y tallas.',
+      ),
+      photo(
+        '/nosotros/local-cascos-pasillo',
+        'Pasillo del local con exhibidores de cascos a ambos lados.',
+      ),
+    ],
   },
 };

@@ -29,10 +29,10 @@
 }
 
 .compact a:hover {
-  color: var(--text-inverse);
+  color: var(--text-chrome);
 }
 
 .circle a:hover {
-  background: var(--text-inverse);
-  color: var(--text-primary);
+  background: var(--text-chrome);
+  color: var(--bg-chrome);
 }

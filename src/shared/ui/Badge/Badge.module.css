@@ -21,18 +21,18 @@
 }
 
 .success {
-  background: #e6f2ec;
-  color: var(--color-success);
+  background: var(--status-success-bg);
+  color: var(--status-success);
 }
 
 .warning {
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
+  background: var(--status-warning-bg);
+  color: var(--status-warning);
 }
 
 .error {
-  background: var(--color-error-bg);
-  color: var(--color-error);
+  background: var(--status-error-bg);
+  color: var(--status-error);
 }
 
 .accent {

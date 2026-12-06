@@ -15,9 +15,15 @@ describe('ContactSection', () => {
       'href',
       'tel:+50611111111',
     );
-    expect(screen.getAllByText('Calle de prueba 123')).toHaveLength(2); // tarjeta y mapa
-    expect(screen.getByText('Lunes a viernes: 8:00 a. m. a 5:00 p. m.')).toBeInTheDocument();
-    expect(screen.getByText('Sábado: 8:00 a. m. a 12:00 m. d.')).toBeInTheDocument();
+    expect(
+      screen.getAllByText('Calle de prueba 123, Ciudad Prueba, Cantón Prueba, Provincia, País.'),
+    ).toHaveLength(2); // tarjeta y mapa
+    expect(screen.getByText('Frente al parque de prueba.')).toBeInTheDocument();
+    const hours = screen.getByText('Horario').closest('li')!;
+    expect(within(hours).getByText('Lunes a viernes').nextElementSibling).toHaveTextContent(
+      '8:00 a. m. – 5:00 p. m.',
+    );
+    expect(within(hours).getByText('Domingo').nextElementSibling).toHaveTextContent('Cerrado');
     expect(screen.getByRole('link', { name: 'prueba@example.com' })).toHaveAttribute(
       'href',
       'mailto:prueba@example.com',
@@ -26,10 +32,20 @@ describe('ContactSection', () => {
       'href',
       'https://www.instagram.com/prueba',
     );
-    expect(screen.getByRole('link', { name: 'Abrir en Google Maps' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Cómo llegar' })).toHaveAttribute(
       'href',
       'https://maps.google.com/?q=prueba',
     );
+    // En el inicio no se incrusta el mapa
+    expect(screen.queryByTitle(/Mapa con la ubicación/)).not.toBeInTheDocument();
+  });
+
+  it('en la página de Contacto incrusta el mapa, con nombre accesible y carga diferida', () => {
+    render(<ContactSection info={fullBusiness} whatsappHref={WHATSAPP} level={1} showMap />);
+    const map = screen.getByTitle('Mapa con la ubicación de Motorepuestos Canos');
+    expect(map).toHaveAttribute('src', fullBusiness.mapEmbedUrl);
+    expect(map).toHaveAttribute('loading', 'lazy');
+    expect(screen.getByRole('link', { name: 'Cómo llegar' })).toBeInTheDocument();
   });
 
   it('con los datos en null muestra solo WhatsApp, sin huecos ni textos de relleno', () => {
@@ -42,7 +58,7 @@ describe('ContactSection', () => {
     for (const label of ['Teléfono', 'Dirección', 'Horario', 'Correo', 'Redes sociales']) {
       expect(screen.queryByText(label)).not.toBeInTheDocument();
     }
-    expect(screen.queryByRole('link', { name: 'Abrir en Google Maps' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Cómo llegar' })).not.toBeInTheDocument();
     expect(container.textContent).not.toMatch(PLACEHOLDER_TEXT);
   });
 });

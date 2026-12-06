@@ -1,6 +1,8 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone, Share2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { BusinessInfo } from '@/shared/config';
+import { formatAddress } from '@/shared/format';
+import { OpeningHours } from '@/shared/layout';
 import { cx } from '@/shared/ui';
 import { LocationCard } from './LocationCard';
 import styles from './ContactCards.module.css';
@@ -8,6 +10,8 @@ import styles from './ContactCards.module.css';
 export type ContactCardsProps = {
   info: BusinessInfo;
   whatsappHref: string;
+  /** Incrusta el mapa de Google (solo en la página de Contacto). */
+  showMap?: boolean;
 };
 
 const SOCIAL_LABELS = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok' } as const;
@@ -38,7 +42,7 @@ function Card({
  * Datos de contacto del local (RF-43, RF-44). WhatsApp siempre está; cada dato pendiente
  * (`null`) se omite sin dejar huecos. La ubicación va en su propia tarjeta si hay enlace al mapa.
  */
-export function ContactCards({ info, whatsappHref }: ContactCardsProps) {
+export function ContactCards({ info, whatsappHref, showMap = false }: ContactCardsProps) {
   const socials = (Object.keys(SOCIAL_LABELS) as Array<keyof typeof SOCIAL_LABELS>).flatMap(
     (key) => (info.social[key] ? [{ key, url: info.social[key] }] : []),
   );
@@ -59,16 +63,15 @@ export function ContactCards({ info, whatsappHref }: ContactCardsProps) {
         )}
         {info.address && (
           <Card icon={<MapPin size={20} />} label="Dirección">
-            {info.address}
+            {formatAddress(info.address)}
+            {info.address.reference && (
+              <span className={styles.note}>{info.address.reference}</span>
+            )}
           </Card>
         )}
         {info.openingHours && info.openingHours.length > 0 && (
           <Card icon={<Clock size={20} />} label="Horario">
-            {info.openingHours.map((line) => (
-              <span key={line} className={styles.line}>
-                {line}
-              </span>
-            ))}
+            <OpeningHours hours={info.openingHours} />
           </Card>
         )}
         {info.email && (
@@ -92,7 +95,13 @@ export function ContactCards({ info, whatsappHref }: ContactCardsProps) {
           </Card>
         )}
       </ul>
-      {info.mapUrl && <LocationCard address={info.address} mapUrl={info.mapUrl} />}
+      {info.mapUrl && (
+        <LocationCard
+          address={info.address ? formatAddress(info.address) : null}
+          mapUrl={info.mapUrl}
+          mapEmbedUrl={showMap ? info.mapEmbedUrl : null}
+        />
+      )}
     </div>
   );
 }

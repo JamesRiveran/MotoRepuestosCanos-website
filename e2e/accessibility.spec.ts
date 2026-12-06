@@ -39,73 +39,96 @@ async function expectVisibleFocus(page: Page) {
   expect(focus!.visible, `foco visible en ${focus!.tag}`).toBe(true);
 }
 
-test.describe('axe: páginas públicas', () => {
-  test('inicio, catálogo, ficha, carrito, nosotros, contacto y 404', async ({ page }) => {
-    const product = await firstCatalogProduct(page);
-    const pages = [
-      '/',
-      '/productos',
-      product.href,
-      '/carrito',
-      '/nosotros',
-      '/contacto',
-      '/no-existe',
-    ];
-    for (const path of pages) {
-      await page.goto(path);
-      await expectNoAxeViolations(page, path);
-    }
-  });
+/*
+ * Cada revisión con axe corre en los dos temas (RF-51): el sistema del navegador simulado en claro
+ * y en oscuro, sin elección guardada, así que la página sigue a prefers-color-scheme.
+ */
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`tema ${theme === 'light' ? 'claro' : 'oscuro'}`, () => {
+    test.use({ colorScheme: theme });
 
-  test('carrito con productos y aviso de condiciones', async ({ page, browserName }) => {
-    // El Firefox de Playwright se cae al analizar este diálogo con axe (fuera de axe abre bien;
-    // ver cart-quote.spec.ts). Se revisa en Chromium, móvil y WebKit.
-    test.skip(browserName === 'firefox', 'Firefox de Playwright se cae con axe en este diálogo');
-    await blockWhatsApp(page);
-    const product = await firstCatalogProduct(page);
-    await page.goto(product.href);
-    await page
-      .getByRole('button', { name: /Agregar al carrito/ })
-      .first()
-      .click();
-    await page.goto('/carrito');
-    await expect(page.getByRole('heading', { name: 'Tu lista de repuestos' })).toBeVisible();
-    await expectNoAxeViolations(page, 'carrito con productos');
-    await page.getByRole('button', { name: /^Consultar disponibilidad/ }).click();
-    await expect(page.getByRole('dialog', { name: 'Antes de continuar' })).toBeVisible();
-    await expectNoAxeViolations(page, 'aviso de condiciones');
-  });
+    test.describe('axe: páginas públicas', () => {
+      test('inicio, catálogo, ficha, carrito, nosotros, contacto y 404', async ({ page }) => {
+        // Siete páginas, y /contacto carga el mapa de Google: en Firefox pasa de los 45 s normales
+        test.slow();
+        const product = await firstCatalogProduct(page);
+        const pages = [
+          '/',
+          '/productos',
+          product.href,
+          '/carrito',
+          '/nosotros',
+          '/contacto',
+          '/no-existe',
+        ];
+        for (const path of pages) {
+          await page.goto(path);
+          await expectNoAxeViolations(page, path);
+        }
+      });
 
-  test('búsqueda del encabezado abierta', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('banner').getByRole('button', { name: 'Buscar productos' }).click();
-    await page.getByRole('searchbox', { name: 'Buscar productos' }).fill('casco');
-    await expectNoAxeViolations(page, 'búsqueda');
-  });
-});
+      test('carrito con productos y aviso de condiciones', async ({ page, browserName }) => {
+        // El Firefox de Playwright se cae al analizar este diálogo con axe (fuera de axe abre bien;
+        // ver cart-quote.spec.ts). Se revisa en Chromium, móvil y WebKit.
+        test.skip(
+          browserName === 'firefox',
+          'Firefox de Playwright se cae con axe en este diálogo',
+        );
+        await blockWhatsApp(page);
+        const product = await firstCatalogProduct(page);
+        await page.goto(product.href);
+        await page
+          .getByRole('button', { name: /Agregar al carrito/ })
+          .first()
+          .click();
+        await page.goto('/carrito');
+        await expect(page.getByRole('heading', { name: 'Tu lista de repuestos' })).toBeVisible();
+        await expectNoAxeViolations(page, 'carrito con productos');
+        await page.getByRole('button', { name: /^Consultar disponibilidad/ }).click();
+        await expect(page.getByRole('dialog', { name: 'Antes de continuar' })).toBeVisible();
+        await expectNoAxeViolations(page, 'aviso de condiciones');
+      });
 
-test.describe('axe: acceso al panel', () => {
-  for (const path of ['/admin/login', '/admin/recuperar-clave']) {
-    test(path, async ({ page }) => {
-      await page.goto(path);
-      await expectNoAxeViolations(page, path);
+      test('menú móvil abierto', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('/');
+        await page.getByRole('button', { name: 'Abrir menú' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await expectNoAxeViolations(page, 'menú móvil');
+      });
+
+      test('búsqueda del encabezado abierta', async ({ page }) => {
+        await page.goto('/');
+        await page.getByRole('banner').getByRole('button', { name: 'Buscar productos' }).click();
+        await page.getByRole('searchbox', { name: 'Buscar productos' }).fill('casco');
+        await expectNoAxeViolations(page, 'búsqueda');
+      });
     });
-  }
-});
 
-test.describe('axe: panel con sesión', () => {
-  const credentials = adminCredentials();
-  test.skip(!credentials, MISSING_CREDENTIALS);
+    test.describe('axe: acceso al panel', () => {
+      for (const path of ['/admin/login', '/admin/recuperar-clave']) {
+        test(path, async ({ page }) => {
+          await page.goto(path);
+          await expectNoAxeViolations(page, path);
+        });
+      }
+    });
 
-  test('listado y formulario', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'El panel se revisa en Chromium');
-    await signIn(page, credentials!);
-    await expectNoAxeViolations(page, '/admin');
-    await page.getByRole('link', { name: 'Nuevo producto' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Nuevo producto' })).toBeVisible();
-    await expectNoAxeViolations(page, '/admin/productos/nuevo');
+    test.describe('axe: panel con sesión', () => {
+      const credentials = adminCredentials();
+      test.skip(!credentials, MISSING_CREDENTIALS);
+
+      test('listado y formulario', async ({ page, browserName }) => {
+        test.skip(browserName !== 'chromium', 'El panel se revisa en Chromium');
+        await signIn(page, credentials!);
+        await expectNoAxeViolations(page, '/admin');
+        await page.getByRole('link', { name: 'Nuevo producto' }).click();
+        await expect(page.getByRole('heading', { level: 1, name: 'Nuevo producto' })).toBeVisible();
+        await expectNoAxeViolations(page, '/admin/productos/nuevo');
+      });
+    });
   });
-});
+}
 
 test.describe('teclado', () => {
   test('el primer Tab ofrece «Saltar al contenido» y lleva al contenido', async ({

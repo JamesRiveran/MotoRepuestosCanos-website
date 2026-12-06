@@ -1,4 +1,4 @@
-import type { BusinessInfo, SiteContent } from '@/shared/config';
+import { photo, type BusinessInfo, type SiteContent } from '@/shared/config';
 
 /**
  * Datos de prueba del sitio corporativo: todo completo o todo pendiente (`null`).
@@ -9,9 +9,28 @@ export const fullBusiness: BusinessInfo = {
   tagline: 'Taller y motorepuestos',
   whatsapp: { number: '50600000000', display: '0000-0000' },
   secondaryPhone: { display: '1111-1111', tel: '+50611111111' },
-  address: 'Calle de prueba 123',
+  address: {
+    street: 'Calle de prueba 123',
+    locality: 'Ciudad Prueba',
+    canton: 'Cantón Prueba',
+    province: 'Provincia',
+    country: 'País',
+    countryCode: 'CR',
+    reference: 'Frente al parque de prueba.',
+  },
+  geo: { latitude: 9.9, longitude: -84.1 },
   mapUrl: 'https://maps.google.com/?q=prueba',
-  openingHours: ['Lunes a viernes: 8:00 a. m. a 5:00 p. m.', 'Sábado: 8:00 a. m. a 12:00 m. d.'],
+  mapEmbedUrl: 'https://maps.google.com/?q=prueba&output=embed',
+  openingHours: [
+    {
+      days: 'Lunes a viernes',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '08:00',
+      closes: '17:00',
+    },
+    { days: 'Sábado', dayOfWeek: ['Saturday'], opens: '08:00', closes: '12:00' },
+    { days: 'Domingo', dayOfWeek: ['Sunday'], opens: null, closes: null },
+  ],
   email: 'prueba@example.com',
   social: {
     facebook: 'https://www.facebook.com/prueba',
@@ -24,7 +43,9 @@ export const emptyBusiness: BusinessInfo = {
   ...fullBusiness,
   secondaryPhone: null,
   address: null,
+  geo: null,
   mapUrl: null,
+  mapEmbedUrl: null,
   openingHours: null,
   email: null,
   social: { facebook: null, instagram: null, tiktok: null },
@@ -57,14 +78,17 @@ export const fullContent: SiteContent = {
     summary: 'Resumen del negocio.',
     paragraphs: ['Párrafo uno.', 'Párrafo dos.'],
     yearsOfExperience: 20,
-    photo: { src: '/contenido/nosotros/local.webp', alt: 'Fachada del local' },
+    photos: [
+      photo('/nosotros/local', 'Fachada del local'),
+      photo('/nosotros/cascos', 'Exhibidor de cascos'),
+    ],
   },
 };
 
 export const emptyContent: SiteContent = {
   ...fullContent,
   brands: null,
-  about: { summary: null, paragraphs: null, yearsOfExperience: null, photo: null },
+  about: { summary: null, paragraphs: null, yearsOfExperience: null, photos: [] },
 };
 
 /** Texto que nunca debe aparecer en el sitio cuando falta un dato. */

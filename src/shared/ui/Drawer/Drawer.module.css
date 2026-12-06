@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
-  background: rgb(4 3 2 / 0.6);
+  background: var(--overlay-backdrop);
 }
 
 .panel {
@@ -41,9 +41,9 @@
   color: var(--text-primary);
 }
 
-.dark {
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
+.chrome {
+  background: var(--bg-chrome);
+  color: var(--text-chrome);
 }
 
 .header {
@@ -54,8 +54,8 @@
   border-bottom: 1px solid var(--border-default);
 }
 
-.dark .header {
-  border-bottom-color: rgb(253 253 253 / 0.15);
+.chrome .header {
+  border-bottom-color: var(--border-chrome);
 }
 
 .title {
@@ -74,7 +74,7 @@
 }
 
 .close:hover {
-  background: rgb(127 127 127 / 0.15);
+  background: var(--hover-neutral);
 }
 
 .body {

@@ -1,5 +1,6 @@
 import { Clock, MapPin, Phone } from 'lucide-react';
 import { business, whatsappUrl } from '@/shared/config';
+import { formatAddressShort, formatOpeningTime } from '@/shared/format';
 import { cx } from '@/shared/ui';
 import { SocialLinks } from '../SocialLinks';
 import styles from './Header.module.css';
@@ -17,12 +18,16 @@ export function TopBar() {
           </li>
           {business.address && (
             <li className={styles.hideOnMobile}>
-              <MapPin size={14} aria-hidden="true" /> {business.address}
+              <MapPin size={14} aria-hidden="true" /> {formatAddressShort(business.address)}
             </li>
           )}
           {business.openingHours && business.openingHours.length > 0 && (
             <li className={styles.hideOnMobile}>
-              <Clock size={14} aria-hidden="true" /> {business.openingHours.join(' · ')}
+              <Clock size={14} aria-hidden="true" />{' '}
+              {business.openingHours
+                .filter((entry) => entry.opens)
+                .map((entry) => `${entry.days} ${formatOpeningTime(entry)}`)
+                .join(' · ')}
             </li>
           )}
         </ul>

@@ -42,12 +42,19 @@ describe('barra superior y pie de página', () => {
     renderLayout();
     const footer = screen.getByRole('contentinfo');
 
-    expect(screen.getAllByText('Calle de prueba 123')).toHaveLength(2);
+    expect(screen.getByText('Ciudad Prueba, Cantón Prueba')).toBeInTheDocument(); // barra superior
     expect(
-      screen.getByText(
-        'Lunes a viernes: 8:00 a. m. a 5:00 p. m. · Sábado: 8:00 a. m. a 12:00 m. d.',
+      within(footer).getByText(
+        'Calle de prueba 123, Ciudad Prueba, Cantón Prueba, Provincia, País.',
       ),
     ).toBeInTheDocument();
+    // Barra superior: solo los días abiertos
+    expect(
+      screen.getByText('Lunes a viernes 8:00 a. m. – 5:00 p. m. · Sábado 8:00 a. m. – 12:00 m. d.'),
+    ).toBeInTheDocument();
+    // Pie: horario completo como lista de definiciones, con el domingo cerrado
+    expect(within(footer).getByRole('heading', { name: 'Horario' })).toBeInTheDocument();
+    expect(within(footer).getByText('Domingo').nextElementSibling).toHaveTextContent('Cerrado');
     expect(within(footer).getByRole('link', { name: 'Teléfono 1111-1111' })).toHaveAttribute(
       'href',
       'tel:+50611111111',

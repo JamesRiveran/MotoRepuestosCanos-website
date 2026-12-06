@@ -20,7 +20,7 @@ describe('rutas', () => {
     ['/productos/abc', 'Este producto no está disponible'],
     ['/carrito', 'Tu lista de repuestos'],
     ['/nosotros', 'Quiénes somos'],
-    ['/contacto', 'Escríbenos'],
+    ['/contacto', 'Visítanos o escríbenos'],
     ['/admin/login', 'Administración'],
     ['/admin/recuperar-clave', 'Recuperar contraseña'],
   ])('%s muestra «%s»', async (path, heading) => {

@@ -2,6 +2,11 @@
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { MAIN_PHOTO_SIZES } from './src/about/model/main-photo';
+import { mainPhotoPreloadScript } from './src/about/services/main-photo-preload';
+import { content } from './src/shared/config/content';
+import { routes } from './src/shared/config/routes';
+import { themeScript } from './src/shared/layout/theme/theme-script';
 import {
   productPrefetchConfig,
   productPrefetchScript,
@@ -92,6 +97,34 @@ function siteIndexing(env: Record<string, string>): Plugin {
 }
 
 /**
+ * Modo claro y oscuro (RF-51): un script en línea aplica el tema antes del primer pintado (sin
+ * parpadeo). Va justo después de <meta charset>, antes de todo lo demás (también del script de la
+ * ficha). La lógica está en src/shared/layout/theme/theme-script.ts.
+ */
+function applyThemeEarly(): Plugin {
+  // Después de las etiquetas theme-color (el script las ajusta a la elección guardada) y antes de
+  // cualquier hoja de estilos
+  const ANCHOR = /(?:<meta name="theme-color"[^>]*\/>\s*)+/;
+  return {
+    name: 'apply-theme-early',
+    transformIndexHtml(html) {
+      const anchor = ANCHOR.exec(html);
+      if (!anchor)
+        throw new Error('index.html ya no tiene las etiquetas <meta name="theme-color">');
+      if (
+        html.indexOf('rel="stylesheet"') !== -1 &&
+        html.indexOf('rel="stylesheet"') < anchor.index
+      )
+        throw new Error('el script del tema debe ir antes de las hojas de estilos');
+      return html.replace(
+        anchor[0],
+        `${anchor[0].trimEnd()}\n    <script>${themeScript()}</script>\n    `,
+      );
+    },
+  };
+}
+
+/**
  * Ficha de producto (fase 10c): un script en línea pide el producto en cuanto llega el HTML, en
  * paralelo con el JavaScript (ver src/product-detail/services/product-prefetch.ts). Va justo después
  * de `viewport` y antes de las hojas de estilo: un script en línea detrás de un CSS espera a que
@@ -117,12 +150,38 @@ function prefetchProductDetail(env: Record<string, string>): Plugin {
   };
 }
 
+/**
+ * Quiénes somos: un script en línea anuncia la foto principal (su LCP) en cuanto llega el HTML, con
+ * el mismo srcset y sizes de la página (ver src/about/services/main-photo-preload.ts).
+ */
+function preloadAboutPhoto(): Plugin {
+  const ANCHOR = /<meta name="viewport"[^>]*>/;
+  return {
+    name: 'preload-about-photo',
+    transformIndexHtml(html) {
+      const photo = content.about.photos[0];
+      if (!photo) return html;
+      const anchor = ANCHOR.exec(html);
+      if (!anchor) throw new Error('index.html ya no tiene <meta name="viewport">');
+      const script = mainPhotoPreloadScript({
+        path: routes.about,
+        src: photo.src,
+        srcSet: photo.srcSet,
+        sizes: MAIN_PHOTO_SIZES,
+      });
+      return html.replace(anchor[0], `${anchor[0]}\n    <script>${script}</script>`);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     preloadSupabaseClient(),
     siteIndexing(loadEnv(mode, process.cwd(), 'VITE_')),
     prefetchProductDetail(loadEnv(mode, process.cwd(), 'VITE_')),
+    applyThemeEarly(),
+    preloadAboutPhoto(),
   ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

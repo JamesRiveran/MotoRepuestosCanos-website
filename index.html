@@ -4,13 +4,15 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#000000" />
+    <!-- Color de la barra del navegador por tema; el script del tema lo ajusta a la elección guardada -->
+    <meta name="theme-color" content="#fdfdfd" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#040302" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
       content="Encuentra repuestos, cascos y accesorios para tu moto en Motorepuestos Canos. Arma tu lista y pide tu cotización por WhatsApp; te confirmamos la disponibilidad."
     />
-    <!-- Tarjeta al compartir (Open Graph). La imagen es provisional: se cambia cuando llegue la foto
-         del local o el logo final. Con el dominio (fase 10), og:image debe ser una URL absoluta. -->
+    <!-- Tarjeta al compartir (Open Graph): logo del negocio sobre Scandinavian Liquorice (1200 × 630).
+         La compilación vuelve absoluta la og:image con VITE_SITE_URL (ver vite.config.ts). -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CR" />
     <meta property="og:title" content="Motorepuestos Canos · Repuestos para tu moto" />
