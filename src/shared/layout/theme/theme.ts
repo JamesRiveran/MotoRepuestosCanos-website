@@ -1,5 +1,5 @@
 /*
- * Modo claro y oscuro (RF-54, requerimientos v2.8). Por defecto sigue la preferencia del sistema;
+ * Modo claro y oscuro (RF-51, requerimientos v2.8). Por defecto sigue la preferencia del sistema;
  * si el visitante elige uno con el botón, la elección se guarda en este navegador. El tema activo
  * vive en <html data-theme="light|dark"> y los colores salen de los tokens (src/styles/tokens.css).
  */

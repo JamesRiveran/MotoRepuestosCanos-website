@@ -40,7 +40,7 @@ async function expectVisibleFocus(page: Page) {
 }
 
 /*
- * Cada revisión con axe corre en los dos temas (RF-54): el sistema del navegador simulado en claro
+ * Cada revisión con axe corre en los dos temas (RF-51): el sistema del navegador simulado en claro
  * y en oscuro, sin elección guardada, así que la página sigue a prefers-color-scheme.
  */
 for (const theme of ['light', 'dark'] as const) {

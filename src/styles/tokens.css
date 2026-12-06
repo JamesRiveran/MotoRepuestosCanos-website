@@ -1,5 +1,5 @@
 /*
- * Tokens de diseño — Requerimientos v2.8, sección 11 (paleta) y RF-54 (modo claro y oscuro).
+ * Tokens de diseño — Requerimientos v2.8, sección 11 (paleta) y RF-51 (modo claro y oscuro).
  * Los componentes usan solo los roles (--bg-*, --text-*, --border-*, --status-*…); los colores no
  * se escriben sueltos. El tema activo lo marca <html data-theme="light|dark">: lo pone un script en
  * index.html antes del primer pintado (ver src/shared/layout/theme/theme-script.ts).

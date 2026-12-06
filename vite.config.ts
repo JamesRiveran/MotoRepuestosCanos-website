@@ -97,7 +97,7 @@ function siteIndexing(env: Record<string, string>): Plugin {
 }
 
 /**
- * Modo claro y oscuro (RF-54): un script en línea aplica el tema antes del primer pintado (sin
+ * Modo claro y oscuro (RF-51): un script en línea aplica el tema antes del primer pintado (sin
  * parpadeo). Va justo después de <meta charset>, antes de todo lo demás (también del script de la
  * ficha). La lógica está en src/shared/layout/theme/theme-script.ts.
  */

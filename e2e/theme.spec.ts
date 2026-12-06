@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** Modo claro y oscuro (RF-54). */
+/** Modo claro y oscuro (RF-51). */
 
 const themeOf = (page: Page) => page.evaluate(() => document.documentElement.dataset.theme);
 const logoSrc = (page: Page) =>
