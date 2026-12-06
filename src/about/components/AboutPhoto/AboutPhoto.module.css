@@ -6,7 +6,10 @@
 }
 
 .photo {
+  display: block;
+  height: auto;
   object-fit: cover;
+  background: var(--bg-surface);
 }
 
 .fallback {

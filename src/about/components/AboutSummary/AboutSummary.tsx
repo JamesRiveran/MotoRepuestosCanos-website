@@ -19,7 +19,7 @@ export function AboutSummary({ about, href }: AboutSummaryProps) {
   return (
     <section className={styles.section} aria-labelledby="nosotros-titulo">
       <div className={cx('container', styles.grid)}>
-        <AboutPhoto photo={about.photo} />
+        <AboutPhoto photo={about.photos[0] ?? null} sizes="(min-width: 1024px) 600px, 100vw" />
         <div>
           <SectionHeader
             eyebrow="Nosotros"

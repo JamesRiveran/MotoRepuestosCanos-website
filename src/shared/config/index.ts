@@ -2,7 +2,7 @@ export { env } from './env';
 export type { Env } from './env';
 export { business } from './business';
 export type { BusinessInfo, BusinessPhone, BusinessSocial } from './business';
-export { content } from './content';
+export { content, photo, PHOTO_WIDTHS } from './content';
 export type {
   AboutContent,
   Benefit,
@@ -11,6 +11,7 @@ export type {
   ContentLink,
   HeroSlide,
   HowItWorksStep,
+  ResponsivePhoto,
   SiteContent,
 } from './content';
 export { routes, mainNavigation } from './routes';

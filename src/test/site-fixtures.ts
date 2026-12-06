@@ -1,4 +1,4 @@
-import type { BusinessInfo, SiteContent } from '@/shared/config';
+import { photo, type BusinessInfo, type SiteContent } from '@/shared/config';
 
 /**
  * Datos de prueba del sitio corporativo: todo completo o todo pendiente (`null`).
@@ -57,14 +57,17 @@ export const fullContent: SiteContent = {
     summary: 'Resumen del negocio.',
     paragraphs: ['Párrafo uno.', 'Párrafo dos.'],
     yearsOfExperience: 20,
-    photo: { src: '/contenido/nosotros/local.webp', alt: 'Fachada del local' },
+    photos: [
+      photo('/nosotros/local', 'Fachada del local'),
+      photo('/nosotros/cascos', 'Exhibidor de cascos'),
+    ],
   },
 };
 
 export const emptyContent: SiteContent = {
   ...fullContent,
   brands: null,
-  about: { summary: null, paragraphs: null, yearsOfExperience: null, photo: null },
+  about: { summary: null, paragraphs: null, yearsOfExperience: null, photos: [] },
 };
 
 /** Texto que nunca debe aparecer en el sitio cuando falta un dato. */
