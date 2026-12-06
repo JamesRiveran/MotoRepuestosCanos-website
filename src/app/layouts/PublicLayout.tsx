@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router';
 import { useCartCount } from '@/cart';
 import { CatalogSectionLinks, HeaderSearch } from '@/catalog';
-import { Footer, Header } from '@/shared/layout';
+import { Footer, Header, LocalBusinessData } from '@/shared/layout';
 import styles from './PublicLayout.module.css';
 
 /** Estructura del sitio público: la lupa abre la búsqueda del catálogo y el carrito muestra sus unidades. */
@@ -21,6 +21,7 @@ export function PublicLayout() {
         <Outlet />
       </main>
       <Footer sections={<CatalogSectionLinks />} />
+      <LocalBusinessData />
       <ScrollRestoration />
     </div>
   );

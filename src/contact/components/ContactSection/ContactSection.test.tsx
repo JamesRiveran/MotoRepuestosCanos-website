@@ -15,9 +15,15 @@ describe('ContactSection', () => {
       'href',
       'tel:+50611111111',
     );
-    expect(screen.getAllByText('Calle de prueba 123')).toHaveLength(2); // tarjeta y mapa
-    expect(screen.getByText('Lunes a viernes: 8:00 a. m. a 5:00 p. m.')).toBeInTheDocument();
-    expect(screen.getByText('Sábado: 8:00 a. m. a 12:00 m. d.')).toBeInTheDocument();
+    expect(
+      screen.getAllByText('Calle de prueba 123, Ciudad Prueba, Cantón Prueba, Provincia, País.'),
+    ).toHaveLength(2); // tarjeta y mapa
+    expect(screen.getByText('Frente al parque de prueba.')).toBeInTheDocument();
+    const hours = screen.getByText('Horario').closest('li')!;
+    expect(within(hours).getByText('Lunes a viernes').nextElementSibling).toHaveTextContent(
+      '8:00 a. m. – 5:00 p. m.',
+    );
+    expect(within(hours).getByText('Domingo').nextElementSibling).toHaveTextContent('Cerrado');
     expect(screen.getByRole('link', { name: 'prueba@example.com' })).toHaveAttribute(
       'href',
       'mailto:prueba@example.com',

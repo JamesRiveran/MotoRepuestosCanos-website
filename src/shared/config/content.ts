@@ -148,7 +148,10 @@ export const content: SiteContent = {
   featuredSectionSlugs: ['cascos'],
   about: {
     summary: null,
-    paragraphs: null,
+    paragraphs: [
+      'En Motorepuestos Canos encontrarás cascos, llantas, repuestos y accesorios para tu motocicleta. Trabajamos con marcas reconocidas para ofrecerte productos que se ajusten a tus necesidades.',
+      '¡Todo lo que buscas para tu moto, en un solo lugar!',
+    ],
     yearsOfExperience: null,
     photos: [
       photo(

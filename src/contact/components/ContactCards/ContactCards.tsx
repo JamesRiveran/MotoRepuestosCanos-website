@@ -1,6 +1,8 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone, Share2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { BusinessInfo } from '@/shared/config';
+import { formatAddress } from '@/shared/format';
+import { OpeningHours } from '@/shared/layout';
 import { cx } from '@/shared/ui';
 import { LocationCard } from './LocationCard';
 import styles from './ContactCards.module.css';
@@ -61,16 +63,15 @@ export function ContactCards({ info, whatsappHref, showMap = false }: ContactCar
         )}
         {info.address && (
           <Card icon={<MapPin size={20} />} label="Dirección">
-            {info.address}
+            {formatAddress(info.address)}
+            {info.address.reference && (
+              <span className={styles.note}>{info.address.reference}</span>
+            )}
           </Card>
         )}
         {info.openingHours && info.openingHours.length > 0 && (
           <Card icon={<Clock size={20} />} label="Horario">
-            {info.openingHours.map((line) => (
-              <span key={line} className={styles.line}>
-                {line}
-              </span>
-            ))}
+            <OpeningHours hours={info.openingHours} />
           </Card>
         )}
         {info.email && (
@@ -96,7 +97,7 @@ export function ContactCards({ info, whatsappHref, showMap = false }: ContactCar
       </ul>
       {info.mapUrl && (
         <LocationCard
-          address={info.address}
+          address={info.address ? formatAddress(info.address) : null}
           mapUrl={info.mapUrl}
           mapEmbedUrl={showMap ? info.mapEmbedUrl : null}
         />

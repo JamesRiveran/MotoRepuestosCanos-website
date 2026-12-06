@@ -6,3 +6,5 @@ export { MobileMenu } from './MobileMenu/MobileMenu';
 export { Logo, LogoImage } from './Logo/Logo';
 export { ThemeToggle, useTheme } from './theme';
 export type { Theme, ThemeToggleProps } from './theme';
+export { OpeningHours } from './OpeningHours/OpeningHours';
+export { LocalBusinessData } from './LocalBusinessData';

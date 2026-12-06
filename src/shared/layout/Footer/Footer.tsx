@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { business, mainNavigation, whatsappUrl } from '@/shared/config';
+import { formatAddress } from '@/shared/format';
 import { cx } from '@/shared/ui';
 import { Logo } from '../Logo/Logo';
+import { OpeningHours } from '../OpeningHours/OpeningHours';
 import { SocialLinks } from '../SocialLinks';
 import styles from './Footer.module.css';
 
@@ -53,7 +55,7 @@ export function Footer({ sections }: FooterProps) {
                 </a>
               </li>
             )}
-            {business.address && <li>{business.address}</li>}
+            {business.address && <li>{formatAddress(business.address)}</li>}
             {business.mapUrl && (
               <li>
                 <a href={business.mapUrl} target="_blank" rel="noopener noreferrer">
@@ -61,9 +63,12 @@ export function Footer({ sections }: FooterProps) {
                 </a>
               </li>
             )}
-            {business.openingHours?.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
+            {business.openingHours && business.openingHours.length > 0 && (
+              <li>
+                <h3 className={styles.subheading}>Horario</h3>
+                <OpeningHours hours={business.openingHours} />
+              </li>
+            )}
             {business.email && (
               <li>
                 <a href={`mailto:${business.email}`}>{business.email}</a>
