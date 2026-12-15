@@ -3,12 +3,14 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { getProductImageUrl } from '@/catalog';
 import { routes } from '@/shared/config';
 import { Button, ButtonLink, EmptyState, Spinner } from '@/shared/ui';
+import { BackgroundRemover } from '../components/BackgroundRemover/BackgroundRemover';
 import { ImageCropper } from '../components/ImageCropper/ImageCropper';
 import { ImageField } from '../components/ImageField/ImageField';
 import { ProductForm } from '../components/ProductForm/ProductForm';
 import {
   useAdminCategories,
   useAdminProduct,
+  useBackgroundRemover,
   useImageCropper,
   useNewProductId,
   useProductEditorState,
@@ -20,6 +22,7 @@ function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
   const navigate = useNavigate();
   const categories = useAdminCategories();
   const state = useProductEditorState(id, product, getProductImageUrl(product?.imagePath));
+  const remover = useBackgroundRemover(state.image.original);
   const cropper = useImageCropper(state.image.source);
   const isNew = product === null;
 
@@ -67,6 +70,15 @@ function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
           submitting={state.saving}
           onSubmit={state.submit}
           onCancel={() => navigate(routes.admin)}
+        />
+        <BackgroundRemover
+          open={state.image.original !== null}
+          remover={remover}
+          processing={state.image.processing}
+          error={state.image.backgroundError}
+          onContinue={() => remover.options && state.image.applyBackground(remover.options)}
+          onKeep={state.image.keepBackground}
+          onCancel={state.image.cancelCrop}
         />
         <ImageCropper
           src={state.image.source?.url ?? null}

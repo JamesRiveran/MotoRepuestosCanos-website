@@ -50,7 +50,7 @@ export default defineConfig({
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
-      testIgnore: /admin-products|admin-image-crop/,
+      testIgnore: /admin-products|admin-image-crop|admin-background/,
     },
     { name: 'webkit', use: { ...devices['iPhone 13'] }, testIgnore: /admin-products/ },
   ],

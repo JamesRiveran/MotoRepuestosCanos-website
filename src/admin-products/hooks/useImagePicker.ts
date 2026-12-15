@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { checkImage, type Crop } from '../model';
+import { checkImage, type BackgroundOptions, type Crop } from '../model';
 import { loadImage, type LoadedImage } from './load-image';
+import { removeImageBackground } from './remove-background';
 import { renderCrop } from './render-crop';
 
 /** Foto encuadrada en el formulario, todavía sin subir. */
@@ -12,18 +13,27 @@ export type PickedImage = {
   previewUrl: string;
 };
 
+/** Foto en preparación: la original (paso «Quitar fondo») y la que se encuadra. */
+type Session = { original: LoadedImage; cropSource: LoadedImage | null };
+
+const urlsOf = (session: Session | null) =>
+  new Set([session?.original.url, session?.cropSource?.url].filter((url) => url !== undefined));
+
 /**
- * Elegir, tomar o pegar una foto (RF-29, RN-19). Valida el tipo y la abre para encuadrarla
- * (`source`); al confirmar, genera la imagen cuadrada que se sube. Cancelar deja la foto anterior.
- * Pegar funciona en toda la página del formulario mientras no se esté escribiendo en un campo de
- * texto ni encuadrando otra foto.
+ * Elegir, tomar o pegar una foto (RF-29, RN-19). Valida el tipo y la abre en dos pasos: «Quitar
+ * fondo» (`original`, se puede saltar) y el encuadre (`source`); al confirmar, genera la imagen
+ * cuadrada que se sube. Cancelar en cualquier paso deja la foto anterior. Pegar funciona en toda la
+ * página del formulario mientras no se esté escribiendo en un campo de texto ni preparando otra foto.
  */
 export function useImagePicker() {
   const [picked, setPicked] = useState<PickedImage | null>(null);
-  const [source, setSource] = useState<LoadedImage | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Error del paso «Quitar fondo»: se muestra dentro del diálogo. */
+  const [backgroundError, setBackgroundError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
-  const cropping = useRef(false);
+  const busy = useRef(false);
+  const liveUrls = useRef(new Set<string>());
 
   useEffect(
     () => () => {
@@ -31,12 +41,17 @@ export function useImagePicker() {
     },
     [picked],
   );
+  // Libera las fotos temporales que ya no usa ningún paso
   useEffect(() => {
-    cropping.current = source !== null;
-    return () => {
-      if (source) URL.revokeObjectURL(source.url);
-    };
-  }, [source]);
+    busy.current = session !== null;
+    const current = urlsOf(session);
+    for (const url of liveUrls.current) if (!current.has(url)) URL.revokeObjectURL(url);
+    liveUrls.current = current;
+  }, [session]);
+  useEffect(() => {
+    const urls = liveUrls;
+    return () => urls.current.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
 
   const pick = useCallback(async (file: File) => {
     setError(null);
@@ -48,14 +63,40 @@ export function useImagePicker() {
     if (!loaded || loaded.width === 0 || loaded.height === 0) {
       return setError('No se pudo abrir la foto. Prueba con otra.');
     }
-    setSource(loaded);
+    setBackgroundError(null);
+    setSession({ original: loaded, cropSource: null });
   }, []);
+
+  const keepBackground = useCallback(
+    () => setSession((s) => s && { ...s, cropSource: s.original }),
+    [],
+  );
+
+  const applyBackground = useCallback(
+    async (options: BackgroundOptions) => {
+      if (!session) return;
+      setProcessing(true);
+      const result = await removeImageBackground(session.original, options).catch(() => null);
+      setProcessing(false);
+      if (!result) {
+        setBackgroundError('No se pudo quitar el fondo. Prueba de nuevo o mantén el fondo.');
+        return;
+      }
+      setBackgroundError(null);
+      setSession((s) => (s?.original === session.original ? { ...s, cropSource: result } : s));
+    },
+    [session],
+  );
+
+  const source = session?.cropSource ?? null;
 
   const confirmCrop = useCallback(
     async (crop: Crop) => {
       if (!source) return;
       setProcessing(true);
-      const blob = await renderCrop(source.element, source, crop).catch(() => null);
+      const blob = await renderCrop(source.element, source, crop, source.transparent).catch(
+        () => null,
+      );
       setProcessing(false);
       if (!blob) {
         setError('No se pudo preparar la foto. Prueba con otra.');
@@ -68,12 +109,12 @@ export function useImagePicker() {
           previewUrl: URL.createObjectURL(blob),
         });
       }
-      setSource(null);
+      setSession(null);
     },
     [source],
   );
 
-  const cancelCrop = useCallback(() => setSource(null), []);
+  const cancel = useCallback(() => setSession(null), []);
 
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
@@ -82,7 +123,7 @@ export function useImagePicker() {
       const file = Array.from(event.clipboardData?.files ?? []).find((f) =>
         f.type.startsWith('image/'),
       );
-      if (!file || cropping.current || (typing && !target?.closest('[data-image-drop]'))) return;
+      if (!file || busy.current || (typing && !target?.closest('[data-image-drop]'))) return;
       event.preventDefault();
       void pick(file);
     };
@@ -95,5 +136,20 @@ export function useImagePicker() {
     setError(null);
   }, []);
 
-  return { picked, source, error, processing, pick, confirmCrop, cancelCrop, clear };
+  return {
+    picked,
+    /** Foto en el paso «Quitar fondo» (null fuera de ese paso). */
+    original: session && !session.cropSource ? session.original : null,
+    /** Foto en el paso de encuadre. */
+    source,
+    error,
+    backgroundError,
+    processing,
+    pick,
+    keepBackground,
+    applyBackground,
+    confirmCrop,
+    cancelCrop: cancel,
+    clear,
+  };
 }

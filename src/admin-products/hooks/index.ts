@@ -3,6 +3,13 @@ export { useAdminCounters, useAdminProducts, useDuplicateSkus } from './useAdmin
 export { useDeleteProduct } from './useDeleteProduct';
 export { useImagePicker, type PickedImage } from './useImagePicker';
 export { useImageCropper, type ImageCropperController } from './useImageCropper';
+export {
+  useBackgroundRemover,
+  type BackgroundBackdrop,
+  type BackgroundRemoverController,
+  type BackgroundTool,
+  type BackgroundView,
+} from './useBackgroundRemover';
 export type { CropFrameBindings } from './useCropGestures';
 export type { LoadedImage } from './load-image';
 export { useListParams } from './useListParams';

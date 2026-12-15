@@ -119,15 +119,26 @@ for (const theme of ['light', 'dark'] as const) {
       const credentials = adminCredentials();
       test.skip(!credentials, MISSING_CREDENTIALS);
 
-      test('listado, formulario y encuadre de la foto', async ({ page, browserName }) => {
+      test('listado, formulario, quitar el fondo y encuadre de la foto', async ({
+        page,
+        browserName,
+      }) => {
         test.skip(browserName !== 'chromium', 'El panel se revisa en Chromium');
         await signIn(page, credentials!);
         await expectNoAxeViolations(page, '/admin');
         await page.getByRole('link', { name: 'Nuevo producto' }).click();
         await expect(page.getByRole('heading', { level: 1, name: 'Nuevo producto' })).toBeVisible();
         await expectNoAxeViolations(page, '/admin/productos/nuevo');
-        // Encuadre de la foto (no guarda nada)
-        await pickTestPhoto(page, 1600, 800);
+        // Quitar el fondo y encuadre de la foto (no guarda nada)
+        await pickTestPhoto(page, 1600, 800, 'fondo');
+        const remover = page.getByRole('dialog', { name: 'Quita el fondo' });
+        await expect(remover.getByTestId('bg-status')).toHaveText('Fondo detectado: verde.');
+        await expectNoAxeViolations(page, 'quitar el fondo');
+        await remover.getByRole('button', { name: 'Quitar también una zona (toca)' }).click();
+        await remover.getByRole('switch', { name: 'Quitar sombras' }).click();
+        await remover.getByRole('radio', { name: 'Tarjeta (modo oscuro)' }).check();
+        await expectNoAxeViolations(page, 'quitar el fondo con herramientas');
+        await remover.getByRole('button', { name: 'Mantener el fondo' }).click();
         const cropper = page.getByRole('dialog', { name: 'Encuadra la foto' });
         await expect(cropper).toBeVisible();
         await expectNoAxeViolations(page, 'encuadre de la foto');

@@ -38,6 +38,13 @@ vi.mock('../hooks/load-image', () => ({
 vi.mock('../hooks/render-crop', () => ({
   renderCrop: vi.fn(async () => new Blob(['cuadrada'], { type: 'image/webp' })),
 }));
+vi.mock('../hooks/read-pixels', () => ({
+  readPixels: () => {
+    throw new Error('sin lienzo');
+  },
+  pixelsToImage: vi.fn(),
+}));
+vi.mock('../components/BackgroundRemover/draw-pixels', () => ({ drawPixels: vi.fn() }));
 
 const node = (
   id: string,
@@ -350,6 +357,7 @@ describe('AdminProductFormPage', () => {
     });
     const input = await screen.findByTestId('image-input');
     await userEvent.upload(input, new File(['x'], 'foto.png', { type: 'image/png' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Mantener el fondo' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Usar esta foto' }));
     expect(await screen.findByText(/foto\.png/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));

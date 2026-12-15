@@ -24,6 +24,14 @@ const imaging = vi.hoisted(() => ({
 }));
 vi.mock('../hooks/load-image', () => ({ loadImage: imaging.loadImage }));
 vi.mock('../hooks/render-crop', () => ({ renderCrop: imaging.renderCrop }));
+// Sin lienzo no hay vista previa del paso «Quitar fondo»: aquí se mantiene el fondo
+vi.mock('../hooks/read-pixels', () => ({
+  readPixels: () => {
+    throw new Error('sin lienzo');
+  },
+  pixelsToImage: vi.fn(),
+}));
+vi.mock('../components/BackgroundRemover/draw-pixels', () => ({ drawPixels: vi.fn() }));
 
 vi.mock('@/catalog', async (importOriginal) => {
   const actual = await importOriginal<typeof CatalogModule>();
@@ -81,7 +89,13 @@ async function openCropper() {
   fireEvent.change(screen.getByTestId('image-input'), {
     target: { files: [new File(['x'], 'escape.jpg', { type: 'image/jpeg' })] },
   });
+  await keepBackground();
   return { dialog: await screen.findByRole('dialog', { name: 'Encuadra la foto' }), replace };
+}
+
+async function keepBackground() {
+  const step = await screen.findByRole('dialog', { name: 'Quita el fondo' });
+  await userEvent.click(within(step).getByRole('button', { name: 'Mantener el fondo' }));
 }
 
 const lastCrop = () => imaging.renderCrop.mock.calls.at(-1)?.[2];
@@ -192,6 +206,7 @@ describe('encuadre de la foto', () => {
       screen.getByTestId('image-input'),
       new File(['x'], 'enorme.png', { type: 'image/png' }),
     );
+    await keepBackground();
     await userEvent.click(await screen.findByRole('button', { name: 'Usar esta foto' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'No se pudo preparar la foto. Prueba con otra.',

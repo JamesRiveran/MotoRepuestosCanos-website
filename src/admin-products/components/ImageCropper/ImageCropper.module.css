@@ -58,7 +58,7 @@
   position: absolute;
   inset: 0;
   border-radius: var(--radius-lg);
-  background: var(--bg-surface);
+  background: var(--bg-product-photo);
 }
 
 /* Oscurece todo lo de afuera y marca el borde del cuadro */
@@ -75,7 +75,11 @@
 .thumb {
   position: relative;
   overflow: hidden;
-  background: var(--bg-surface);
+  background: var(--bg-product-photo);
+}
+
+.thumb .photo {
+  filter: var(--filter-product-photo);
 }
 
 .photo {
