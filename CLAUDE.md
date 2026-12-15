@@ -6,6 +6,7 @@ Catálogo web de repuestos de moto con carrito de cotización que se envía por 
 
 1. Lee `docs/PLAN_DE_DESARROLLO.md`: la tabla **Estado** y la **Bitácora** dicen en qué fase vamos.
 2. Sigue el **protocolo de fase** del plan (rama `fase-N-nombre`, verificación, documentación, bitácora).
+   - **Verificación que detiene todo (regla del usuario, 15-dic):** lint, typecheck, pruebas y build se corren encadenados de modo que **cualquier código de salida distinto de cero detenga lo que sigue** (`&&` o `set -e`), por ejemplo `npm run lint && npm run typecheck && npm test && npm run build && git push origin master`. **Nunca** se decide si pasó buscando texto en la salida (`grep "Tests "`, `tail`): una tubería devuelve el código del último comando y oculta la falla. **Si cualquier verificación falla, no se hace push a `master`** (publica el sitio): se investiga, se corrige en una rama y se vuelve a pedir aprobación.
 3. Ante dudas de negocio, la fuente de verdad es `docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.12.md`. Si algo no está ahí o se contradice, **pregunta**; no agregues alcance (sección 16).
 4. Diseño: `docs/referencia-diseno/` (HTML y capturas). Si el diseño y los requerimientos no coinciden, mandan los requerimientos.
 

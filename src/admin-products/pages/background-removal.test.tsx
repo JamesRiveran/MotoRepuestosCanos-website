@@ -112,7 +112,13 @@ async function openStep() {
   fireEvent.change(screen.getByTestId('image-input'), {
     target: { files: [new File(['x'], 'casco.jpg', { type: 'image/jpeg' })] },
   });
-  return screen.findByRole('dialog', { name: 'Quita el fondo' });
+  const dialog = await screen.findByRole('dialog', { name: 'Quita el fondo' });
+  // «Continuar» se habilita cuando está la primera vista previa (valor diferido): sin esperar,
+  // un clic en una máquina lenta cae sobre el botón deshabilitado
+  await waitFor(() =>
+    expect(within(dialog).getByRole('button', { name: 'Continuar' })).toBeEnabled(),
+  );
+  return dialog;
 }
 
 const status = () => screen.getByTestId('bg-status');
