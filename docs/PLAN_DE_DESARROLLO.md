@@ -22,7 +22,7 @@
 1. Leer `CLAUDE.md`, este plan y las secciones de los requerimientos que cita la fase.
 2. Cambiar el estado de la fase a 🟡 _En curso_ y crear la rama `fase-N-nombre` desde `master` (la rama principal del repositorio).
 3. Ejecutar las tareas en orden, con commits pequeños (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
-4. Correr la verificación de la fase (`npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y lo que indique la fase).
+4. Correr la verificación de la fase (`npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y lo que indique la fase) **encadenada con `&&` o `set -e`**, para que un código de salida distinto de cero lo detenga todo; nunca se juzga buscando texto en la salida. Si algo falla, no hay merge ni push a `master` (regla del usuario, 15-dic; ver `CLAUDE.md`).
 5. **Actualizar la documentación** que la fase haya tocado (requerimientos, README, diagrama, este plan).
 6. Marcar la fase como ✅ _Terminada_, registrar una entrada en la **Bitácora** y fusionar la rama en `master` (con aprobación).
 7. **Publicar en producción** (con aprobación): el merge a `master` publica `https://motorepuestoscanos.com` (Cloudflare Workers, rama de producción `master`). Luego probar lo nuevo en el dominio y revisar que no queden datos `E2E-…`. `release/qa` (Vercel) es solo respaldo: se adelanta con fast-forward cuando se pida.
