@@ -11,6 +11,7 @@ import {
   fullContent,
   PLACEHOLDER_TEXT,
 } from '@/test/site-fixtures';
+import indexHtml from '../../../index.html?raw';
 import { HomePage } from './HomePage';
 
 const site = vi.hoisted(() => ({ business: undefined as unknown, content: undefined as unknown }));
@@ -62,6 +63,15 @@ describe('HomePage', () => {
   beforeEach(() => {
     site.business = fullBusiness;
     site.content = fullContent;
+  });
+
+  it('el título de la pestaña es el aprobado, el mismo de index.html (fase 9)', () => {
+    renderWithProviders(<HomePage renderProductActions={() => null} />);
+
+    const approved = new DOMParser().parseFromString(indexHtml, 'text/html').title;
+    expect(approved).toBe('Motorepuestos Canos · Repuestos y accesorios para tu moto');
+    // React reemplaza el título de index.html al cargar la página: deben coincidir
+    expect(document.title).toBe(approved);
   });
 
   it('con el contenido completo muestra todas las secciones del inicio', async () => {
