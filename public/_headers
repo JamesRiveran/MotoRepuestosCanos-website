@@ -1,0 +1,6 @@
+# Cabeceras de Cloudflare Workers (archivos estáticos). Vite copia este archivo a dist/.
+# /assets/ solo tiene archivos con hash en el nombre: si cambian, cambia el nombre.
+# Todo lo demás (index.html y las rutas de la SPA, logos, fotos de public/) conserva la caché
+# por defecto de Cloudflare (max-age=0, must-revalidate): una publicación se ve enseguida.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
