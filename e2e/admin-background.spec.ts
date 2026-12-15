@@ -90,7 +90,8 @@ test('panel: quitar el fondo verde deja las esquinas transparentes y el producto
   );
   await page.getByRole('button', { name: 'Guardar producto' }).click();
   const path = new URL((await upload).url()).pathname.split('/product-images/')[1]!;
-  await expect(page.getByText(/Producto creado y oculto/)).toBeVisible();
+  // Escribe en la base real: con varias pruebas en paralelo puede pasar de 10 s
+  await expect(page.getByText(/Producto creado y oculto/)).toBeVisible({ timeout: 30_000 });
   await page.goto(`/admin/productos/${path.split('/')[1]}`);
   const image = page.getByRole('img', { name: 'Foto del producto' });
   await expect(image).toHaveAttribute('src', new RegExp(`${path.replace(/\./g, '\\.')}$`));

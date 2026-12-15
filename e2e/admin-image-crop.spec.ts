@@ -68,7 +68,8 @@ async function useSaveAndInspect(page: Page, dialog: Locator, samplesAt: number[
   );
   await page.getByRole('button', { name: 'Guardar producto' }).click();
   const path = new URL((await upload).url()).pathname.split('/product-images/')[1]!;
-  await expect(page.getByText(/Producto creado y oculto/)).toBeVisible();
+  // Escribe en la base real: con varias pruebas en paralelo puede pasar de 10 s
+  await expect(page.getByText(/Producto creado y oculto/)).toBeVisible({ timeout: 30_000 });
   const [, productId] = path.split('/');
   await page.goto(`/admin/productos/${productId}`);
   const image = page.getByRole('img', { name: 'Foto del producto' });
