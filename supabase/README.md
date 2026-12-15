@@ -3,7 +3,7 @@
 Proyecto: `uqcqafnyiguwrgykbqxx` · región us-east-1 · PostgreSQL 17
 URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 
-## Estado (5 de diciembre de 2026)
+## Estado (5 de diciembre de 2026; Auth actualizado el 15 de diciembre)
 
 | Elemento                                                                              | Estado                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -165,11 +165,32 @@ update auth.users set raw_app_meta_data = raw_app_meta_data - 'role' where email
 Se hace a mano en el dashboard (no hay migración para esto). Estado al 5 de diciembre de 2026:
 
 - **Registro público desactivado** (Authentication → Sign In / Providers → «Allow new users to sign up» apagado). Hasta el 5 de diciembre estuvo **habilitado** por error (este archivo decía que ya estaba hecho); se detectó en la fase 6 con `GET /auth/v1/settings` (`disable_signup`) y el usuario lo desactivó ese día. Las invitaciones siguen funcionando.
-- **Site URL:** `https://motorepuestoscanos.vercel.app` (demo de la fase 10a, desde el 5-dic; antes `http://localhost:5173`). En la 10b, el dominio.
-- **Redirect URLs:** `http://localhost:5173/**` y `https://motorepuestoscanos.vercel.app/**`. En la 10b se agrega el dominio.
+- **Site URL:** `https://motorepuestoscanos.com` (fase 10b, cambiada por el usuario el 15-dic; antes la demo `https://motorepuestoscanos.vercel.app` y al principio `http://localhost:5173`).
+- **Redirect URLs:** el dominio con y sin `www` (agregadas por el usuario el 15-dic), además de `http://localhost:5173/**` y la demo de Vercel. _Revisar en el dashboard si se conserva la de la demo._
+- **Correo:** todavía el servidor de Supabase (límite de envío muy bajo). SMTP propio con Resend: ver «SMTP propio (Resend)» abajo.
 - **Email OTP Expiration:** 24 horas (vigencia de los enlaces de invitación y recuperación).
 - **Cuentas:** james.rivera.nunez@gmail.com (admin), creada el 5 de diciembre con «Add user» (ya confirmada; se usó porque se agotó el límite de envío de correos de Supabase) y el disparador le asignó el rol al crearla. Falta invitar a picadof202@gmail.com. El flujo completo de invitación por correo con el disparador corregido no se ha vuelto a probar: comprobar el rol al invitar a picadof202.
 - Los enlaces de los correos vuelven a la Site URL o a `/admin/definir-clave`; el sitio lleva a esa página en ambos casos (`AuthCallbackRedirect`).
+
+### SMTP propio (Resend) — guía para la fase 10b
+
+Propuesta del 15-dic; **las cuentas y los registros los crea el usuario**. El dominio está en Cloudflare (DNS en Cloudflare). Remitente: `no-responder@motorepuestoscanos.com` (no necesita buzón).
+
+1. **Resend:** crear la cuenta y en _Domains → Add Domain_ escribir `motorepuestoscanos.com`; elegir la región más cercana que ofrezca (por ejemplo São Paulo, `sa-east-1`, si está disponible; si no, la de EE. UU.).
+2. **DNS en Cloudflare** (_DNS → Records_). Resend muestra los valores exactos; copiarlos tal cual. Son estos tipos (todos «DNS only», sin nube naranja):
+   - **DKIM:** `TXT` con nombre `resend._domainkey` y la clave pública que da Resend (`p=…`).
+   - **SPF** (del subdominio de rebotes): `TXT` en `send` con `v=spf1 include:amazonses.com ~all`.
+   - **MX** (del subdominio de rebotes): `MX` en `send` hacia el servidor que indica Resend (`feedback-smtp.<región>.amazonses.com`), prioridad 10.
+   - Resend ofrece configurar Cloudflare automáticamente (botón de Cloudflare en la pantalla del dominio); sirve igual, pero hay que revisar que los registros queden como arriba.
+   - El SPF y el MX van en `send.motorepuestoscanos.com`, no en la raíz: no chocan con otro SPF que tenga el dominio.
+3. **DMARC:** `TXT` con nombre `_dmarc` y valor `v=DMARC1; p=none; rua=mailto:<dirección de reportes>`. Como el negocio no publica correo, la dirección de reportes puede ser la que da gratis **Cloudflare → Email → DMARC Management**. Empezar con `p=none`; tras unas semanas sin fallas en los reportes, subir a `p=quarantine`.
+4. Esperar la verificación del dominio en Resend (normalmente minutos; Cloudflare propaga rápido).
+5. **Clave de API** en Resend (_API Keys_): permiso **Sending access** y solo para el dominio `motorepuestoscanos.com`. Se copia una sola vez: va directo a Supabase (paso 6) y **nunca** al repositorio ni a `.env`.
+6. **Supabase** → _Authentication → Emails → SMTP Settings_ → «Enable Custom SMTP»:
+   - Sender email: `no-responder@motorepuestoscanos.com` · Sender name: `Motorepuestos Canos`
+   - Host: `smtp.resend.com` · Port: `465` (o `587`) · Username: `resend` · Password: la clave del paso 5.
+7. **Límites** (_Authentication → Rate Limits_): con SMTP propio, revisar «emails sent per hour» (subirlo a un valor razonable para un negocio con dos administradores, por ejemplo 30).
+8. **Prueba:** desde `/admin/recuperar-clave` pedir el enlace para una cuenta de administrador; comprobar que llega (no a spam), que el remitente es `no-responder@` y que el enlace abre `https://motorepuestoscanos.com/admin/definir-clave`. En Gmail, «Mostrar original» debe decir SPF, DKIM y DMARC: **PASS**. Después, invitar a picadof202@gmail.com (tarea 6 de la 10b) y comprobar su rol.
 
 ### Plantillas de correo (Authentication → Email Templates)
 
