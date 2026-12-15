@@ -8,7 +8,7 @@ import styles from './AboutDetails.module.css';
 
 export type AboutDetailsProps = {
   about: AboutContent;
-  /** «Taller y motorepuestos»: lo único que se dice del negocio mientras no llegue su texto. */
+  /** «Repuestos y accesorios para tu moto» (el lema del negocio): lo único que se dice del negocio mientras no llegue su texto. */
   tagline: string;
   catalogHref: string;
   whatsappHref: string;
