@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { adminCredentials, MISSING_CREDENTIALS, signIn } from './support/admin';
 import { firstCatalogProduct } from './support/catalog';
+import { pickTestPhoto } from './support/photo';
 import { blockWhatsApp } from './support/public-rules';
 
 /** WCAG 2.1 A y AA (incluye contraste 4,5:1, sección 11.3 de los requerimientos). */
@@ -118,13 +119,22 @@ for (const theme of ['light', 'dark'] as const) {
       const credentials = adminCredentials();
       test.skip(!credentials, MISSING_CREDENTIALS);
 
-      test('listado y formulario', async ({ page, browserName }) => {
+      test('listado, formulario y encuadre de la foto', async ({ page, browserName }) => {
         test.skip(browserName !== 'chromium', 'El panel se revisa en Chromium');
         await signIn(page, credentials!);
         await expectNoAxeViolations(page, '/admin');
         await page.getByRole('link', { name: 'Nuevo producto' }).click();
         await expect(page.getByRole('heading', { level: 1, name: 'Nuevo producto' })).toBeVisible();
         await expectNoAxeViolations(page, '/admin/productos/nuevo');
+        // Encuadre de la foto (no guarda nada)
+        await pickTestPhoto(page, 1600, 800);
+        const cropper = page.getByRole('dialog', { name: 'Encuadra la foto' });
+        await expect(cropper).toBeVisible();
+        await expectNoAxeViolations(page, 'encuadre de la foto');
+        await cropper.getByRole('switch', { name: 'Mostrar completa' }).click();
+        await expectNoAxeViolations(page, 'encuadre de la foto completa');
+        await cropper.getByRole('button', { name: 'Cancelar' }).click();
+        await expect(cropper).toBeHidden();
       });
     });
   });

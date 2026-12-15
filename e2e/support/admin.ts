@@ -25,15 +25,18 @@ export async function signIn(page: Page, credentials: { email: string; password:
 
 /**
  * Red de seguridad: borra con la sesión del administrador de prueba (la RLS lo permite) todo
- * producto con SKU de prueba que haya quedado, por ejemplo si una prueba falló a medias.
- * Devuelve cuántos borró.
+ * producto cuyo SKU empiece con `skuPrefix` (por omisión, cualquiera de prueba), por ejemplo si una
+ * prueba falló a medias, y también sus fotos del almacenamiento. Cada archivo de pruebas usa su
+ * propio prefijo para no borrar lo que otro está usando en paralelo. Devuelve cuántos borró.
  */
-export async function deleteLeftoverTestProducts(credentials: {
-  email: string;
-  password: string;
-}): Promise<number> {
+export async function deleteLeftoverTestProducts(
+  credentials: { email: string; password: string },
+  skuPrefix = E2E_SKU_PREFIX,
+): Promise<number> {
+  if (!skuPrefix.startsWith(E2E_SKU_PREFIX)) throw new Error('Solo se borran productos de prueba');
   const url = process.env.VITE_SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const bucket = process.env.VITE_STORAGE_BUCKET ?? 'product-images';
   if (!url || !key) throw new Error('Faltan VITE_SUPABASE_URL o VITE_SUPABASE_PUBLISHABLE_KEY');
   const client = createClient(url, key, { auth: { persistSession: false } });
   const { error: signInError } = await client.auth.signInWithPassword(credentials);
@@ -42,9 +45,14 @@ export async function deleteLeftoverTestProducts(credentials: {
     const { data, error } = await client
       .from('products')
       .delete()
-      .like('sku', `${E2E_SKU_PREFIX}%`)
-      .select('id');
+      .like('sku', `${skuPrefix}%`)
+      .select('id, image_path');
     if (error) throw error;
+    const images = data.flatMap((row) => (row.image_path ? [row.image_path] : []));
+    if (images.length > 0) {
+      const removed = await client.storage.from(bucket).remove(images);
+      if (removed.error) throw removed.error;
+    }
     return data.length;
   } finally {
     await client.auth.signOut();
