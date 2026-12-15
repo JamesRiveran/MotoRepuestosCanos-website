@@ -6,7 +6,7 @@ import {
   MISSING_CREDENTIALS,
   signIn,
 } from './support/admin';
-import { inspectStoredPhoto, pickTestPhoto } from './support/photo';
+import { inspectStoredPhoto, keepBackground, pickTestPhoto } from './support/photo';
 import { pinch, touchDrag } from './support/touch';
 
 /*
@@ -49,6 +49,7 @@ async function newProductWithZonedPhoto(page: Page, sku: string) {
     .first()
     .click();
   await pickTestPhoto(page, 1600, 800, 'zonas');
+  await keepBackground(page);
   const dialog = page.getByRole('dialog', { name: 'Encuadra la foto' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('application', { name: 'Encuadre de la foto' })).toBeFocused();

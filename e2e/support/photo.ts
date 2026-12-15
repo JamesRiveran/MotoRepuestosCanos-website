@@ -1,20 +1,22 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /** Colores de las cuatro columnas de la foto por zonas, de izquierda a derecha. */
 export const ZONES = ['rojo', 'verde', 'azul', 'amarillo'] as const;
 export type Zone = (typeof ZONES)[number];
+export type Pattern = 'bandas' | 'zonas' | 'fondo';
 const ZONE_COLORS = ['#ff0000', '#00c000', '#0000ff', '#ffd000'];
 
 /**
  * Crea en el navegador una foto PNG de prueba (no hay archivos de fotos en el repositorio).
  * «bandas»: fondo, una franja y un círculo, para mirar. «zonas»: cuatro columnas de colores
- * distintos, para comprobar qué parte quedó en la foto guardada.
+ * distintos, para comprobar qué parte quedó en la foto guardada. «fondo»: un disco rojo sobre fondo
+ * verde, con un logo blanco adentro y un hueco verde que no toca el borde (quitar el fondo, v2.12).
  */
 export async function makeTestPhoto(
   page: Page,
   width: number,
   height: number,
-  pattern: 'bandas' | 'zonas' = 'bandas',
+  pattern: Pattern = 'bandas',
 ): Promise<Buffer> {
   const dataUrl = await page.evaluate(
     ({ w, h, pattern, colors }) => {
@@ -27,6 +29,20 @@ export async function makeTestPhoto(
           context.fillStyle = color;
           context.fillRect((w / colors.length) * i, 0, w / colors.length, h);
         });
+      } else if (pattern === 'fondo') {
+        const m = Math.min(w, h);
+        const circle = (x: number, y: number, r: number, color: string) => {
+          context.fillStyle = color;
+          context.beginPath();
+          context.arc(x, y, r, 0, Math.PI * 2);
+          context.fill();
+        };
+        context.fillStyle = '#1fa84a';
+        context.fillRect(0, 0, w, h);
+        circle(w / 2, h / 2, m * 0.3, '#c8181e');
+        circle(w / 2 - m * 0.15, h / 2, m * 0.08, '#1fa84a');
+        context.fillStyle = '#fafafa';
+        context.fillRect(w / 2 + m * 0.06, h / 2 - m * 0.06, m * 0.12, m * 0.12);
       } else {
         context.fillStyle = '#2f6f9f';
         context.fillRect(0, 0, w, h);
@@ -49,7 +65,7 @@ export async function pickTestPhoto(
   page: Page,
   width: number,
   height: number,
-  pattern: 'bandas' | 'zonas' = 'bandas',
+  pattern: Pattern = 'bandas',
 ) {
   const buffer = await makeTestPhoto(page, width, height, pattern);
   await page
@@ -97,4 +113,38 @@ export async function inspectStoredPhoto(page: Page, url: string, samplesAt: num
     { src: url, xs: samplesAt },
   );
   return { ...raw, zones: raw.samples.map(zoneOf) };
+}
+
+/** Paso «Quita el fondo»: lo salta con «Mantener el fondo» (las pruebas que solo encuadran). */
+export async function keepBackground(page: Page) {
+  const step = page.getByRole('dialog', { name: 'Quita el fondo' });
+  await expect(step.getByTestId('bg-status')).toHaveText(/Fondo detectado|No encontramos/);
+  await step.getByRole('button', { name: 'Mantener el fondo' }).click();
+  await expect(step).toBeHidden();
+}
+
+/** Color y transparencia de la foto guardada en los puntos pedidos (fracciones de ancho y alto). */
+export async function readStoredPixels(page: Page, url: string, points: [number, number][]) {
+  return page.evaluate(
+    async ({ src, at }) => {
+      const blob = await (await fetch(src)).blob();
+      const bitmap = await createImageBitmap(blob);
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(bitmap, 0, 0);
+      const pixels = at.map(([x, y]) => {
+        const [r, g, b, a] = context.getImageData(
+          Math.min(bitmap.width - 1, Math.floor(bitmap.width * x)),
+          Math.min(bitmap.height - 1, Math.floor(bitmap.height * y)),
+          1,
+          1,
+        ).data;
+        return { r: r!, g: g!, b: b!, a: a! };
+      });
+      return { type: blob.type, width: bitmap.width, height: bitmap.height, pixels };
+    },
+    { src: url, at: points },
+  );
 }
