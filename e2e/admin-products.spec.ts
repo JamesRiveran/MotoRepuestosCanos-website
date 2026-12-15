@@ -16,8 +16,11 @@ const credentials = adminCredentials();
 test.skip(!credentials, MISSING_CREDENTIALS);
 test.describe.configure({ mode: 'serial' });
 
+/** Prefijo propio: la limpieza no toca los productos que otro archivo de pruebas usa en paralelo. */
+const SKU_PREFIX = `${E2E_SKU_PREFIX}PANEL-`;
+
 test.afterAll(async () => {
-  if (credentials) await deleteLeftoverTestProducts(credentials);
+  if (credentials) await deleteLeftoverTestProducts(credentials, SKU_PREFIX);
 });
 
 test('panel: crear (nace oculto) → publicar → catálogo → ocultar → retirar', async ({
@@ -25,7 +28,7 @@ test('panel: crear (nace oculto) → publicar → catálogo → ocultar → reti
   browser,
 }) => {
   const stamp = Date.now();
-  const sku = `${E2E_SKU_PREFIX}${stamp}`;
+  const sku = `${SKU_PREFIX}${stamp}`;
   const name = `Producto de prueba E2E ${stamp}`; // lo reconoce TEMPORARY_PRODUCT_NAME (support/catalog.ts)
 
   await signIn(page, credentials!);
@@ -93,5 +96,5 @@ test('panel: crear (nace oculto) → publicar → catálogo → ocultar → reti
   await visitor.close();
 
   // No queda nada de prueba en la base
-  expect(await deleteLeftoverTestProducts(credentials!)).toBe(0);
+  expect(await deleteLeftoverTestProducts(credentials!, SKU_PREFIX)).toBe(0);
 });

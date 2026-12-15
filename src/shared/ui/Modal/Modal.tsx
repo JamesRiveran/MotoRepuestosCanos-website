@@ -16,6 +16,8 @@ export type ModalProps = {
   dismissible?: boolean;
   /** Cambia cuando el contenido pasa a otro paso: el foco se mueve al nuevo contenido. */
   focusKey?: string;
+  /** En pantallas angostas ocupa toda la pantalla (p. ej. el encuadre de una foto). */
+  fullScreenOnMobile?: boolean;
 };
 
 export function Modal({
@@ -27,6 +29,7 @@ export function Modal({
   size = 'md',
   dismissible = true,
   focusKey,
+  fullScreenOnMobile = false,
 }: ModalProps) {
   const titleId = useId();
   const close = dismissible ? onClose : () => undefined;
@@ -35,7 +38,11 @@ export function Modal({
   if (!open) return null;
 
   return createPortal(
-    <div className={styles.overlay} onMouseDown={close} data-testid="modal-overlay">
+    <div
+      className={cx(styles.overlay, fullScreenOnMobile && styles.fullScreenOnMobile)}
+      onMouseDown={close}
+      data-testid="modal-overlay"
+    >
       <div
         ref={panelRef}
         role="dialog"

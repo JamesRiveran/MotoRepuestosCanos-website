@@ -70,3 +70,22 @@
   padding: var(--space-4) var(--space-6) var(--space-5);
   border-top: 1px solid var(--border-default);
 }
+
+@media (max-width: 640px) {
+  .fullScreenOnMobile {
+    padding: 0;
+  }
+
+  /* Alto fijo de la pantalla: el contenido se desplaza y el pie con los botones queda a la vista */
+  .fullScreenOnMobile .panel {
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .fullScreenOnMobile .body {
+    flex: 1;
+    min-height: 0;
+  }
+}

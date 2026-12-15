@@ -1,16 +1,17 @@
 export const IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
-/** Lado mayor de la foto al comprimirla en el navegador. */
-export const IMAGE_MAX_SIDE = 1600;
 
-export type ImageCheck = { ok: true; needsCompression: boolean } | { ok: false; message: string };
+export type ImageCheck = { ok: true } | { ok: false; message: string };
 
-/** Valida el archivo elegido o pegado (RF-29): JPEG, PNG o WebP; si pesa más de 2 MB, se comprime. */
-export function checkImage(file: { type: string; size: number }): ImageCheck {
+/**
+ * Valida el archivo elegido o pegado (RF-29): JPEG, PNG o WebP, de cualquier peso. Lo que se sube
+ * no es el archivo: es la foto encuadrada que se genera en el navegador (ver `crop.ts`).
+ */
+export function checkImage(file: { type: string }): ImageCheck {
   if (!(IMAGE_TYPES as readonly string[]).includes(file.type)) {
     return { ok: false, message: 'Usa una foto JPG, PNG o WebP.' };
   }
-  return { ok: true, needsCompression: file.size > IMAGE_MAX_BYTES };
+  return { ok: true };
 }
 
 const EXTENSIONS: Record<string, string> = {

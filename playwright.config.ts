@@ -47,7 +47,11 @@ export default defineConfig({
       use: { ...devices['Pixel 7'] },
       testIgnore: /admin-products/,
     },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: /admin-products/ },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+      testIgnore: /admin-products|admin-image-crop/,
+    },
     { name: 'webkit', use: { ...devices['iPhone 13'] }, testIgnore: /admin-products/ },
   ],
   webServer: REMOTE

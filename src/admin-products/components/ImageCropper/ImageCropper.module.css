@@ -1,0 +1,152 @@
+.layout {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 720px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    align-items: start;
+  }
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Mismo fondo y esquinas que la tarjeta del catálogo (ProductThumb): lo transparente se ve igual */
+.frame,
+.thumb {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.frame {
+  width: min(100%, 28rem, 55dvh);
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-lg);
+  outline: 1px solid var(--border-default);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.frame:active {
+  cursor: grabbing;
+}
+
+.frame:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.photo {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+.help {
+  max-width: 28rem;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.preview {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.previewItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.thumbCard {
+  width: 8rem;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-lg);
+}
+
+.thumbMini {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+}
+
+.previewCaption {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.zoom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.zoomLabel {
+  font-weight: 700;
+}
+
+.zoomValue {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.zoomRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  accent-color: var(--action-primary);
+}
+
+.whole {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.reset {
+  align-self: flex-start;
+}
+
+/* En móvil, los controles van justo debajo del marco y las vistas previas al final */
+@media (max-width: 719px) {
+  .preview {
+    order: 1;
+  }
+}
