@@ -170,16 +170,11 @@ describe('categorías', () => {
 });
 
 describe('foto', () => {
-  it('acepta JPG, PNG y WebP; si pasa de 2 MB pide comprimir', () => {
-    expect(checkImage({ type: 'image/png', size: 1000 })).toEqual({
-      ok: true,
-      needsCompression: false,
-    });
-    expect(checkImage({ type: 'image/jpeg', size: 3 * 1024 * 1024 })).toEqual({
-      ok: true,
-      needsCompression: true,
-    });
-    expect(checkImage({ type: 'image/gif', size: 10 })).toEqual({
+  it('acepta JPG, PNG y WebP de cualquier peso (se encuadra y se regenera)', () => {
+    expect(checkImage({ type: 'image/png' })).toEqual({ ok: true });
+    expect(checkImage({ type: 'image/jpeg' })).toEqual({ ok: true });
+    expect(checkImage({ type: 'image/webp' })).toEqual({ ok: true });
+    expect(checkImage({ type: 'image/gif' })).toEqual({
       ok: false,
       message: 'Usa una foto JPG, PNG o WebP.',
     });

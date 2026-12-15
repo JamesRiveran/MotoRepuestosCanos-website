@@ -61,13 +61,16 @@ export function ImageField({
             <ImagePlus size={32} aria-hidden="true" />
             <p className={styles.emptyTitle}>Sin fotografía</p>
             <p className={styles.emptyText}>
-              Arrastra una foto aquí o pégala con Ctrl+V. JPG, PNG o WebP; si pesa más de 2 MB, se
-              reduce.
+              Arrastra una foto aquí o pégala con Ctrl+V (JPG, PNG o WebP). Antes de usarla, la
+              encuadras en el cuadrado de la tarjeta.
             </p>
           </div>
         )}
       </div>
       {detail && <p className={styles.detail}>{detail}</p>}
+      {imageUrl && !detail && (
+        <p className={styles.detail}>Para cambiar el encuadre, vuelve a subir la foto.</p>
+      )}
       {error && (
         <p role="alert" className={styles.error}>
           {error}

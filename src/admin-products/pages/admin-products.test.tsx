@@ -25,6 +25,20 @@ const services = vi.hoisted(() => ({
 }));
 vi.mock('../services', () => services);
 
+// jsdom no decodifica imágenes ni dibuja en un lienzo: se simulan abrir y generar la foto
+vi.mock('../hooks/load-image', () => ({
+  loadImage: vi.fn(async (file: File) => ({
+    url: 'blob:original',
+    element: {},
+    width: 2000,
+    height: 1000,
+    name: file.name,
+  })),
+}));
+vi.mock('../hooks/render-crop', () => ({
+  renderCrop: vi.fn(async () => new Blob(['cuadrada'], { type: 'image/webp' })),
+}));
+
 const node = (
   id: string,
   slug: string,
@@ -336,17 +350,18 @@ describe('AdminProductFormPage', () => {
     });
     const input = await screen.findByTestId('image-input');
     await userEvent.upload(input, new File(['x'], 'foto.png', { type: 'image/png' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Usar esta foto' }));
     expect(await screen.findByText(/foto\.png/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'No se pudo guardar el producto. Revisa los datos',
     );
     expect(services.uploadProductImage).toHaveBeenCalledWith(
-      'products/p1/nuevo-id.png',
+      'products/p1/nuevo-id.webp',
       expect.any(Blob),
-      'image/png',
+      'image/webp',
     );
-    expect(services.removeProductImage).toHaveBeenCalledWith('products/p1/nuevo-id.png');
+    expect(services.removeProductImage).toHaveBeenCalledWith('products/p1/nuevo-id.webp');
   });
 
   it('un producto que no existe lo dice', async () => {

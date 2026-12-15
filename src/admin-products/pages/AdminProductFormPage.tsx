@@ -3,11 +3,13 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { getProductImageUrl } from '@/catalog';
 import { routes } from '@/shared/config';
 import { Button, ButtonLink, EmptyState, Spinner } from '@/shared/ui';
+import { ImageCropper } from '../components/ImageCropper/ImageCropper';
 import { ImageField } from '../components/ImageField/ImageField';
 import { ProductForm } from '../components/ProductForm/ProductForm';
 import {
   useAdminCategories,
   useAdminProduct,
+  useImageCropper,
   useNewProductId,
   useProductEditorState,
 } from '../hooks';
@@ -18,6 +20,7 @@ function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
   const navigate = useNavigate();
   const categories = useAdminCategories();
   const state = useProductEditorState(id, product, getProductImageUrl(product?.imagePath));
+  const cropper = useImageCropper(state.image.source);
   const isNew = product === null;
 
   return (
@@ -64,6 +67,13 @@ function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
           submitting={state.saving}
           onSubmit={state.submit}
           onCancel={() => navigate(routes.admin)}
+        />
+        <ImageCropper
+          src={state.image.source?.url ?? null}
+          cropper={cropper}
+          processing={state.image.processing}
+          onConfirm={() => cropper.crop && state.image.confirmCrop(cropper.crop)}
+          onCancel={state.image.cancelCrop}
         />
       </div>
     </>

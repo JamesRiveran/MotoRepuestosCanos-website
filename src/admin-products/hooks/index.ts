@@ -2,6 +2,9 @@ export { useAdminCategories } from './useCategoryFilter';
 export { useAdminCounters, useAdminProducts, useDuplicateSkus } from './useAdminProducts';
 export { useDeleteProduct } from './useDeleteProduct';
 export { useImagePicker, type PickedImage } from './useImagePicker';
+export { useImageCropper, type ImageCropperController } from './useImageCropper';
+export type { CropFrameBindings } from './useCropGestures';
+export type { LoadedImage } from './load-image';
 export { useListParams } from './useListParams';
 export {
   useAdminProduct,

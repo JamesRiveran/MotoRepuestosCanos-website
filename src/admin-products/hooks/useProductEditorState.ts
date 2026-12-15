@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { routes } from '@/shared/config';
 import { useToast } from '@/shared/ui';
-import { formatBytes, savedMessage, type AdminProduct, type ProductFormValues } from '../model';
+import {
+  formatBytes,
+  savedMessage,
+  type AdminProduct,
+  type Crop,
+  type ProductFormValues,
+} from '../model';
 import { useImagePicker } from './useImagePicker';
 import { useSaveProduct, useTagSuggestions } from './useProductEditor';
 import { useSkuMatches } from './useSkuMatches';
@@ -58,10 +64,14 @@ export function useProductEditorState(
       detail,
       processing: image.processing,
       error: image.error,
-      pick: (file: File) => {
+      pick: (file: File) => void image.pick(file),
+      /** Foto abierta para encuadrar; null si no se está encuadrando. */
+      source: image.source,
+      confirmCrop: (crop: Crop) => {
         setRemoved(false);
-        void image.pick(file);
+        void image.confirmCrop(crop);
       },
+      cancelCrop: image.cancelCrop,
       remove: () => {
         image.clear();
         setRemoved(true);

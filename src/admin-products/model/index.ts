@@ -1,5 +1,6 @@
 export * from './admin-product';
 export * from './categories';
+export * from './crop';
 export * from './decimal';
 export * from './image';
 export * from './list-params';
