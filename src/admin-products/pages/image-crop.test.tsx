@@ -89,7 +89,7 @@ const lastCrop = () => imaging.renderCrop.mock.calls.at(-1)?.[2];
 describe('encuadre de la foto', () => {
   it('abre el encuadre con el marco enfocado y usa el recorte cuadrado centrado', async () => {
     await openCropper();
-    const frame = screen.getByRole('application', { name: 'Foto en el cuadrado de la tarjeta' });
+    const frame = screen.getByRole('application', { name: 'Encuadre de la foto' });
     expect(frame).toHaveFocus();
     expect(frame).toHaveAccessibleDescription(/flechas para mover/);
     expect(screen.getByRole('slider', { name: /Zoom/ })).toHaveAttribute('aria-valuetext', '100 %');

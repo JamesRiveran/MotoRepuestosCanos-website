@@ -15,6 +15,7 @@ import {
   zoomAt,
   zoomBy,
   zoomLabel,
+  type Crop,
 } from './crop';
 
 const wide = { width: 2000, height: 1000 }; // un escape: más ancho que alto
@@ -169,5 +170,65 @@ describe('imagen que se sube', () => {
   it('un encuadre inválido se corrige antes de dibujar', () => {
     const fixed = clampCrop(wide, { zoom: 0.1, centerX: -50, centerY: 9999, showWhole: false });
     expect(fixed).toEqual({ zoom: 1, centerX: 500, centerY: 500, showWhole: false });
+  });
+});
+
+describe('la foto siempre cubre el cuadro', () => {
+  // Generador pseudoaleatorio con semilla: la prueba es repetible
+  function random(seed: number) {
+    let state = seed;
+    return () => {
+      state = (state * 1664525 + 1013904223) % 4294967296;
+      return state / 4294967296;
+    };
+  }
+
+  const covers = (image: { width: number; height: number }, crop: Crop) => {
+    const side = cropSide(image, crop);
+    const eps = 1e-6;
+    return (
+      crop.centerX - side / 2 >= -eps &&
+      crop.centerY - side / 2 >= -eps &&
+      crop.centerX + side / 2 <= image.width + eps &&
+      crop.centerY + side / 2 <= image.height + eps
+    );
+  };
+
+  it.each([
+    ['horizontal', { width: 4032, height: 3024 }],
+    ['vertical', { width: 3024, height: 4032 }],
+    ['muy alargada', { width: 3000, height: 400 }],
+    ['cuadrada', { width: 1000, height: 1000 }],
+  ])('foto %s: 2000 arrastres y zooms al azar nunca dejan espacio vacío', (_, image) => {
+    const next = random(42);
+    let crop = initialCrop(image);
+    for (let i = 0; i < 2000; i++) {
+      const focus = { x: next() * 2 - 1, y: next() * 2 - 1 }; // también fuera del cuadro
+      crop =
+        next() < 0.5
+          ? panBy(image, crop, (next() - 0.5) * 800, (next() - 0.5) * 800, 300)
+          : zoomBy(image, crop, 0.5 + next() * 1.5, focus);
+      expect(covers(image, crop)).toBe(true);
+      expect(hasMargins(image, crop)).toBe(false);
+    }
+  });
+
+  it('al abrir, una foto horizontal se mueve a los lados y una vertical arriba y abajo, sin zoom', () => {
+    const horizontal = { width: 4032, height: 3024 };
+    const h = panBy(horizontal, initialCrop(horizontal), 100, 100, 300);
+    expect(h.zoom).toBe(1);
+    expect(h.centerX).toBeLessThan(2016);
+    expect(h.centerY).toBe(1512);
+
+    const vertical = { width: 3024, height: 4032 };
+    const v = panBy(vertical, initialCrop(vertical), 100, 100, 300);
+    expect(v.centerX).toBe(1512);
+    expect(v.centerY).toBeLessThan(2016);
+  });
+
+  it('se detiene en el borde: arrastrar de más deja la foto pegada al borde del cuadro', () => {
+    const image = { width: 4032, height: 3024 };
+    const crop = panBy(image, initialCrop(image), 10_000, 0, 300);
+    expect(crop.centerX - cropSide(image, crop) / 2).toBe(0);
   });
 });

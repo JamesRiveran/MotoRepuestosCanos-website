@@ -13,35 +13,69 @@
 .stage {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Área con la foto completa: recibe los gestos y mide el cuadro con unidades de contenedor */
+.area {
+  position: relative;
+  width: 100%;
+  height: min(26rem, 60dvh);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--bg-inverse);
+  container-type: size;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: contain;
+}
+
+.area:active {
+  cursor: grabbing;
+}
+
+.area:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Cuadro fijo en el centro, con la forma de la tarjeta del catálogo (1:1, mismas esquinas) */
+.window {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(86cqw, 86cqh);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+}
+
+/* Lo que queda sin foto dentro del cuadro («Mostrar completa») se ve como en la tarjeta */
+.windowFill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+/* Oscurece todo lo de afuera y marca el borde del cuadro */
+.mask {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 200vmax var(--crop-mask);
+  outline: 2px solid var(--text-on-media);
+  pointer-events: none;
 }
 
 /* Mismo fondo y esquinas que la tarjeta del catálogo (ProductThumb): lo transparente se ve igual */
-.frame,
 .thumb {
   position: relative;
   overflow: hidden;
   background: var(--bg-surface);
-}
-
-.frame {
-  width: min(100%, 28rem, 55dvh);
-  aspect-ratio: 1 / 1;
-  border-radius: var(--radius-lg);
-  outline: 1px solid var(--border-default);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-
-.frame:active {
-  cursor: grabbing;
-}
-
-.frame:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
 }
 
 .photo {
@@ -51,7 +85,6 @@
 }
 
 .help {
-  max-width: 28rem;
   margin: 0;
   color: var(--text-secondary);
   font-size: var(--text-sm);
@@ -144,9 +177,26 @@
   align-self: flex-start;
 }
 
-/* En móvil, los controles van justo debajo del marco y las vistas previas al final */
+/* En móvil: la foto, debajo la vista previa de la tarjeta, luego los controles y al final la ayuda */
 @media (max-width: 719px) {
+  .stage,
+  .side {
+    display: contents;
+  }
+
+  .area {
+    order: 0;
+  }
+
   .preview {
     order: 1;
+  }
+
+  .controls {
+    order: 2;
+  }
+
+  .help {
+    order: 3;
   }
 }

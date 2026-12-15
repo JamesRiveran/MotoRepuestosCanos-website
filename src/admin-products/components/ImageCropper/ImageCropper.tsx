@@ -49,9 +49,9 @@ export function ImageCropper({ src, cropper, processing, onConfirm, onCancel }: 
           <div className={styles.stage}>
             <CropFrame src={src} box={box} bindings={cropper.frame} describedBy={helpId} />
             <p id={helpId} className={styles.help}>
-              Arrastra la foto para moverla y usa el zoom (o pellizca) para acercarla. Lo que queda
-              dentro del cuadrado es lo que se ve en el catálogo. Con el teclado: flechas para
-              mover, + y − para el zoom.
+              Arrastra la foto para elegir qué parte queda dentro del cuadro; pellizca o usa el zoom
+              para acercarla. Lo que queda dentro del cuadro es lo que se ve en la tarjeta. Con el
+              teclado: flechas para mover, + y − para el zoom.
             </p>
           </div>
           <div className={styles.side}>
