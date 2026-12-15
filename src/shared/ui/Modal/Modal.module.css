@@ -76,14 +76,16 @@
     padding: 0;
   }
 
+  /* Alto fijo de la pantalla: el contenido se desplaza y el pie con los botones queda a la vista */
   .fullScreenOnMobile .panel {
     max-width: none;
-    height: 100%;
+    height: 100dvh;
     max-height: none;
     border-radius: 0;
   }
 
   .fullScreenOnMobile .body {
     flex: 1;
+    min-height: 0;
   }
 }

@@ -143,3 +143,10 @@
 .reset {
   align-self: flex-start;
 }
+
+/* En móvil, los controles van justo debajo del marco y las vistas previas al final */
+@media (max-width: 719px) {
+  .preview {
+    order: 1;
+  }
+}
