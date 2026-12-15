@@ -6,7 +6,7 @@ import { photo, type BusinessInfo, type SiteContent } from '@/shared/config';
  */
 export const fullBusiness: BusinessInfo = {
   name: 'Motorepuestos Canos',
-  tagline: 'Taller y motorepuestos',
+  tagline: 'Repuestos y accesorios para tu moto',
   whatsapp: { number: '50600000000', display: '0000-0000' },
   secondaryPhone: { display: '1111-1111', tel: '+50611111111' },
   address: {

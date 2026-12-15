@@ -89,7 +89,7 @@ const WEEKDAYS: readonly DayOfWeek[] = ['Monday', 'Tuesday', 'Wednesday', 'Thurs
  */
 export const business: BusinessInfo = {
   name: 'Motorepuestos Canos',
-  tagline: 'Taller y motorepuestos',
+  tagline: 'Repuestos y accesorios para tu moto',
   whatsapp: {
     number: env.whatsappNumber,
     display: '8565-5646',

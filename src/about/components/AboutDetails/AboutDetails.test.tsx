@@ -9,7 +9,7 @@ function renderDetails(about = fullContent.about) {
     <MemoryRouter>
       <AboutDetails
         about={about}
-        tagline="Taller y motorepuestos"
+        tagline="Repuestos y accesorios para tu moto"
         catalogHref="/productos"
         whatsappHref="https://wa.me/50600000000"
       />
@@ -45,7 +45,7 @@ describe('AboutDetails', () => {
 
   it('con el contenido en null muestra solo lo que ya existe, sin relleno', () => {
     const { container } = renderDetails(emptyContent.about);
-    expect(screen.getByText('Taller y motorepuestos')).toBeInTheDocument();
+    expect(screen.getByText('Repuestos y accesorios para tu moto')).toBeInTheDocument();
     expect(screen.queryByText('años de experiencia')).not.toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /.+/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver productos' })).toHaveAttribute(

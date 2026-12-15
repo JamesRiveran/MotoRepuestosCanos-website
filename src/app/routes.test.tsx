@@ -15,7 +15,7 @@ function renderAt(path: string) {
 
 describe('rutas', () => {
   it.each([
-    ['/', 'Motorepuestos Canos: Taller y motorepuestos'],
+    ['/', 'Motorepuestos Canos: Repuestos y accesorios para tu moto'],
     ['/productos', 'Todos los productos'],
     ['/productos/abc', 'Este producto no está disponible'],
     ['/carrito', 'Tu lista de repuestos'],

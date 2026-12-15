@@ -81,7 +81,9 @@ export const content: SiteContent = {
   heroSlides: [
     {
       id: 'catalogo',
-      eyebrow: 'Taller y motorepuestos',
+      // El mismo lema que business.tagline (lo vigila tagline.test.ts). No se importa business:
+      // vite.config.ts importa este archivo y business trae env.ts, que no corre al compilar
+      eyebrow: 'Repuestos y accesorios para tu moto',
       title: 'Repuestos para tu moto, en un solo lugar',
       text: 'Busca por nombre, SKU, marca o modelo y arma tu lista para cotizar.',
       image: null,
