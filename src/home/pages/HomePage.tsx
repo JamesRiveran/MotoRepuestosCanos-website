@@ -25,7 +25,7 @@ export function HomePage({ renderProductActions }: HomePageProps) {
 
   return (
     <>
-      <title>Motorepuestos Canos · Taller y motorepuestos</title>
+      <title>Motorepuestos Canos · Repuestos y accesorios para tu moto</title>
       <h1 className="visually-hidden">
         {business.name}: {business.tagline}
       </h1>
