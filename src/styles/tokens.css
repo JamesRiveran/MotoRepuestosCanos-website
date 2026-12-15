@@ -96,6 +96,21 @@
   --scrim-medium: rgb(4 3 2 / 0.6);
   --scrim-soft: rgb(4 3 2 / 0.35);
 
+  /*
+   * Recuadro de la foto del producto (tarjeta, ficha, carrito, encuadre; v2.12): claro en los dos
+   * temas, con una sombra suave que sigue el contorno de las fotos sin fondo. Así un producto negro
+   * se ve en modo oscuro y uno blanco en modo claro.
+   */
+  --bg-product-photo-light: var(--color-surface);
+  --bg-product-photo-dark: var(--color-drifting-cloud);
+  --bg-product-photo: var(--bg-product-photo-light);
+  --text-on-product-photo: var(--color-text-secondary);
+  --filter-product-photo: drop-shadow(0 1px 1.5px rgb(4 3 2 / 0.35))
+    drop-shadow(0 4px 8px rgb(4 3 2 / 0.18));
+  /* Cuadros de la vista previa sin fondo: igual en los dos temas */
+  --checker-light: var(--color-brilliance);
+  --checker-dark: var(--color-drifting-cloud);
+
   /* Tipografía */
   --font-heading: 'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif;
   --font-body: 'Barlow', Arial, sans-serif;
@@ -173,6 +188,7 @@
   --hover-chrome: rgb(253 253 253 / 0.12);
   --overlay-backdrop: rgb(0 0 0 / 0.7);
   --crop-mask: rgb(0 0 0 / 0.65);
+  --bg-product-photo: var(--bg-product-photo-dark);
 
   --status-success: var(--color-dark-success);
   --status-success-bg: var(--color-dark-success-bg);
