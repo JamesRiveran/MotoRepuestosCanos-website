@@ -6,6 +6,8 @@ export type LoadedImage = {
   width: number;
   height: number;
   name: string;
+  /** Tiene partes transparentes (se le quitó el fondo): sin WebP se guarda en PNG. */
+  transparent?: boolean;
 };
 
 /**

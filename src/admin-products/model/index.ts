@@ -1,4 +1,5 @@
 export * from './admin-product';
+export * from './background';
 export * from './categories';
 export * from './crop';
 export * from './decimal';

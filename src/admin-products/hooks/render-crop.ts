@@ -3,6 +3,8 @@ import {
   hasMargins,
   IMAGE_MAX_BYTES,
   outputSize,
+  TRANSPARENT_PNG_MAX_BYTES,
+  transparentPngSizes,
   type Crop,
   type ImageSize,
 } from '../model';
@@ -27,30 +29,48 @@ function draw(source: CanvasImageSource, image: ImageSize, crop: Crop, size: num
 }
 
 /**
- * Genera la foto que se sube: cuadrada, 1200 px como máximo, WebP (con transparencia si se usó
- * «Mostrar completa») y sin metadatos (un lienzo no guarda EXIF). Si el navegador no sabe crear
- * WebP, usa PNG cuando hay márgenes transparentes y JPEG cuando no. Devuelve null si no logra
- * dejarla por debajo de 2 MB.
+ * Genera la foto que se sube: cuadrada, 1200 px como máximo, WebP (con transparencia si se quitó el
+ * fondo o se usó «Mostrar completa») y sin metadatos (un lienzo no guarda EXIF). Si el navegador no
+ * sabe crear WebP (Safari del iPhone), usa PNG cuando hay transparencia, achicado hasta 500 KB o
+ * menos (v2.12), y JPEG cuando no. Devuelve null si no logra un tamaño aceptable.
  */
 export async function renderCrop(
   source: CanvasImageSource,
   image: ImageSize,
   crop: Crop,
+  sourceTransparent = false,
 ): Promise<Blob | null> {
-  const transparent = hasMargins(image, crop);
+  const transparent = sourceTransparent || hasMargins(image, crop);
   const full = outputSize(image, crop);
-  for (const size of [full, Math.round(full * 0.75), Math.round(full * 0.5)]) {
-    const canvas = draw(source, image, crop, size);
-    if (!canvas) return null;
-    for (const quality of QUALITIES) {
-      const webp = await toBlob(canvas, 'image/webp', quality);
-      if (webp?.type !== 'image/webp') break; // sin WebP: se prueba el formato de respaldo
-      if (webp.size <= IMAGE_MAX_BYTES) return webp;
+  const first = draw(source, image, crop, full);
+  if (!first) return null;
+  const probe = await toBlob(first, 'image/webp', QUALITIES[0]);
+  if (probe?.type === 'image/webp') {
+    for (const size of [full, Math.round(full * 0.75), Math.round(full * 0.5)]) {
+      const canvas = size === full ? first : draw(source, image, crop, size);
+      if (!canvas) return null;
+      for (const quality of QUALITIES) {
+        const webp = await toBlob(canvas, 'image/webp', quality);
+        if (webp && webp.size <= IMAGE_MAX_BYTES) return webp;
+      }
     }
-    const fallback = transparent
-      ? [await toBlob(canvas, 'image/png')]
-      : await Promise.all(QUALITIES.map((q) => toBlob(canvas, 'image/jpeg', q)));
-    const fits = fallback.find((blob) => blob && blob.size <= IMAGE_MAX_BYTES);
+    return null;
+  }
+  if (transparent) {
+    let last: Blob | null = null;
+    for (const size of transparentPngSizes(full)) {
+      const canvas = size === full ? first : draw(source, image, crop, size);
+      if (!canvas) return null;
+      last = await toBlob(canvas, 'image/png');
+      if (last && last.size <= TRANSPARENT_PNG_MAX_BYTES) return last;
+    }
+    return last && last.size <= IMAGE_MAX_BYTES ? last : null;
+  }
+  for (const size of [full, Math.round(full * 0.75), Math.round(full * 0.5)]) {
+    const canvas = size === full ? first : draw(source, image, crop, size);
+    if (!canvas) return null;
+    const jpegs = await Promise.all(QUALITIES.map((q) => toBlob(canvas, 'image/jpeg', q)));
+    const fits = jpegs.find((blob) => blob && blob.size <= IMAGE_MAX_BYTES);
     if (fits) return fits;
   }
   return null;

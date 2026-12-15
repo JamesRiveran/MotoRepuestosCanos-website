@@ -6,6 +6,7 @@ import {
   formatBytes,
   savedMessage,
   type AdminProduct,
+  type BackgroundOptions,
   type Crop,
   type ProductFormValues,
 } from '../model';
@@ -65,6 +66,11 @@ export function useProductEditorState(
       processing: image.processing,
       error: image.error,
       pick: (file: File) => void image.pick(file),
+      /** Foto en el paso «Quitar fondo»; null fuera de ese paso. */
+      original: image.original,
+      backgroundError: image.backgroundError,
+      keepBackground: image.keepBackground,
+      applyBackground: (options: BackgroundOptions) => void image.applyBackground(options),
       /** Foto abierta para encuadrar; null si no se está encuadrando. */
       source: image.source,
       confirmCrop: (crop: Crop) => {

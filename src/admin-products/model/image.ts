@@ -29,3 +29,15 @@ export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
 }
+
+/**
+ * Sin WebP en el navegador (Safari del iPhone no lo crea en un lienzo), una foto con transparencia
+ * se guarda en PNG, que pesa mucho más: se achica hasta quedar en 500 KB o menos (v2.12).
+ */
+export const TRANSPARENT_PNG_MAX_BYTES = 500 * 1024;
+const TRANSPARENT_PNG_SIDES = [1000, 800, 640, 512];
+
+/** Lados que se prueban para el PNG transparente: el tamaño completo y los menores que él. */
+export function transparentPngSizes(full: number): number[] {
+  return [full, ...TRANSPARENT_PNG_SIDES.filter((side) => side < full)];
+}
