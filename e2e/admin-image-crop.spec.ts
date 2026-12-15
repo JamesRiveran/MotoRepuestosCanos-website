@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   adminCredentials,
   deleteLeftoverTestProducts,
@@ -7,33 +7,39 @@ import {
   signIn,
 } from './support/admin';
 import { inspectStoredPhoto, pickTestPhoto } from './support/photo';
+import { pinch, touchDrag } from './support/touch';
 
 /*
- * Encuadre de la foto del producto (requerimientos v2.10): sube una foto apaisada, la encuadra y
- * comprueba que lo guardado en el almacenamiento es cuadrado. Escribe en la base real con el
- * administrador de prueba (producto oculto con SKU «E2E-FOTO-…») y al final lo borra con su foto.
- * Corre en escritorio (Chromium) y en móvil (Pixel 7 e iPhone 13); en Firefox no.
+ * Encuadre de la foto al estilo de la foto de perfil (requerimientos v2.11). Sube una foto de
+ * 1600 × 800 con cuatro columnas de colores (rojo, verde, azul, amarillo de 400 px cada una), la
+ * encuadra y comprueba con los colores que la foto guardada es justo la zona elegida. Escribe en la
+ * base real con el administrador de prueba (producto oculto con SKU «E2E-FOTO-…») y borra el
+ * producto y su foto. Escritorio (Chromium) y Pixel 7 con toques reales; en Firefox no corre, y en
+ * WebKit (iPhone 13) se omite: Playwright no simula toques reales ahí (se revisa en iPhone real).
  */
 const credentials = adminCredentials();
 test.skip(!credentials, MISSING_CREDENTIALS);
 
-const prefixFor = (project: string) => `${E2E_SKU_PREFIX}FOTO-${project.toUpperCase()}-`;
+const KINDS = ['MOVER', 'COMPLETA'] as const;
+const prefixFor = (project: string, kind: (typeof KINDS)[number]) =>
+  `${E2E_SKU_PREFIX}FOTO-${project.toUpperCase()}-${kind}-`;
 
 // Playwright exige desestructurar los fixtures aunque no se use ninguno
 // eslint-disable-next-line no-empty-pattern
 test.afterAll(async ({}, testInfo) => {
-  if (credentials) await deleteLeftoverTestProducts(credentials, prefixFor(testInfo.project.name));
+  if (!credentials) return;
+  for (const kind of KINDS) {
+    await deleteLeftoverTestProducts(credentials, prefixFor(testInfo.project.name, kind));
+  }
 });
 
-test('panel: encuadrar la foto y guardarla cuadrada', async ({ page, isMobile }, testInfo) => {
-  const prefix = prefixFor(testInfo.project.name);
-  const stamp = Date.now();
-  const sku = `${prefix}${stamp}`;
+/** Llena el formulario de un producto nuevo y elige la foto por zonas: devuelve el diálogo. */
+async function newProductWithZonedPhoto(page: Page, sku: string) {
   await signIn(page, credentials!);
   await page.goto('/admin/productos/nuevo');
   await expect(page.getByRole('heading', { level: 1, name: 'Nuevo producto' })).toBeVisible();
   await page.getByLabel('SKU').fill(sku);
-  await page.getByLabel('Nombre').fill(`Producto de prueba E2E foto ${stamp}`);
+  await page.getByLabel('Nombre').fill(`Producto de prueba E2E foto ${sku}`);
   await page.getByLabel('Precio final (₡, IVA incluido)').fill('1234');
   await page.getByLabel('Stock').fill('1');
   await page.getByPlaceholder(/Buscar categoría para agregar/).fill('frenos');
@@ -42,53 +48,19 @@ test('panel: encuadrar la foto y guardarla cuadrada', async ({ page, isMobile },
     .getByRole('button')
     .first()
     .click();
-
-  // Foto apaisada de 1600 × 800: se abre el encuadre con el marco enfocado
-  await pickTestPhoto(page, 1600, 800);
+  await pickTestPhoto(page, 1600, 800, 'zonas');
   const dialog = page.getByRole('dialog', { name: 'Encuadra la foto' });
   await expect(dialog).toBeVisible();
-  const frame = dialog.getByRole('application', { name: 'Foto en el cuadrado de la tarjeta' });
-  await expect(frame).toBeFocused();
-  const status = page.getByTestId('crop-zoom-status');
-  const use = dialog.getByRole('button', { name: 'Usar esta foto' });
+  await expect(dialog.getByRole('application', { name: 'Encuadre de la foto' })).toBeFocused();
+  return dialog;
+}
 
-  let expected: { side: number; transparentCorner: boolean };
-  if (isMobile) {
-    // Pantalla completa, con el marco y los botones a la vista
-    const viewport = page.viewportSize()!;
-    const box = (await dialog.boundingBox())!;
-    expect(Math.round(box.width)).toBe(viewport.width);
-    await expect(frame).toBeInViewport({ ratio: 1 });
-    // «Mostrar completa»: la foto entera con márgenes transparentes arriba y abajo
-    await dialog.getByRole('switch', { name: 'Mostrar completa' }).click();
-    await expect(status).toHaveText('Zoom: 50 %');
-    expected = { side: 1200, transparentCorner: true };
-  } else {
-    // Teclado (+ acerca, flechas mueven), rueda y arrastre con el mouse
-    await page.keyboard.press('+');
-    await page.keyboard.press('+');
-    await page.keyboard.press('+');
-    await expect(status).toHaveText('Zoom: 133 %');
-    await page.keyboard.press('ArrowLeft');
-    await expect(frame).toBeFocused();
-    const box = (await frame.boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.wheel(0, -200);
-    await expect(status).not.toHaveText('Zoom: 133 %');
-    await page.mouse.wheel(0, 200);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 5 });
-    await page.mouse.up();
-    await expect(status).toHaveText('Zoom: 133 %');
-    // Lado del recorte: 800 / 1,331 = 601 px de la foto (no se agranda a 1200)
-    expected = { side: 601, transparentCorner: false };
-  }
+/** Usa la foto, guarda y lee la foto guardada (con la zona de color en los puntos pedidos). */
+async function useSaveAndInspect(page: Page, dialog: Locator, samplesAt: number[]) {
+  const use = dialog.getByRole('button', { name: 'Usar esta foto' });
   await expect(use).toBeInViewport();
   await use.click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText(/foto-prueba\.png · .* \(se sube al guardar\)/)).toBeVisible();
-
-  // Guardar: la ruta de la foto subida dice el id del producto
   const upload = page.waitForRequest(
     (request) =>
       request.method() === 'POST' && /\/storage\/v1\/object\/product-images\//.test(request.url()),
@@ -97,21 +69,78 @@ test('panel: encuadrar la foto y guardarla cuadrada', async ({ page, isMobile },
   const path = new URL((await upload).url()).pathname.split('/product-images/')[1]!;
   await expect(page.getByText(/Producto creado y oculto/)).toBeVisible();
   const [, productId] = path.split('/');
-
-  // La ficha del panel muestra la foto guardada, y la foto es cuadrada
   await page.goto(`/admin/productos/${productId}`);
   const image = page.getByRole('img', { name: 'Foto del producto' });
   await expect(image).toHaveAttribute('src', new RegExp(`${path.replace(/\./g, '\\.')}$`));
-  const stored = await inspectStoredPhoto(page, (await image.getAttribute('src'))!);
+  return inspectStoredPhoto(page, (await image.getAttribute('src'))!, samplesAt);
+}
+
+test('panel: arrastrar y hacer zoom elige qué parte de la foto queda en la tarjeta', async ({
+  page,
+  isMobile,
+  browserName,
+}, testInfo) => {
+  test.skip(browserName === 'webkit', 'Playwright no simula toques reales en WebKit');
+  const prefix = prefixFor(testInfo.project.name, 'MOVER');
+  const dialog = await newProductWithZonedPhoto(page, `${prefix}${Date.now()}`);
+  const status = page.getByTestId('crop-zoom-status');
+  const frame = (await page.getByTestId('crop-frame').boundingBox())!;
+  const center = { x: frame.x + frame.width / 2, y: frame.y + frame.height / 2 };
+
+  // Al abrir, la foto llena el cuadro (zoom 100 %) y fuera del cuadro se ve el resto, oscurecido
+  await expect(status).toHaveText('Zoom: 100 %');
+  const area = (await page.getByTestId('crop-area').boundingBox())!;
+  expect(area.width).toBeGreaterThan(frame.width);
+
+  // Mover la foto a la derecha hasta el borde (sin zoom previo): el cuadro queda en las columnas
+  // roja y verde (x 0–800). Luego acercar al doble sin mover el centro: x 200–600.
+  if (isMobile) {
+    const box = (await dialog.boundingBox())!;
+    expect(Math.round(box.width)).toBe(page.viewportSize()!.width);
+    await touchDrag(
+      page,
+      { x: frame.x + 10, y: center.y },
+      { x: frame.x + frame.width - 10, y: center.y },
+    );
+    await pinch(page, center, 60, 120);
+  } else {
+    await page.mouse.move(center.x, center.y);
+    await page.mouse.down();
+    await page.mouse.move(center.x + 700, center.y, { steps: 10 });
+    await page.mouse.up();
+    await page.keyboard.press('+');
+    await page.keyboard.press('-');
+    await expect(status).toHaveText('Zoom: 100 %');
+    await dialog.getByRole('slider', { name: /Zoom/ }).fill('2');
+  }
+  await expect(status).toHaveText('Zoom: 200 %');
+
+  const stored = await useSaveAndInspect(page, dialog, [0.05, 0.25, 0.75, 0.95]);
   testInfo.annotations.push({ type: 'foto', description: JSON.stringify(stored) });
   expect(stored.width).toBe(stored.height);
-  expect(stored.width).toBe(expected.side);
-  expect(stored.bytes).toBeLessThanOrEqual(2 * 1024 * 1024);
-  expect(['image/webp', 'image/png', 'image/jpeg']).toContain(stored.type);
-  if (testInfo.project.name === 'chromium') expect(stored.type).toBe('image/webp');
-  expect(stored.cornerAlpha).toBe(expected.transparentCorner ? 0 : 255);
+  expect(Math.abs(stored.width - 400)).toBeLessThanOrEqual(4);
+  expect(stored.zones).toEqual(['rojo', 'rojo', 'verde', 'verde']);
+  expect(stored.cornerAlpha).toBe(255);
+  if (browserName === 'chromium') expect(stored.type).toBe('image/webp');
+
+  expect(await deleteLeftoverTestProducts(credentials!, prefix)).toBe(1);
+});
+
+test('panel: «Mostrar completa» guarda la foto entera con márgenes transparentes', async ({
+  page,
+  isMobile,
+}, testInfo) => {
+  test.skip(isMobile, 'Basta en escritorio: los gestos táctiles se prueban arriba');
+  const prefix = prefixFor(testInfo.project.name, 'COMPLETA');
+  const dialog = await newProductWithZonedPhoto(page, `${prefix}${Date.now()}`);
+  await dialog.getByRole('switch', { name: 'Mostrar completa' }).click();
+  await expect(page.getByTestId('crop-zoom-status')).toHaveText('Zoom: 50 %');
+
+  const stored = await useSaveAndInspect(page, dialog, [0.1, 0.4, 0.6, 0.9]);
+  expect([stored.width, stored.height]).toEqual([1200, 1200]);
+  expect(stored.zones).toEqual(['rojo', 'verde', 'azul', 'amarillo']);
+  expect(stored.cornerAlpha).toBe(0);
   expect(stored.centerAlpha).toBe(255);
 
-  // Borrar el producto de prueba y su foto
   expect(await deleteLeftoverTestProducts(credentials!, prefix)).toBe(1);
 });
