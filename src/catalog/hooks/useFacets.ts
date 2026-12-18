@@ -10,7 +10,6 @@ export function useFacets(cat: string) {
   const query = useQuery({
     queryKey: catalogKeys.facets(cat),
     queryFn: () => getFacets(cat),
-    staleTime: 5 * 60 * 1000,
   });
   return { facets: query.data ?? NO_FACETS, isLoading: query.isLoading };
 }

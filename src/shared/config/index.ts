@@ -25,3 +25,13 @@ export type {
 } from './content';
 export { routes, mainNavigation } from './routes';
 export { whatsappUrl } from './whatsapp';
+export {
+  ADMIN_STALE_TIME,
+  CATEGORIES_STALE_TIME,
+  isPublicQueryKey,
+  PERSISTED_MAX_AGE,
+  PUBLIC_CACHE_STORAGE_KEY,
+  PUBLIC_QUERY_ROOTS,
+  PUBLIC_STALE_TIME,
+  queryRoots,
+} from './query-cache';

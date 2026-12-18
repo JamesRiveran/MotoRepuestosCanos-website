@@ -1,4 +1,5 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { isPublicQueryKey } from '@/shared/config';
 import type { LoginValues, NewPasswordValues, ResetRequestValues } from '../model';
 import { requestPasswordReset, signInWithPassword, signOut, updatePassword } from '../services';
 
@@ -13,8 +14,17 @@ export function useSignIn() {
   });
 }
 
+/**
+ * Cerrar sesión. Borra de la memoria todo lo que no es público (los datos del panel, con
+ * existencias); el catálogo y las fichas quedan, porque son los mismos que ve cualquier visitante.
+ */
 export function useSignOut() {
-  return useMutation({ mutationFn: signOut });
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: signOut,
+    onSuccess: () =>
+      queryClient.removeQueries({ predicate: (query) => !isPublicQueryKey(query.queryKey) }),
+  });
 }
 
 /** Guarda la contraseña nueva. Igual que al ingresar, una cuenta sin rol no conserva la sesión. */

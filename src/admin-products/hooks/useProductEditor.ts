@@ -7,6 +7,7 @@ import {
   searchTags,
   uploadProductImage,
 } from '../services';
+import { invalidateProductQueries } from './invalidate-products';
 import { adminKeys } from './query-keys';
 import type { PickedImage } from './useImagePicker';
 
@@ -64,6 +65,6 @@ export function useSaveProduct() {
           : true;
       return { id, oldImageRemoved };
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: adminKeys.all }),
+    onSettled: () => invalidateProductQueries(queryClient),
   });
 }

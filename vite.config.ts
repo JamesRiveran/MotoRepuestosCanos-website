@@ -176,7 +176,15 @@ function preloadAboutPhoto(): Plugin {
   };
 }
 
+/**
+ * Versión de la compilación: el commit que compila Cloudflare (WORKERS_CI_COMMIT_SHA) o Vercel
+ * (VERCEL_GIT_COMMIT_SHA), o la hora. Invalida la caché pública guardada en el navegador (v2.13).
+ */
+const BUILD_ID =
+  process.env.WORKERS_CI_COMMIT_SHA ?? process.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toString(36);
+
 export default defineConfig(({ mode }) => ({
+  define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
   plugins: [
     react(),
     preloadSupabaseClient(),

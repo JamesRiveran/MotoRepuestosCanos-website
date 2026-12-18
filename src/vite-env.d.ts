@@ -11,3 +11,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** Versión de la compilación (vite.config.ts): invalida la caché guardada en cada publicación. */
+declare const __BUILD_ID__: string;
