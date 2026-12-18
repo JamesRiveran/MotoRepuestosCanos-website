@@ -188,7 +188,7 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     // Las pruebas de punta a punta (e2e/) las corre Playwright, no Vitest
-    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts', 'worker/**/*.test.ts'],
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     execArgv: nodeMajor >= 22 ? ['--no-experimental-webstorage'] : [],

@@ -2,9 +2,20 @@
   // Cloudflare Workers con archivos estáticos (reemplaza a vercel.json en producción).
   "name": "motorepuestoscanos-website",
   "compatibility_date": "2026-12-13",
+  // El Worker (worker/index.ts) solo atiende /api/* (subir y borrar fotos en R2).
+  "main": "worker/index.ts",
   "assets": {
     "directory": "./dist/",
+    "binding": "ASSETS",
     // SPA: toda ruta que no sea un archivo existente devuelve /index.html con 200.
-    "not_found_handling": "single-page-application"
-  }
+    "not_found_handling": "single-page-application",
+    // Solo /api/* pasa por el Worker; el resto (SPA, _headers) se sirve directo y sin costo.
+    "run_worker_first": ["/api/*"],
+  },
+  // Fotos de productos. Lectura pública por https://img.motorepuestoscanos.com (dominio del bucket).
+  "r2_buckets": [{ "binding": "PRODUCT_IMAGES", "bucket_name": "product-images" }],
+  "vars": {
+    // Público: emisor de los JWT y dirección de sus claves (JWKS). Sin claves secretas aquí.
+    "SUPABASE_URL": "https://uqcqafnyiguwrgykbqxx.supabase.co",
+  },
 }
