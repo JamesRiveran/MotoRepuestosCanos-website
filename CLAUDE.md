@@ -102,6 +102,17 @@ Detalle en `supabase/README.md`. Lo esencial:
 
 Tokens en `src/styles/tokens.css` (los componentes usan solo variables). Paleta en la sección 11 de los requerimientos. Acción primaria: Rojo Canos `#D61118` (hover `#B30E14`) con texto `#FDFDFD`. Encabezado, pie, barra del panel e inicio de sesión: claros en modo claro y `#040302`/`#1E0E0F` en oscuro (v2.8). Enlaces y acentos: `#6A3433`. Fondos: `#FDFDFD`, `#D9E0DF`, superficie `#EEF2F1`. Texto secundario `#56615C`. Tipografías: Barlow Semi Condensed (títulos) y Barlow (texto). Contraste mínimo 4,5:1; Walrus y Femme Fatale nunca para texto sobre fondo claro. Logos: `public/logo-canos-claro.webp` (letras negras, modo claro) y `public/logo-canos-oscuro.webp` (letras blancas, modo oscuro), 282 × 128; originales en `data/contenido/` (fuera de Git). `LogoImage` de `@/shared/layout` elige el archivo según el tema activo. **Recuadro de la foto del producto (v2.12):** claro en los dos temas (`--bg-product-photo`: `#EEF2F1` en claro, `#D9E0DF` en oscuro) con `--filter-product-photo` (sombra que sigue el contorno de las fotos sin fondo) y `--text-on-product-photo`; lo usan `ProductThumb` (tarjeta, ficha, carrito, lupa, panel), la vista previa del encuadre y el campo de foto. Nunca `--bg-surface` para una foto de producto.
 
+## Plugins de diseño y redacción (frontend-design, ui-ux-pro-max, unslop)
+
+Los plugins de diseño (`frontend-design`, `ui-ux-pro-max`) y el de redacción anti-slop (`unslop`) son ayudas: **nunca pasan por encima de este archivo**. Cuando se usen deben respetar:
+
+- **Identidad visual:** solo los tokens de `src/styles/tokens.css` (roles, nunca colores fijos), la paleta de la sección 11 de los requerimientos, Barlow Semi Condensed y Barlow, contraste mínimo 4,5:1 y los dos temas (claro y oscuro) en todo lo que se toque. No proponen paletas, tipografías ni estilos nuevos.
+- **Textos aprobados:** los de los requerimientos, `src/shared/config/content.ts` y los textos ya aprobados del panel (`panel-texts.ts`, `access-texts.ts`, etc.) **no se reescriben** sin aprobación del usuario, aunque `unslop` los marque (guiones largos, ritmo, triadas…). Un texto nuevo para el cliente sigue requiriendo aprobación (punto 5 de «Decisiones que requieren aprobación»).
+- **Idioma y tono:** español, tuteando al cliente. `unslop` está escrito para alemán e inglés: sus listas de palabras, sus formatos de números y su presupuesto de guiones no se aplican tal cual al español (los montos siguen con `formatColones()`).
+- **Protocolo de fases** y verificación encadenada: un cambio que propongan estos plugins es un cambio más, en su rama y con las mismas aprobaciones.
+
+Si una regla de un plugin choca con este archivo, **manda este archivo** y se le avisa al usuario qué regla chocó y qué se hizo.
+
 ## Comandos (disponibles desde la fase 1)
 
 ```
