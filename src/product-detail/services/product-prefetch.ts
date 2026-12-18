@@ -19,7 +19,7 @@ export type ProductPrefetchConfig = {
   /** URL REST de la ficha con la clave pública; `idToken` marca dónde va el id. */
   productUrl: string;
   idToken: string;
-  /** Base pública de las fotos (como getProductImageUrl), terminada en «/». */
+  /** Base pública de las fotos en R2 (como getProductImageUrl), terminada en «/». */
   imageBase: string;
   globalName: string;
 };
@@ -30,14 +30,15 @@ export type ProductPrefetch = { id: string; row: Promise<unknown> };
 export function productPrefetchConfig(env: {
   supabaseUrl: string;
   publishableKey: string;
-  storageBucket: string;
+  /** VITE_IMAGES_BASE_URL ya validada y terminada en «/» (ver shared/config/images.ts). */
+  imagesBaseUrl: string;
 }): ProductPrefetchConfig {
   const base = env.supabaseUrl.trim().replace(/\/+$/, '');
   const key = encodeURIComponent(env.publishableKey.trim());
   return {
     productUrl: `${base}/rest/v1/products?${productDetailQuery(ID_TOKEN)}&apikey=${key}`,
     idToken: ID_TOKEN,
-    imageBase: `${base}/storage/v1/object/public/${env.storageBucket.trim()}/`,
+    imageBase: env.imagesBaseUrl,
     globalName: PRODUCT_PREFETCH_GLOBAL,
   };
 }

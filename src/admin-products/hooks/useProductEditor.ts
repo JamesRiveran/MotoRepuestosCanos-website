@@ -1,8 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { imageStoragePath, type ProductFormValues, toSaveInput } from '../model';
+import { type ProductFormValues, toSaveInput } from '../model';
 import {
   getAdminProduct,
-  newId,
   removeProductImage,
   saveProduct,
   searchTags,
@@ -50,8 +49,7 @@ export function useSaveProduct() {
       let imagePath = image === 'remove' ? null : currentImagePath;
       let uploaded: string | null = null;
       if (image && image !== 'remove') {
-        uploaded = imageStoragePath(id, newId(), image.type);
-        await uploadProductImage(uploaded, image.blob, image.type);
+        uploaded = await uploadProductImage(id, image.blob, image.thumb);
         imagePath = uploaded;
       }
       try {

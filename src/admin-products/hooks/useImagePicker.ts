@@ -6,7 +6,10 @@ import { renderCrop } from './render-crop';
 
 /** Foto encuadrada en el formulario, todavía sin subir. */
 export type PickedImage = {
+  /** Foto grande (1200 px como máximo). */
   blob: Blob;
+  /** Miniatura de 400 px, del mismo tipo. */
+  thumb: Blob;
   type: string;
   name: string;
   size: number;
@@ -94,19 +97,20 @@ export function useImagePicker() {
     async (crop: Crop) => {
       if (!source) return;
       setProcessing(true);
-      const blob = await renderCrop(source.element, source, crop, source.transparent).catch(
+      const photo = await renderCrop(source.element, source, crop, source.transparent).catch(
         () => null,
       );
       setProcessing(false);
-      if (!blob) {
+      if (!photo) {
         setError('No se pudo preparar la foto. Prueba con otra.');
       } else {
         setPicked({
-          blob,
-          type: blob.type,
+          blob: photo.full,
+          thumb: photo.thumb,
+          type: photo.full.type,
           name: source.name,
-          size: blob.size,
-          previewUrl: URL.createObjectURL(blob),
+          size: photo.full.size,
+          previewUrl: URL.createObjectURL(photo.full),
         });
       }
       setSession(null);

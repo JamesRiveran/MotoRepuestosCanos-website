@@ -5,6 +5,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { MAIN_PHOTO_SIZES } from './src/about/model/main-photo';
 import { mainPhotoPreloadScript } from './src/about/services/main-photo-preload';
 import { content } from './src/shared/config/content';
+import { normalizeImagesBaseUrl } from './src/shared/config/images';
 import { routes } from './src/shared/config/routes';
 import { themeScript } from './src/shared/layout/theme/theme-script';
 import {
@@ -133,7 +134,8 @@ function applyThemeEarly(): Plugin {
 function prefetchProductDetail(env: Record<string, string>): Plugin {
   const supabaseUrl = (env.VITE_SUPABASE_URL ?? '').trim();
   const publishableKey = (env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim();
-  const storageBucket = (env.VITE_STORAGE_BUCKET ?? '').trim() || 'product-images';
+  const imagesBaseUrl = normalizeImagesBaseUrl(env.VITE_IMAGES_BASE_URL);
+  if (!imagesBaseUrl) throw new Error('VITE_IMAGES_BASE_URL debe ser una URL válida (sin ? ni #)');
   const ANCHOR = /<meta name="viewport"[^>]*>/;
 
   return {
@@ -143,7 +145,7 @@ function prefetchProductDetail(env: Record<string, string>): Plugin {
       const anchor = ANCHOR.exec(html);
       if (!anchor) throw new Error('index.html ya no tiene <meta name="viewport">');
       const script = productPrefetchScript(
-        productPrefetchConfig({ supabaseUrl, publishableKey, storageBucket }),
+        productPrefetchConfig({ supabaseUrl, publishableKey, imagesBaseUrl }),
       );
       return html.replace(anchor[0], `${anchor[0]}\n    <script>${script}</script>`);
     },
@@ -198,7 +200,7 @@ export default defineConfig(({ mode }) => ({
       VITE_SUPABASE_URL: 'https://test.supabase.co',
       VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
       VITE_WHATSAPP_NUMBER: '50600000000',
-      VITE_STORAGE_BUCKET: 'product-images',
+      VITE_IMAGES_BASE_URL: 'https://img.test.com/',
     },
   },
 }));

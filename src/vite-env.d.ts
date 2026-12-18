@@ -4,7 +4,8 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL: string;
   readonly VITE_SUPABASE_PUBLISHABLE_KEY: string;
   readonly VITE_WHATSAPP_NUMBER: string;
-  readonly VITE_STORAGE_BUCKET: string;
+  /** Base pública de las fotos (R2). Opcional: por omisión https://img.motorepuestoscanos.com/ */
+  readonly VITE_IMAGES_BASE_URL?: string;
 }
 
 interface ImportMeta {

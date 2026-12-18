@@ -14,17 +14,6 @@ export function checkImage(file: { type: string }): ImageCheck {
   return { ok: true };
 }
 
-const EXTENSIONS: Record<string, string> = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-};
-
-/** Ruta en el bucket: products/{product_id}/{uuid}.{ext} (un nombre nuevo en cada reemplazo). */
-export function imageStoragePath(productId: string, fileId: string, type: string): string {
-  return `products/${productId}/${fileId}.${EXTENSIONS[type] ?? 'webp'}`;
-}
-
 export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;

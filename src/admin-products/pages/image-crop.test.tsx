@@ -75,7 +75,10 @@ beforeEach(() => {
     height: 1000,
     name: file.name,
   }));
-  imaging.renderCrop.mockResolvedValue(new Blob(['cuadrada'], { type: 'image/webp' }));
+  imaging.renderCrop.mockResolvedValue({
+    full: new Blob(['cuadrada'], { type: 'image/webp' }),
+    thumb: new Blob(['mini'], { type: 'image/webp' }),
+  });
 });
 
 async function openCropper() {
@@ -120,9 +123,9 @@ describe('encuadre de la foto', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Guardar cambios' }));
     await waitFor(() =>
       expect(services.uploadProductImage).toHaveBeenCalledWith(
-        'products/p1/nuevo-id.webp',
-        expect.any(Blob),
-        'image/webp',
+        'p1',
+        expect.objectContaining({ type: 'image/webp', size: 8 }),
+        expect.objectContaining({ type: 'image/webp', size: 4 }),
       ),
     );
   });

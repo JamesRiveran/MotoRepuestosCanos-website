@@ -1,4 +1,12 @@
 import { expect, type Page } from '@playwright/test';
+import { readPhoto } from './photo-storage';
+
+/** Bytes de la foto guardada, en base64, para decodificarla en el navegador. */
+async function storedPhoto(page: Page, url: string) {
+  const photo = await readPhoto(page, url);
+  expect(photo.status, `foto guardada ${url}`).toBe(200);
+  return { base64: photo.body.toString('base64'), type: photo.contentType.split(';')[0]!.trim() };
+}
 
 /** Colores de las cuatro columnas de la foto por zonas, de izquierda a derecha. */
 export const ZONES = ['rojo', 'verde', 'azul', 'amarillo'] as const;
@@ -88,10 +96,11 @@ function zoneOf([r, g, b, a]: number[]): Zone | null {
  * centro, y la zona de color en cada punto pedido (fracciones del ancho, a media altura).
  */
 export async function inspectStoredPhoto(page: Page, url: string, samplesAt: number[] = []) {
+  const photo = await storedPhoto(page, url);
   const raw = await page.evaluate(
-    async ({ src, xs }) => {
-      const response = await fetch(src);
-      const blob = await response.blob();
+    async ({ base64, type, xs }) => {
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type });
       const bitmap = await createImageBitmap(blob);
       const canvas = document.createElement('canvas');
       canvas.width = bitmap.width;
@@ -110,7 +119,7 @@ export async function inspectStoredPhoto(page: Page, url: string, samplesAt: num
         samples: xs.map((x) => pixel(Math.floor(bitmap.width * x), middle)),
       };
     },
-    { src: url, xs: samplesAt },
+    { ...photo, xs: samplesAt },
   );
   return { ...raw, zones: raw.samples.map(zoneOf) };
 }
@@ -125,9 +134,10 @@ export async function keepBackground(page: Page) {
 
 /** Color y transparencia de la foto guardada en los puntos pedidos (fracciones de ancho y alto). */
 export async function readStoredPixels(page: Page, url: string, points: [number, number][]) {
+  const photo = await storedPhoto(page, url);
   return page.evaluate(
-    async ({ src, at }) => {
-      const blob = await (await fetch(src)).blob();
+    async ({ base64, type, at }) => {
+      const blob = new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], { type });
       const bitmap = await createImageBitmap(blob);
       const canvas = document.createElement('canvas');
       canvas.width = bitmap.width;
@@ -145,6 +155,6 @@ export async function readStoredPixels(page: Page, url: string, points: [number,
       });
       return { type: blob.type, width: bitmap.width, height: bitmap.height, pixels };
     },
-    { src: url, at: points },
+    { ...photo, at: points },
   );
 }

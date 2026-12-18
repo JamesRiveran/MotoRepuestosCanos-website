@@ -7,6 +7,7 @@ import {
   signIn,
 } from './support/admin';
 import { inspectStoredPhoto, keepBackground, pickTestPhoto } from './support/photo';
+import { setupPhotoStorage, waitForPhotoUpload } from './support/photo-storage';
 import { pinch, touchDrag } from './support/touch';
 
 /*
@@ -35,6 +36,7 @@ test.afterAll(async ({}, testInfo) => {
 
 /** Llena el formulario de un producto nuevo y elige la foto por zonas: devuelve el diálogo. */
 async function newProductWithZonedPhoto(page: Page, sku: string) {
+  await setupPhotoStorage(page);
   await signIn(page, credentials!);
   await page.goto('/admin/productos/nuevo');
   await expect(page.getByRole('heading', { level: 1, name: 'Nuevo producto' })).toBeVisible();
@@ -62,19 +64,21 @@ async function useSaveAndInspect(page: Page, dialog: Locator, samplesAt: number[
   await expect(use).toBeInViewport();
   await use.click();
   await expect(dialog).toBeHidden();
-  const upload = page.waitForRequest(
-    (request) =>
-      request.method() === 'POST' && /\/storage\/v1\/object\/product-images\//.test(request.url()),
-  );
+  const upload = waitForPhotoUpload(page);
   await page.getByRole('button', { name: 'Guardar producto' }).click();
-  const path = new URL((await upload).url()).pathname.split('/product-images/')[1]!;
+  const path = await upload;
   // Escribe en la base real: con varias pruebas en paralelo puede pasar de 10 s
   await expect(page.getByText(/Producto creado y oculto/)).toBeVisible({ timeout: 30_000 });
   const [, productId] = path.split('/');
   await page.goto(`/admin/productos/${productId}`);
   const image = page.getByRole('img', { name: 'Foto del producto' });
   await expect(image).toHaveAttribute('src', new RegExp(`${path.replace(/\./g, '\\.')}$`));
-  return inspectStoredPhoto(page, (await image.getAttribute('src'))!, samplesAt);
+  const src = (await image.getAttribute('src'))!;
+  // La miniatura de 400 px (tarjetas, carrito, lupa) se guarda junto a la foto
+  const thumb = await inspectStoredPhoto(page, src.replace(/(\.[a-z]+)$/, '-400$1'));
+  expect(thumb.width).toBe(thumb.height);
+  expect(thumb.width).toBeLessThanOrEqual(400);
+  return inspectStoredPhoto(page, src, samplesAt);
 }
 
 test('panel: arrastrar y hacer zoom elige qué parte de la foto queda en la tarjeta', async ({

@@ -11,7 +11,7 @@ const ID = '3f1c2a4e-9b7d-4c1e-8a2b-1234567890ab';
 const config = productPrefetchConfig({
   supabaseUrl: 'https://demo.supabase.co/',
   publishableKey: 'sb_publishable_prueba',
-  storageBucket: 'product-images',
+  imagesBaseUrl: 'https://img.ejemplo.com/',
 });
 
 const store = window as unknown as Record<string, ProductPrefetch | undefined>;
@@ -65,9 +65,7 @@ describe('consulta adelantada de la ficha', () => {
     fetchMock.mockReturnValue(json([{ id: ID, image_path: 'products/x/foto 1.webp' }]));
     startProductPrefetch(config);
     await store[PRODUCT_PREFETCH_GLOBAL]?.row;
-    expect(preloads()).toEqual([
-      'https://demo.supabase.co/storage/v1/object/public/product-images/products/x/foto%201.webp',
-    ]);
+    expect(preloads()).toEqual(['https://img.ejemplo.com/products/x/foto%201.webp']);
   });
 
   it('si el producto no está publicado deja null', async () => {
