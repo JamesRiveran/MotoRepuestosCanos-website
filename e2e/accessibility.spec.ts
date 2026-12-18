@@ -2,15 +2,37 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { adminCredentials, MISSING_CREDENTIALS, signIn } from './support/admin';
-import { firstCatalogProduct } from './support/catalog';
+import { firstCatalogProduct, productLinks } from './support/catalog';
 import { pickTestPhoto } from './support/photo';
 import { blockWhatsApp } from './support/public-rules';
 
 /** WCAG 2.1 A y AA (incluye contraste 4,5:1, sección 11.3 de los requerimientos). */
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
+/**
+ * Espera a que la página muestre su contenido (nunca `networkidle`: una foto o una fuente externa
+ * lenta la dejaba esperando hasta agotar el tiempo): el contenido principal visible y ningún
+ * indicador de carga (`aria-busy`, esqueletos y spinners con «Cargando…» o «Verificando…»). El
+ * mapa de /contacto, que axe también revisa, se espera aparte: es la única espera a la red externa.
+ */
+async function waitForContent(page: Page) {
+  await expect(page.getByRole('main')).toBeVisible();
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: /^(Cargando|Verificando)/ })).toHaveCount(
+    0,
+  );
+  await expect(page.locator('[role="status"][aria-label^="Cargando"]')).toHaveCount(0);
+  const map = page.locator('iframe[title^="Mapa"]');
+  if ((await map.count()) > 0) {
+    await map.scrollIntoViewIfNeeded();
+    await expect(page.frameLocator('iframe[title^="Mapa"]').locator('body')).toBeVisible({
+      timeout: 20_000,
+    });
+  }
+}
+
 async function expectNoAxeViolations(page: Page, label: string) {
-  await page.waitForLoadState('networkidle');
+  await waitForContent(page);
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   const summary = violations.map(
     (v) =>
@@ -174,7 +196,10 @@ test.describe('teclado', () => {
     test.skip(browserName === 'webkit', 'Safari no recorre enlaces con Tab por defecto');
     for (const path of ['/', '/productos']) {
       await page.goto(path);
-      await page.waitForLoadState('networkidle');
+      // El contenido que se recorre con Tab: encabezado y tarjetas (inicio), tarjetas (catálogo)
+      if (path === '/') await expect(page.getByRole('banner')).toBeVisible();
+      await expect(productLinks(page).first()).toBeVisible();
+      await waitForContent(page);
       for (let i = 0; i < 25; i++) {
         await page.keyboard.press('Tab');
         await expectVisibleFocus(page);
