@@ -6,11 +6,16 @@ import type { JwksSource, PublicJwk } from './types';
  * RS256; nunca HS256 (sería la clave secreta compartida) ni «none».
  *
  * Límite conocido y aceptado (18-dic): un token sigue siendo válido hasta que vence (1 hora), aunque
- * se cierre la sesión o se quite el rol.
+ * se cierre la sesión o se quite el rol. Para un empleado no importa: sus permisos se consultan en
+ * Supabase en cada solicitud (permissions.ts), así que quitárselos vale de inmediato.
  */
 
+/** Roles del panel (app_metadata.role, que solo asigna el servidor). */
+export type PanelRole = 'admin' | 'employee';
+
 export type AuthResult =
-  { ok: true; userId: string } | { ok: false; status: 401 | 403; reason: string };
+  | { ok: true; userId: string; role: PanelRole; token: string }
+  | { ok: false; status: 401 | 403; reason: string };
 
 type JwtHeader = { alg?: unknown; kid?: unknown; typ?: unknown };
 type JwtPayload = {
@@ -67,9 +72,9 @@ async function findKey(jwks: JwksSource, kid: string): Promise<PublicJwk | null>
 /**
  * Comprueba `Authorization: Bearer <JWT>`: firma con las claves públicas de Supabase, vencimiento,
  * emisor (`<SUPABASE_URL>/auth/v1`) y audiencia (`authenticated`). Sin token válido: 401. Con token
- * válido pero sin `app_metadata.role = 'admin'`: 403.
+ * válido pero sin rol del panel (`app_metadata.role` admin o employee): 403.
  */
-export async function verifyAdmin(
+export async function verifyPanelUser(
   authorization: string | null,
   options: { supabaseUrl: string; jwks: JwksSource; now: number },
 ): Promise<AuthResult> {
@@ -123,8 +128,9 @@ export async function verifyAdmin(
   if (payload.iss !== issuer) return fail(401, 'Emisor incorrecto');
   if (!audiences.includes('authenticated')) return fail(401, 'Audiencia incorrecta');
   if (typeof payload.sub !== 'string') return fail(401, 'Token sin usuario');
-  if (payload.app_metadata?.role !== 'admin') return fail(403, 'Solo administradores');
-  return { ok: true, userId: payload.sub };
+  const role = payload.app_metadata?.role;
+  if (role !== 'admin' && role !== 'employee') return fail(403, 'Sin acceso al panel');
+  return { ok: true, userId: payload.sub, role, token };
 }
 
 /** Claves de Supabase guardadas en memoria del Worker unos minutos. */

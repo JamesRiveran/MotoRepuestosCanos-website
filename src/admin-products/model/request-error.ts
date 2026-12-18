@@ -13,7 +13,7 @@ export class AdminRequestError extends Error {
 function hint(code: string | null | undefined): string {
   switch (code) {
     case '42501':
-      return ' Tu cuenta no tiene permiso de administrador o la sesión venció: vuelve a ingresar.';
+      return ' Tu cuenta no tiene permiso para esta acción o la sesión venció: vuelve a ingresar.';
     case 'PGRST301':
     case 'PGRST303':
       return ' Tu sesión venció: vuelve a ingresar.';

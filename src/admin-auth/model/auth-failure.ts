@@ -12,7 +12,7 @@ export class AuthFailure extends Error {
 const MESSAGES: Record<string, string> = {
   invalid_credentials: 'Correo o contraseña incorrectos. Inténtalo de nuevo.',
   email_not_confirmed: 'Tu cuenta aún no está confirmada. Abre el enlace del correo de invitación.',
-  user_banned: 'Esta cuenta está deshabilitada.',
+  user_banned: 'Tu acceso está desactivado. Habla con el administrador.',
   over_request_rate_limit: 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
   over_email_send_rate_limit:
     'Ya enviamos varios correos. Espera unos minutos e inténtalo de nuevo.',

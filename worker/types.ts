@@ -26,6 +26,11 @@ export type Env = {
   /** URL pública de Supabase (wrangler.jsonc): emisor de los JWT y dirección de sus claves. */
   SUPABASE_URL: string;
   /**
+   * Clave publicable de Supabase (wrangler.jsonc; pública, la misma del sitio). Con ella y el token
+   * del empleado se consulta has_permission. Sin ella, un empleado no puede subir fotos (503).
+   */
+  SUPABASE_PUBLISHABLE_KEY?: string;
+  /**
    * Solo en desarrollo y pruebas locales (`wrangler dev --var`): habilita GET /api/fotos/<ruta>
    * para ver las fotos del R2 simulado; si la foto no está, redirige a esta dirección + la ruta.
    * En producción no se define y las fotos se leen solo por img.motorepuestoscanos.com.
@@ -39,8 +44,18 @@ export type PublicJwk = JsonWebKey & { kid?: string; alg?: string };
 /** Fuente de las claves públicas de Supabase; `refresh` fuerza pedirlas de nuevo. */
 export type JwksSource = (options?: { refresh?: boolean }) => Promise<PublicJwk[]>;
 
+/** Módulos del panel que el Worker consulta. */
+export type PhotoModule = 'fotos.editar' | 'productos.eliminar';
+
+/** ¿Tiene el empleado (por su token) este módulo? 'error' si Supabase no respondió bien. */
+export type PermissionChecker = (
+  token: string,
+  module: PhotoModule,
+) => Promise<'yes' | 'no' | 'error'>;
+
 export type Deps = {
   jwks: JwksSource;
+  hasPermission: PermissionChecker;
   /** Hora actual en segundos (para `exp`). */
   now: () => number;
   /** Identificador nuevo para el nombre de la foto. */

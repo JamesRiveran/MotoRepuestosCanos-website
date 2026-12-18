@@ -17,5 +17,5 @@
     "noUnusedParameters": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["scripts"]
+  "include": ["scripts", "supabase/tests"]
 }

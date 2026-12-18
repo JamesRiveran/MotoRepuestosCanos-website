@@ -8,12 +8,14 @@ export type ListToolbarProps = {
   params: AdminListParams;
   categories: readonly CategoryOption[];
   onChange: (patch: Partial<AdminListParams>) => void;
+  /** Sin «Ver existencias» no hay filtro ni orden por stock. */
+  showStock?: boolean;
 };
 
 const SEARCH_DELAY = 350;
 
 /** Búsqueda por nombre o SKU, filtros y orden del listado. */
-export function ListToolbar({ params, categories, onChange }: ListToolbarProps) {
+export function ListToolbar({ params, categories, onChange, showStock = true }: ListToolbarProps) {
   const [text, setText] = useState(params.q);
   useEffect(() => setText(params.q), [params.q]);
   useEffect(() => {
@@ -54,17 +56,19 @@ export function ListToolbar({ params, categories, onChange }: ListToolbarProps) 
           { value: 'ocultos', label: 'Ocultos' },
         ]}
       />
-      <Select
-        label="Stock"
-        value={params.stock}
-        onChange={(e) => onChange({ stock: e.target.value as AdminListParams['stock'] })}
-        options={[
-          { value: 'todos', label: 'Todos' },
-          { value: 'con-stock', label: 'Con existencias' },
-          { value: 'sin-stock', label: 'Sin existencias (0)' },
-          { value: 'negativo', label: 'Negativo' },
-        ]}
-      />
+      {showStock && (
+        <Select
+          label="Stock"
+          value={params.stock}
+          onChange={(e) => onChange({ stock: e.target.value as AdminListParams['stock'] })}
+          options={[
+            { value: 'todos', label: 'Todos' },
+            { value: 'con-stock', label: 'Con existencias' },
+            { value: 'sin-stock', label: 'Sin existencias (0)' },
+            { value: 'negativo', label: 'Negativo' },
+          ]}
+        />
+      )}
       <Select
         label="Orden"
         value={params.sort}
@@ -74,7 +78,7 @@ export function ListToolbar({ params, categories, onChange }: ListToolbarProps) 
           { value: 'nombre', label: 'Nombre (A–Z)' },
           { value: 'precio-asc', label: 'Precio: menor a mayor' },
           { value: 'precio-desc', label: 'Precio: mayor a menor' },
-          { value: 'stock-asc', label: 'Stock: menor a mayor' },
+          ...(showStock ? [{ value: 'stock-asc', label: 'Stock: menor a mayor' }] : []),
         ]}
       />
     </div>

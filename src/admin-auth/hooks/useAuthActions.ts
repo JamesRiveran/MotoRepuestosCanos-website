@@ -1,14 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { isPublicQueryKey } from '@/shared/config';
+import { isPublicQueryKey, queryRoots } from '@/shared/config';
 import type { LoginValues, NewPasswordValues, ResetRequestValues } from '../model';
 import { requestPasswordReset, signInWithPassword, signOut, updatePassword } from '../services';
 
-/** Ingresar. Una cuenta sin rol no se queda con la sesión abierta (RF-34). */
+/** Ingresar. Una cuenta sin rol del panel no se queda con la sesión abierta (RF-34). */
 export function useSignIn() {
   return useMutation({
     mutationFn: async ({ email, password }: LoginValues) => {
       const user = await signInWithPassword(email, password);
-      if (!user.isAdmin) await signOut();
+      if (!user.role) await signOut();
       return user;
     },
   });
@@ -27,14 +27,21 @@ export function useSignOut() {
   });
 }
 
-/** Guarda la contraseña nueva. Igual que al ingresar, una cuenta sin rol no conserva la sesión. */
+/**
+ * Guarda la contraseña nueva. Igual que al ingresar, una cuenta sin rol no conserva la sesión. Si
+ * era una contraseña temporal, la base levanta la obligación: se vuelve a pedir la ficha.
+ */
 export function useSetPassword() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ password }: NewPasswordValues) => {
       const user = await updatePassword(password);
-      if (!user.isAdmin) await signOut();
+      if (!user.role) await signOut();
       return user;
     },
+    // Se quita (no solo se invalida): la ficha vieja dice «contraseña temporal pendiente» y la
+    // guardia la leería antes de volver a pedirla, devolviendo al empleado a esta pantalla
+    onSuccess: () => queryClient.removeQueries({ queryKey: [queryRoots.panelAccess] }),
   });
 }
 

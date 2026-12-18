@@ -17,5 +17,7 @@
   "vars": {
     // Público: emisor de los JWT y dirección de sus claves (JWKS). Sin claves secretas aquí.
     "SUPABASE_URL": "https://uqcqafnyiguwrgykbqxx.supabase.co",
+    // Pública (la misma del sitio): con ella y el token del empleado el Worker consulta has_permission.
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_X1Tm2fI4716BI_jxFCCWJw_ZaULtnGK",
   },
 }

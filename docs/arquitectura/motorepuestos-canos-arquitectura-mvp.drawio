@@ -6,7 +6,7 @@
         <mxCell id="1" parent="0" />
 
         
-        <mxCell id="title" value="&lt;b&gt;Motorepuestos Canos — Arquitectura MVP v2.13&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Catálogo autoadministrable + carrito de cotización + consulta por WhatsApp (inventario básico manual, sin pagos) · Supabase uqcqafnyiguwrgykbqxx&lt;/font&gt; · Diseño fuente: Figma Q6wCaH2aymjr3Bfvev88MA" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;" vertex="1" parent="1">
+        <mxCell id="title" value="&lt;b&gt;Motorepuestos Canos — Arquitectura MVP v2.14&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Catálogo autoadministrable + carrito de cotización + consulta por WhatsApp (inventario básico manual, sin pagos) · Supabase uqcqafnyiguwrgykbqxx&lt;/font&gt; · Diseño fuente: Figma Q6wCaH2aymjr3Bfvev88MA" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;" vertex="1" parent="1">
           <mxGeometry x="40" y="10" width="900" height="60" as="geometry" />
         </mxCell>
 
@@ -14,7 +14,7 @@
         <mxCell id="actCliente" value="Cliente&lt;br&gt;(móvil / tablet / PC)&lt;br&gt;sin registro" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
           <mxGeometry x="80" y="260" width="40" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="actAdmin" value="Administrador&lt;br&gt;del catálogo" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+        <mxCell id="actAdmin" value="Administrador&lt;br&gt;y empleados (v2.14)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
           <mxGeometry x="80" y="680" width="40" height="70" as="geometry" />
         </mxCell>
 
@@ -58,7 +58,7 @@
         <mxCell id="grpAdmin" value="Panel administrativo  ( /admin )  — mismo build, carga diferida (lazy)" style="swimlane;whiteSpace=wrap;html=1;startSize=26;fillColor=#ffffff;strokeColor=#d79b00;rounded=1;" vertex="1" parent="1">
           <mxGeometry x="220" y="580" width="520" height="310" as="geometry" />
         </mxCell>
-        <mxCell id="aGuard" value="&lt;b&gt;Login (correo + contraseña) + guard por rol&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;solo si el JWT trae role = admin se muestran las pantallas /admin; si no, acceso denegado&lt;br&gt;/admin/login · /admin/definir-clave (invitación y recuperación) · /admin/recuperar-clave · barra superior&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+        <mxCell id="aGuard" value="&lt;b&gt;Login (correo + contraseña) + guard por rol y módulos&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;role = admin: todo · role = employee (v2.14): solo sus módulos, activo y sin contraseña temporal pendiente; si no, aviso&lt;br&gt;/admin/login · /admin/definir-clave (invitación y recuperación) · /admin/recuperar-clave · barra superior&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
           <mxGeometry x="235" y="620" width="490" height="45" as="geometry" />
         </mxCell>
         <mxCell id="aProductos" value="&lt;b&gt;Productos (CRUD) — único módulo MVP&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;src/admin-products · listar (búsqueda, filtros en la URL, orden, páginas de 25) · crear · editar · retirar · &lt;b&gt;stock&lt;/b&gt; (decimal y negativo, valor absoluto)&lt;br&gt;interruptor de visibilidad por fila y por lotes · aviso de SKU repetidos · nuevo producto arranca oculto (v2.7)&lt;br&gt;foto: archivo, cámara, arrastre o pegado; quitar fondo de color sólido (v2.12, Web Worker) + encuadre 1:1 estilo foto de perfil (v2.11) → WebP cuadrado ≤ 1200 px, sin EXIF (PNG transparente ≤ 500 KB sin WebP)&lt;br&gt;lee con admin_products(category_ids) · guarda con admin_save_product (una transacción) · foto y miniatura por /api/fotos (v2.13)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
@@ -73,8 +73,17 @@
         <mxCell id="aImagen" value="&lt;b&gt;Imagen del producto&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;compresión en cliente (WebP) · cargar / reemplazar · RF-29&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
           <mxGeometry x="490" y="750" width="235" height="55" as="geometry" />
         </mxCell>
+        <mxCell id="aAccesos" value="&lt;b&gt;Accesos (v2.14) — solo admin&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;/admin/accesos · empleados y módulos · alta por invitación o contraseña temporal · desactivar · retirar&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="490" y="820" width="235" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="sEdge" value="&lt;b&gt;Edge Function «panel-accesos» (v2.14)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;crear (invitación / temporal) · desactivar · reactivar · retirar · verify_jwt = false: verifica el JWT con getClaims y exige role = admin · clave secreta solo en Supabase (SUPABASE_SECRET_KEYS)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="860" y="930" width="480" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" value="invoke (JWT admin)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;strokeColor=#d79b00;" edge="1" parent="1" source="aAccesos" target="sEdge">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
         <mxCell id="aValid" value="&lt;b&gt;Validación de formularios (Zod + React Hook Form)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;campos obligatorios · precio &amp;gt; 0 · SKU único (también reforzado en BD) · errores claros · RF-30, RNF-08&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
-          <mxGeometry x="235" y="820" width="490" height="55" as="geometry" />
+          <mxGeometry x="235" y="820" width="235" height="55" as="geometry" />
         </mxCell>
 
         
@@ -261,6 +270,9 @@
           <mxGeometry x="40" y="740" width="1240" height="50" as="geometry" />
         </mxCell>
 
+        <mxCell id="staffNote" value="&lt;b&gt;Empleados (v2.14)&lt;/b&gt; — &lt;font style=&quot;font-size:10px&quot;&gt;&lt;b&gt;staff_members&lt;/b&gt;: PK/FK user_id → auth.users (on delete cascade) · display_name 1–80 · active · must_change_password · created_by · created_at | &lt;b&gt;staff_permissions&lt;/b&gt;: PK (user_id → staff_members, module panel_module) · granted_by · granted_at | &lt;b&gt;has_permission(module)&lt;/b&gt;: admin, o empleado activo sin contraseña temporal pendiente y con el módulo; la usan las políticas de products, product_categories, product_tags y tags, admin_products() y admin_save_product() · trigger trg_products_guard: cada columna según su módulo · en auth.users: trg_staff_password_changed y trg_keep_employee_role&lt;/font&gt;" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="810" width="1240" height="70" as="geometry" />
+        </mxCell>
         <mxCell id="authNote" value="&lt;b&gt;private.admin_emails&lt;/b&gt; (no expuesta en la API)&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;email citext PK · added_at&lt;br&gt;picadof202@gmail.com · james.rivera.nunez@gmail.com&lt;br&gt;trigger trg_assign_admin_role en auth.users: al confirmar el correo y cada vez que Auth reescribe raw_app_meta_data → raw_app_meta_data.role = 'admin'&lt;/font&gt;" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
           <mxGeometry x="960" y="640" width="320" height="80" as="geometry" />
         </mxCell>

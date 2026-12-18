@@ -1,5 +1,6 @@
 import { Plus, SearchX } from 'lucide-react';
 import { useState } from 'react';
+import { usePanelAccess } from '@/admin-auth';
 import { getProductImageUrl } from '@/catalog';
 import { routes } from '@/shared/config';
 import { Button, ButtonLink, EmptyState, Spinner } from '@/shared/ui';
@@ -23,6 +24,13 @@ import styles from './AdminProductsPage.module.css';
 
 /** /admin: listado del inventario con filtros, visibilidad y acciones (RF-23, RF-36, RF-38). */
 export function AdminProductsPage() {
+  const access = usePanelAccess();
+  const can = {
+    edit: access.modules.has('productos.editar'),
+    stock: access.modules.has('existencias.ver'),
+    publish: access.modules.has('productos.publicar'),
+    delete: access.modules.has('productos.eliminar'),
+  };
   const state = useProductsList();
   const remove = useDeleteProduct();
   const [toDelete, setToDelete] = useState<AdminProduct | null>(null);
@@ -40,16 +48,18 @@ export function AdminProductsPage() {
             <h1 className={styles.title}>Productos</h1>
             <p className={styles.lead}>Lo que cambies aquí se ve en el catálogo al instante.</p>
           </div>
-          <ButtonLink
-            to={routes.adminNewProduct}
-            size="lg"
-            leftIcon={<Plus size={18} aria-hidden="true" />}
-          >
-            Nuevo producto
-          </ButtonLink>
+          {can.edit && (
+            <ButtonLink
+              to={routes.adminNewProduct}
+              size="lg"
+              leftIcon={<Plus size={18} aria-hidden="true" />}
+            >
+              Nuevo producto
+            </ButtonLink>
+          )}
         </header>
 
-        <StatCards counters={state.counters.data} />
+        <StatCards counters={state.counters.data} showStock={can.stock} />
         <DuplicateSkuAlert
           duplicates={state.duplicates.data ?? []}
           onShow={(sku) => state.changeFilters({ ...DEFAULT_LIST_PARAMS, q: sku })}
@@ -58,16 +68,19 @@ export function AdminProductsPage() {
           params={params}
           categories={state.categories.options}
           onChange={state.changeFilters}
+          showStock={can.stock}
         />
-        <BulkBar
-          selectedCount={state.selected.size}
-          filteredTotal={page?.total ?? 0}
-          filtered={filtered}
-          busy={state.bulkBusy}
-          onSelected={state.setSelectedVisibility}
-          onAllFiltered={setBulkAll}
-          onClear={state.clearSelection}
-        />
+        {can.publish && (
+          <BulkBar
+            selectedCount={state.selected.size}
+            filteredTotal={page?.total ?? 0}
+            filtered={filtered}
+            busy={state.bulkBusy}
+            onSelected={state.setSelectedVisibility}
+            onAllFiltered={setBulkAll}
+            onClear={state.clearSelection}
+          />
+        )}
 
         {list.isError ? (
           <EmptyState
@@ -105,6 +118,7 @@ export function AdminProductsPage() {
               onToggleVisibility={state.toggleOne}
               onDelete={setToDelete}
               busyIds={state.busyIds}
+              permissions={can}
             />
             <ListPagination
               page={params.page}

@@ -1,12 +1,13 @@
 import { ArrowLeft, SearchX } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { usePanelAccess } from '@/admin-auth';
 import { getProductImageUrl } from '@/catalog';
 import { routes } from '@/shared/config';
 import { Button, ButtonLink, EmptyState, Spinner } from '@/shared/ui';
 import { BackgroundRemover } from '../components/BackgroundRemover/BackgroundRemover';
 import { ImageCropper } from '../components/ImageCropper/ImageCropper';
 import { ImageField } from '../components/ImageField/ImageField';
-import { ProductForm } from '../components/ProductForm/ProductForm';
+import { ProductForm, type FormPermissions } from '../components/ProductForm/ProductForm';
 import {
   useAdminCategories,
   useAdminProduct,
@@ -20,8 +21,22 @@ import styles from './AdminProductFormPage.module.css';
 
 function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
   const navigate = useNavigate();
+  const access = usePanelAccess();
+  const can: FormPermissions & { photo: boolean } = {
+    edit: access.modules.has('productos.editar'),
+    stock: access.modules.has('existencias.ver'),
+    publish: access.modules.has('productos.publicar'),
+    photo: access.modules.has('fotos.editar'),
+    save: false,
+  };
+  can.save = can.edit || can.photo || can.publish;
   const categories = useAdminCategories();
-  const state = useProductEditorState(id, product, getProductImageUrl(product?.imagePath));
+  const state = useProductEditorState(
+    id,
+    product,
+    getProductImageUrl(product?.imagePath),
+    can.photo,
+  );
   const remover = useBackgroundRemover(state.image.original);
   const cropper = useImageCropper(state.image.source);
   const isNew = product === null;
@@ -34,11 +49,15 @@ function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
           <ArrowLeft size={16} aria-hidden="true" /> Productos
         </Link>
         <header>
-          <h1 className={styles.title}>{isNew ? 'Nuevo producto' : 'Editar producto'}</h1>
+          <h1 className={styles.title}>
+            {isNew ? 'Nuevo producto' : can.save ? 'Editar producto' : 'Producto'}
+          </h1>
           <p className={styles.lead}>
             {isNew
               ? 'Completa los campos obligatorios (*).'
-              : `SKU ${product.sku} · los cambios se publican al guardar.`}
+              : can.save
+                ? `SKU ${product.sku} · los cambios se publican al guardar.`
+                : `SKU ${product.sku}`}
           </p>
         </header>
         {state.saveError && (
@@ -62,6 +81,7 @@ function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
               error={state.image.error}
               onPick={state.image.pick}
               onRemove={state.image.remove}
+              readOnly={!can.photo}
             />
           }
           hasPhoto={state.image.url !== null}
@@ -70,6 +90,7 @@ function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
           submitting={state.saving}
           onSubmit={state.submit}
           onCancel={() => navigate(routes.admin)}
+          permissions={can}
         />
         <BackgroundRemover
           open={state.image.original !== null}

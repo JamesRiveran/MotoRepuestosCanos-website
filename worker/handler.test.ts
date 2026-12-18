@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { createJwksSource } from './auth';
+import { createPermissionChecker } from './permissions';
 import { handleRequest } from './handler';
 import { IMAGE_CACHE_CONTROL, MAX_IMAGE_BYTES } from './photos';
-import type { Deps, Env, ImagesBucket, PublicJwk } from './types';
+import type { Deps, Env, ImagesBucket, PermissionChecker, PublicJwk } from './types';
 
 const SUPABASE_URL = 'https://proyecto.supabase.co';
 const NOW = 1_800_000_000;
@@ -77,7 +78,10 @@ function fakeBucket() {
   return { bucket, objects };
 }
 
-function setup(envExtra: Partial<Env> = {}) {
+function setup(
+  envExtra: Partial<Env> = {},
+  permissions: Partial<Record<string, 'yes' | 'no' | 'error'>> = {},
+) {
   const { bucket, objects } = fakeBucket();
   const assets = { fetch: vi.fn(async () => new Response('sitio')) };
   const env: Env = {
@@ -87,9 +91,12 @@ function setup(envExtra: Partial<Env> = {}) {
     ...envExtra,
   };
   const jwks = vi.fn(async () => [publicJwk]);
-  const deps: Deps = { jwks, now: () => NOW, randomId: () => PHOTO_ID };
+  const hasPermission = vi.fn<PermissionChecker>(
+    async (_token, module) => permissions[module] ?? 'no',
+  );
+  const deps: Deps = { jwks, hasPermission, now: () => NOW, randomId: () => PHOTO_ID };
   const call = (request: Request) => handleRequest(request, env, deps);
-  return { env, deps, bucket, objects, assets, jwks, call };
+  return { env, deps, bucket, objects, assets, jwks, hasPermission, call };
 }
 
 const WEBP = new Uint8Array([
@@ -212,13 +219,20 @@ describe('POST /api/fotos: autenticación', () => {
     }
   });
 
-  it('usuario sin rol de administrador: 403', async () => {
-    const { call, objects } = setup();
+  it('usuario sin rol del panel: 403', async () => {
+    const { call, objects, hasPermission } = setup();
     for (const app_metadata of [{}, { role: 'editor' }, null]) {
       const response = await call(uploadRequest(`Bearer ${await token({ app_metadata })}`));
       expect(response.status).toBe(403);
     }
     expect(objects.size).toBe(0);
+    expect(hasPermission).not.toHaveBeenCalled();
+  });
+
+  it('el administrador no consulta permisos (pasa por su rol)', async () => {
+    const { call, hasPermission } = setup();
+    expect((await call(uploadRequest(`Bearer ${await token()}`))).status).toBe(201);
+    expect(hasPermission).not.toHaveBeenCalled();
   });
 
   it('el rol en user_metadata (lo edita el propio usuario) no cuenta: 403', async () => {
@@ -360,5 +374,85 @@ describe('createJwksSource', () => {
   it('si Supabase falla, lanza el error (la subida responde 401)', async () => {
     const source = createJwksSource(SUPABASE_URL, async () => new Response('', { status: 503 }));
     await expect(source()).rejects.toThrow('503');
+  });
+});
+
+describe('/api/fotos: empleados (permiso consultado en Supabase)', () => {
+  const employee = () => token({ app_metadata: { role: 'employee' } });
+
+  it('con «fotos.editar» sube la foto, consultando con su propio token', async () => {
+    const { call, objects, hasPermission } = setup({}, { 'fotos.editar': 'yes' });
+    const jwt = await employee();
+    const response = await call(uploadRequest(`Bearer ${jwt}`));
+    expect(response.status).toBe(201);
+    expect(objects.has(PATH)).toBe(true);
+    expect(hasPermission).toHaveBeenCalledWith(jwt, 'fotos.editar');
+  });
+
+  it('sin «fotos.editar» no sube nada: 403', async () => {
+    const { call, objects } = setup({}, { 'productos.eliminar': 'yes' });
+    expect((await call(uploadRequest(`Bearer ${await employee()}`))).status).toBe(403);
+    expect(objects.size).toBe(0);
+  });
+
+  it('si Supabase no responde: 503 y no sube nada', async () => {
+    const { call, objects } = setup({}, { 'fotos.editar': 'error' });
+    expect((await call(uploadRequest(`Bearer ${await employee()}`))).status).toBe(503);
+    expect(objects.size).toBe(0);
+  });
+
+  it('borrar: vale «fotos.editar» o «productos.eliminar» (al eliminar un producto se borra su foto)', async () => {
+    for (const permissions of [
+      { 'fotos.editar': 'yes' },
+      { 'productos.eliminar': 'yes' },
+    ] as const) {
+      const { call, objects } = setup({}, permissions);
+      objects.set(PATH, { bytes: WEBP.buffer, contentType: 'image/webp', cacheControl: '' });
+      const response = await call(deleteRequest(`Bearer ${await employee()}`, PATH));
+      expect(response.status).toBe(200);
+      expect(objects.has(PATH)).toBe(false);
+    }
+  });
+
+  it('borrar sin ninguno de los dos: 403 y la foto queda', async () => {
+    const { call, objects } = setup({}, { 'productos.publicar': 'yes' });
+    objects.set(PATH, { bytes: WEBP.buffer, contentType: 'image/webp', cacheControl: '' });
+    expect((await call(deleteRequest(`Bearer ${await employee()}`, PATH))).status).toBe(403);
+    expect(objects.has(PATH)).toBe(true);
+  });
+});
+
+describe('createPermissionChecker', () => {
+  it('llama a rpc/has_permission con la clave publicable y el token del empleado', async () => {
+    const fetchImpl = vi.fn(async () => Response.json(true));
+    const check = createPermissionChecker(`${SUPABASE_URL}/`, 'sb_publishable_x', fetchImpl);
+    expect(await check('token-1', 'fotos.editar')).toBe('yes');
+    expect(fetchImpl).toHaveBeenCalledWith(`${SUPABASE_URL}/rest/v1/rpc/has_permission`, {
+      method: 'POST',
+      headers: {
+        apikey: 'sb_publishable_x',
+        Authorization: 'Bearer token-1',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ p_module: 'fotos.editar' }),
+    });
+  });
+
+  it('false → no; error HTTP, red o respuesta rara → error; sin clave → error', async () => {
+    const make = (impl: () => Promise<Response>) =>
+      createPermissionChecker(SUPABASE_URL, 'k', vi.fn(impl))('t', 'fotos.editar');
+    expect(await make(async () => Response.json(false))).toBe('no');
+    expect(await make(async () => new Response('x', { status: 500 }))).toBe('error');
+    expect(await make(async () => Response.json('true'))).toBe('error');
+    expect(
+      await make(async () => {
+        throw new Error('red');
+      }),
+    ).toBe('error');
+    const fetchImpl = vi.fn();
+    expect(
+      await createPermissionChecker(SUPABASE_URL, undefined, fetchImpl)('t', 'fotos.editar'),
+    ).toBe('error');
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });

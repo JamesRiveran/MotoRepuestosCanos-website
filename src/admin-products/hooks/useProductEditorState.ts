@@ -14,15 +14,19 @@ import { useImagePicker } from './useImagePicker';
 import { useSaveProduct, useTagSuggestions } from './useProductEditor';
 import { useSkuMatches } from './useSkuMatches';
 
-/** Estado del formulario de producto: foto, SKU repetido, sugerencias y guardado. */
+/**
+ * Estado del formulario de producto: foto, SKU repetido, sugerencias y guardado. `canPhoto`
+ * false (empleado sin «Subir y editar fotos»): la foto no se puede cambiar.
+ */
 export function useProductEditorState(
   id: string,
   product: AdminProduct | null,
   currentImageUrl: string | null,
+  canPhoto = true,
 ) {
   const navigate = useNavigate();
   const { showToast } = useToast();
-  const image = useImagePicker();
+  const image = useImagePicker(canPhoto);
   const [removed, setRemoved] = useState(false);
   const [sku, setSku] = useState(product?.sku ?? '');
   const [tagQuery, setTagQuery] = useState('');

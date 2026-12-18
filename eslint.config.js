@@ -18,6 +18,7 @@ const BUSINESS_MODULES = [
   'quote',
   'admin-auth',
   'admin-products',
+  'admin-access',
 ];
 
 /** Un módulo solo se consume por su API pública (`@/modulo`), nunca por sus carpetas internas. */

@@ -23,13 +23,13 @@ export function AdminLoginPage() {
   const returnPath = useReturnPath();
 
   if (session.status === 'loading') return <SessionLoading />;
-  if (session.status === 'signed-in' && session.user.isAdmin) {
+  if (session.status === 'signed-in' && session.user.role) {
     return <Navigate to={returnPath} replace />;
   }
 
   const error = signIn.isError
     ? authErrorMessage(signIn.error)
-    : signIn.data && !signIn.data.isAdmin
+    : signIn.data && !signIn.data.role
       ? NO_ACCESS
       : null;
 
@@ -51,7 +51,7 @@ export function AdminLoginPage() {
           error={error}
           onSubmit={(values) =>
             signIn.mutate(values, {
-              onSuccess: (user) => user.isAdmin && navigate(returnPath, { replace: true }),
+              onSuccess: (user) => user.role && navigate(returnPath, { replace: true }),
             })
           }
         />

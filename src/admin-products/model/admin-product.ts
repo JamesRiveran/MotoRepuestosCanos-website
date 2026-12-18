@@ -1,11 +1,12 @@
-/** Producto tal como lo ve el panel (con stock, solo para administradores). */
+/** Producto tal como lo ve el panel. */
 export type AdminProduct = {
   id: string;
   sku: string;
   name: string;
   description: string | null;
   price: number;
-  stock: number;
+  /** null si quien mira no tiene «Ver existencias» (la base no lo entrega). */
+  stock: number | null;
   isActive: boolean;
   imagePath: string | null;
   size: string | null;

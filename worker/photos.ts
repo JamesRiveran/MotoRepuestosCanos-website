@@ -1,4 +1,5 @@
-import { verifyAdmin } from './auth';
+import { verifyPanelUser } from './auth';
+import { employeeMay } from './permissions';
 import type { Deps, Env } from './types';
 
 /*
@@ -146,13 +147,24 @@ export async function handlePhotos(
   if (request.method !== 'POST' && request.method !== 'DELETE') {
     return new Response(null, { status: 405, headers: { Allow: 'POST, DELETE' } });
   }
-  const auth = await verifyAdmin(request.headers.get('Authorization'), {
+  const auth = await verifyPanelUser(request.headers.get('Authorization'), {
     supabaseUrl: env.SUPABASE_URL,
     jwks: deps.jwks,
     now: deps.now(),
   });
   if (!auth.ok) {
     return json(auth.status, errorBody(auth.status === 401 ? 'Inicia sesión' : auth.reason));
+  }
+  if (auth.role === 'employee') {
+    // Subir exige «fotos.editar»; borrar, eso o «productos.eliminar» (al eliminar un producto se
+    // borra su foto). Se pregunta a Supabase con el token del empleado: vale lo que diga ahora.
+    const modules =
+      request.method === 'POST'
+        ? (['fotos.editar'] as const)
+        : (['fotos.editar', 'productos.eliminar'] as const);
+    const verdict = await employeeMay(deps.hasPermission, auth.token, modules);
+    if (verdict === 'error') return json(503, errorBody('No se pudo comprobar el permiso'));
+    if (verdict === 'no') return json(403, errorBody('Sin permiso para las fotos'));
   }
   return request.method === 'POST' ? upload(request, env, deps) : remove(url, env);
 }

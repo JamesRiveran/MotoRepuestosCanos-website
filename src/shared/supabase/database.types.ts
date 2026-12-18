@@ -164,6 +164,64 @@ export type Database = {
         }
         Relationships: []
       }
+      staff_members: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          display_name: string
+          must_change_password: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          display_name: string
+          must_change_password?: boolean
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          display_name?: string
+          must_change_password?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
+      staff_permissions: {
+        Row: {
+          granted_at: string
+          granted_by: string | null
+          module: Database["public"]["Enums"]["panel_module"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          granted_at?: string
+          granted_by?: string | null
+          module: Database["public"]["Enums"]["panel_module"]
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: string | null
+          module?: Database["public"]["Enums"]["panel_module"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_permissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "staff_members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       tags: {
         Row: {
           id: string
@@ -193,6 +251,19 @@ export type Database = {
       }
     }
     Functions: {
+      admin_list_staff: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          created_at: string
+          display_name: string
+          email: string
+          last_sign_in_at: string
+          modules: Database["public"]["Enums"]["panel_module"][]
+          must_change_password: boolean
+          user_id: string
+        }[]
+      }
       admin_products: {
         Args: { category_ids?: string[] }
         Returns: {
@@ -234,6 +305,10 @@ export type Database = {
         }
         Returns: string
       }
+      admin_set_staff_modules: {
+        Args: { p_modules: Database["public"]["Enums"]["panel_module"][]; p_user_id: string }
+        Returns: Database["public"]["Enums"]["panel_module"][]
+      }
       catalog_facets: {
         Args: { category_slug?: string }
         Returns: {
@@ -243,7 +318,12 @@ export type Database = {
         }[]
       }
       f_unaccent: { Args: { "": string }; Returns: string }
+      has_permission: {
+        Args: { p_module: Database["public"]["Enums"]["panel_module"] }
+        Returns: boolean
+      }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_admin_email: { Args: { p_email: string }; Returns: boolean }
       search_products: {
         Args: {
           category_slug?: string
@@ -267,7 +347,13 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      panel_module:
+        | "productos.ver"
+        | "existencias.ver"
+        | "productos.editar"
+        | "fotos.editar"
+        | "productos.publicar"
+        | "productos.eliminar"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -394,6 +480,15 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      panel_module: [
+        "productos.ver",
+        "existencias.ver",
+        "productos.editar",
+        "fotos.editar",
+        "productos.publicar",
+        "productos.eliminar",
+      ],
+    },
   },
 } as const
