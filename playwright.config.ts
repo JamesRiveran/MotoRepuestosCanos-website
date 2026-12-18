@@ -45,14 +45,18 @@ export default defineConfig({
     {
       name: 'movil',
       use: { ...devices['Pixel 7'] },
-      testIgnore: /admin-products/,
+      testIgnore: /admin-products|admin-roles/,
     },
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
-      testIgnore: /admin-products|admin-image-crop|admin-background/,
+      testIgnore: /admin-products|admin-image-crop|admin-background|admin-roles/,
     },
-    { name: 'webkit', use: { ...devices['iPhone 13'] }, testIgnore: /admin-products/ },
+    {
+      name: 'webkit',
+      use: { ...devices['iPhone 13'] },
+      testIgnore: /admin-products|admin-roles/,
+    },
   ],
   webServer: REMOTE
     ? undefined
