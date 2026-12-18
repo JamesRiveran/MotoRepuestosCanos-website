@@ -176,14 +176,24 @@ Se hace a mano en el dashboard (no hay migración para esto). Estado al 5 de dic
 - **Registro público desactivado** (Authentication → Sign In / Providers → «Allow new users to sign up» apagado). Hasta el 5 de diciembre estuvo **habilitado** por error (este archivo decía que ya estaba hecho); se detectó en la fase 6 con `GET /auth/v1/settings` (`disable_signup`) y el usuario lo desactivó ese día. Las invitaciones siguen funcionando.
 - **Site URL:** `https://motorepuestoscanos.com` (fase 10b, cambiada por el usuario el 15-dic; antes la demo `https://motorepuestoscanos.vercel.app` y al principio `http://localhost:5173`).
 - **Redirect URLs:** el dominio con y sin `www` (agregadas por el usuario el 15-dic), además de `http://localhost:5173/**` y la demo de Vercel. _Revisar en el dashboard si se conserva la de la demo._
-- **Correo:** todavía el servidor de Supabase (límite de envío muy bajo). SMTP propio con Resend: ver «SMTP propio (Resend)» abajo.
+- **Correo:** **SMTP propio con Resend desde el 18 de diciembre de 2026** (configurado por el usuario): `smtp.resend.com:465`, remitente `no-responder@motorepuestoscanos.com`. La clave de API de Resend vive **solo** en Supabase (_Authentication → Emails → SMTP Settings_): nunca en el repositorio ni en `.env`. Prueba del usuario el 18-dic: el correo de recuperación de contraseña llegó. Detalle y límites en «SMTP propio (Resend)» abajo.
 - **Email OTP Expiration:** 24 horas (vigencia de los enlaces de invitación y recuperación).
 - **Cuentas:** james.rivera.nunez@gmail.com (admin), creada el 5 de diciembre con «Add user» (ya confirmada; se usó porque se agotó el límite de envío de correos de Supabase) y el disparador le asignó el rol al crearla. Falta invitar a picadof202@gmail.com. El flujo completo de invitación por correo con el disparador corregido no se ha vuelto a probar: comprobar el rol al invitar a picadof202.
 - Los enlaces de los correos vuelven a la Site URL o a `/admin/definir-clave`; el sitio lleva a esa página en ambos casos (`AuthCallbackRedirect`).
 
-### SMTP propio (Resend) — guía para la fase 10b
+### SMTP propio (Resend)
 
-Propuesta del 15-dic; **las cuentas y los registros los crea el usuario**. El dominio está en Cloudflare (DNS en Cloudflare). Remitente: `no-responder@motorepuestoscanos.com` (no necesita buzón).
+**Estado (18-dic): hecho por el usuario.** Dominio `motorepuestoscanos.com` verificado en Resend (región `us-east-1`, la que ofreció Resend); registros DKIM, SPF (subdominio `send`) y DMARC `p=none` en Cloudflare, todos «DNS only»; SMTP propio activo en Supabase Auth (`smtp.resend.com:465`, remitente `no-responder@motorepuestoscanos.com`).
+
+**Límites de envío** (consultados el 18-dic):
+
+- **Supabase Auth** (_Authentication → Rate Limits_, «emails sent per hour»): al activar el SMTP propio desde el panel, el límite pasa de 2 a **30 correos por hora** (documentación de Supabase, «Custom SMTP»); se puede cambiar ahí. Si se supera, Auth responde 429 (`over_email_send_rate_limit`). _Confirmar en el panel el valor que quedó._
+- **Resend, plan Free:** **100 correos por día** (el día se reinicia a medianoche UTC) y **3.000 por mes**; cada destinatario cuenta como un correo. Si se pasa la cuota, Resend rechaza el envío (no lo encola ni lo reintenta) hasta que se reinicie o se cambie de plan.
+- Para un negocio con pocos usuarios del panel (invitaciones y recuperaciones de contraseña) estos límites sobran.
+
+**Pendiente de comprobar:** en Gmail, «Mostrar original» de un correo recibido debe decir SPF, DKIM y DMARC: **PASS**; tras unas semanas sin fallas en los reportes, evaluar subir DMARC a `p=quarantine`.
+
+Guía original (propuesta del 15-dic; **las cuentas y los registros los crea el usuario**). El dominio está en Cloudflare (DNS en Cloudflare). Remitente: `no-responder@motorepuestoscanos.com` (no necesita buzón).
 
 1. **Resend:** crear la cuenta y en _Domains → Add Domain_ escribir `motorepuestoscanos.com`; elegir la región más cercana que ofrezca (por ejemplo São Paulo, `sa-east-1`, si está disponible; si no, la de EE. UU.).
 2. **DNS en Cloudflare** (_DNS → Records_). Resend muestra los valores exactos; copiarlos tal cual. Son estos tipos (todos «DNS only», sin nube naranja):
