@@ -72,6 +72,23 @@ describe('AdminAccessPage', () => {
     expect(await screen.findByText('Secciones actualizadas.')).toBeInTheDocument();
   });
 
+  it('la casilla cambia al instante y vuelve atrás si la base rechaza el cambio', async () => {
+    let reject: (error: unknown) => void = () => {};
+    services.setStaffModules.mockImplementationOnce(
+      () => new Promise((_resolve, fail) => (reject = fail)),
+    );
+    renderWithProviders(<AdminAccessPage />, { route: '/admin/accesos' });
+    const ana = await card();
+    const publish = within(ana).getByRole('checkbox', { name: 'Publicar y ocultar' });
+    await userEvent.click(publish);
+    expect(publish).toBeChecked();
+    reject(new StaffRequestError('solo_administrador'));
+    expect(
+      await screen.findByText('Solo el administrador puede cambiar los accesos.'),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(publish).not.toBeChecked());
+  });
+
   it('sin empleados lo dice', async () => {
     services.listStaff.mockResolvedValue([]);
     renderWithProviders(<AdminAccessPage />, { route: '/admin/accesos' });

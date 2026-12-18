@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { PanelModule } from '@/admin-auth';
 import { useToast } from '@/shared/ui';
-import { ACCESS_TEXTS, staffErrorMessage, type NewStaffValues } from '../model';
+import { ACCESS_TEXTS, staffErrorMessage, type NewStaffValues, type StaffMember } from '../model';
 import { createStaff, removeStaff, setStaffActive, setStaffModules } from '../services';
 import { staffQueryKey } from './useStaff';
 
@@ -27,11 +27,23 @@ export function useStaffChanges() {
   const fail = (error: unknown) => showToast({ tone: 'error', message: staffErrorMessage(error) });
   const ok = (message: string) => showToast({ tone: 'success', message, key: 'accesos' });
 
+  // La casilla cambia al instante; si la base rechaza el cambio, vuelve a como estaba
   const modules = useMutation({
     mutationFn: ({ userId, modules }: { userId: string; modules: PanelModule[] }) =>
       setStaffModules(userId, modules),
+    onMutate: async ({ userId, modules }) => {
+      await queryClient.cancelQueries({ queryKey: staffQueryKey });
+      const previous = queryClient.getQueryData<StaffMember[]>(staffQueryKey);
+      queryClient.setQueryData<StaffMember[]>(staffQueryKey, (list) =>
+        list?.map((m) => (m.userId === userId ? { ...m, modules } : m)),
+      );
+      return { previous };
+    },
     onSuccess: () => ok(ACCESS_TEXTS.done.modules),
-    onError: fail,
+    onError: (error, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(staffQueryKey, context.previous);
+      fail(error);
+    },
     onSettled: refresh,
   });
   const active = useMutation({

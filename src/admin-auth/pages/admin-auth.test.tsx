@@ -1,4 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
+import { Route, Routes } from 'react-router';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/render';
@@ -135,6 +136,31 @@ describe('RequirePanel', () => {
       expect(screen.getByTestId('location')).toHaveTextContent('/admin/definir-clave'),
     );
     expect(screen.queryByText(/Panel privado/)).not.toBeInTheDocument();
+  });
+
+  it('después de cambiar la contraseña temporal entra al panel (no reusa la ficha vieja)', async () => {
+    services.getCurrentUser.mockResolvedValue(employee);
+    services.updatePassword.mockResolvedValue(employee);
+    services.getStaffProfile
+      .mockResolvedValueOnce(profile({ mustChangePassword: true }))
+      .mockResolvedValue(profile());
+    withSession(
+      <Routes>
+        <Route path="/admin/definir-clave" element={<SetPasswordPage />} />
+        <Route path="/admin" element={guarded} />
+      </Routes>,
+      '/admin',
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Cambia tu contraseña temporal' }),
+    ).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Nueva contraseña'), 'clave-segura');
+    await userEvent.type(screen.getByLabelText('Repite la contraseña'), 'clave-segura');
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar contraseña' }));
+    expect(
+      await screen.findByText('Panel privado: employee productos.ver,fotos.editar'),
+    ).toBeInTheDocument();
+    expect(services.getStaffProfile).toHaveBeenCalledTimes(2);
   });
 
   it('si no se pudo leer su ficha, ofrece reintentar', async () => {

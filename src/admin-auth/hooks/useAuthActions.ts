@@ -39,7 +39,9 @@ export function useSetPassword() {
       if (!user.role) await signOut();
       return user;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [queryRoots.panelAccess] }),
+    // Se quita (no solo se invalida): la ficha vieja dice «contraseña temporal pendiente» y la
+    // guardia la leería antes de volver a pedirla, devolviendo al empleado a esta pantalla
+    onSuccess: () => queryClient.removeQueries({ queryKey: [queryRoots.panelAccess] }),
   });
 }
 

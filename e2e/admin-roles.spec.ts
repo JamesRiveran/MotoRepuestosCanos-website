@@ -66,8 +66,8 @@ test('Accesos: alta con contraseña temporal, cambio obligatorio, secciones y de
   // Alta con contraseña temporal: se muestra una vez
   await page.getByRole('button', { name: 'Agregar empleado' }).click();
   const add = page.getByRole('dialog', { name: 'Agregar empleado' });
-  await add.getByLabel('Nombre').fill(name);
-  await add.getByLabel('Correo').fill(email);
+  await add.getByRole('textbox', { name: 'Nombre' }).fill(name);
+  await add.getByRole('textbox', { name: 'Correo' }).fill(email);
   await add.getByLabel(/Contraseña temporal/).check();
   await add.getByRole('button', { name: 'Agregar' }).click();
   const shown = page.getByRole('dialog', { name: `Contraseña temporal de ${name}` });
@@ -92,7 +92,9 @@ test('Accesos: alta con contraseña temporal, cambio obligatorio, secciones y de
   ).toBeVisible();
 
   // El administrador le activa «Subir y editar fotos» (y «Ver productos» se agrega sola)
-  await card.getByRole('checkbox', { name: 'Subir y editar fotos' }).check();
+  const photos = card.getByRole('checkbox', { name: 'Subir y editar fotos' });
+  await photos.click();
+  await expect(photos).toBeChecked();
   await expect(page.getByText('Secciones actualizadas.')).toBeVisible();
   await expect(card.getByRole('checkbox', { name: 'Ver productos' })).toBeChecked();
   await expect(card.getByRole('checkbox', { name: 'Ver productos' })).toBeDisabled();
@@ -148,8 +150,8 @@ test('invitación por correo (simulada): éxito y aviso del límite de envío', 
   );
   await page.getByRole('button', { name: 'Agregar empleado' }).click();
   const add = page.getByRole('dialog', { name: 'Agregar empleado' });
-  await add.getByLabel('Nombre').fill('Invitación simulada');
-  await add.getByLabel('Correo').fill(testStaffEmail('invitacion'));
+  await add.getByRole('textbox', { name: 'Nombre' }).fill('Invitación simulada');
+  await add.getByRole('textbox', { name: 'Correo' }).fill(testStaffEmail('invitacion'));
   await expect(add.getByLabel('Invitación por correo')).toBeChecked();
   await add.getByRole('button', { name: 'Agregar' }).click();
   await expect(add.getByRole('alert')).toContainText('límite de envío de correos');

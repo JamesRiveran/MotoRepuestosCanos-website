@@ -195,7 +195,7 @@ sugiere la contraseña temporal), `correo_no_enviado`, `correo_existente`, `corr
 dominio, `motorepuestoscanos.vercel.app` y `localhost:5173`/`4173`. Pruebas:
 `handler.test.ts` (Vitest, sin red).
 
-- **Despliegue** (con aprobación): `verify_jwt = false`, porque la verificación de la plataforma
+- **Despliegue** (desplegada el 18-dic, versión 1; cada nuevo despliegue con aprobación): `verify_jwt = false`, porque la verificación de la plataforma
   solo entiende las claves heredadas; la función verifica el token con `auth.getClaims()` y exige
   `app_metadata.role = 'admin'`. Usa la clave secreta nueva desde `SUPABASE_SECRET_KEYS` (la
   entrada `default`), que Supabase inyecta sola: **no se configura ningún secreto a mano** ni hay
