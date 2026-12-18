@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './support/test';
 import { adminCredentials, MISSING_CREDENTIALS, signIn } from './support/admin';
 import { firstCatalogProduct } from './support/catalog';
 import { pickTestPhoto } from './support/photo';

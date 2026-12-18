@@ -132,6 +132,24 @@ export default tseslint.config(
     files: ['scripts/**/*.ts', 'e2e/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
+  // Las pruebas E2E toman test y expect de e2e/support/test.ts (simula las fuentes en local)
+  {
+    files: ['e2e/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@playwright/test',
+              importNames: ['test', 'expect'],
+              message: 'Importa test y expect desde ./support/test.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   {
     files: ['*.config.{js,ts}'],
     languageOptions: { globals: globals.node },

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { firstCatalogProduct } from './support/catalog';
 import { REMOTE_SITE } from './support/photo-storage';
 

@@ -1,4 +1,5 @@
-import { expect, test, type Request } from '@playwright/test';
+import type { Request } from '@playwright/test';
+import { expect, test } from './support/test';
 import { firstCatalogProduct } from './support/catalog';
 import { expectNoStockText, watchStockRequests } from './support/public-rules';
 

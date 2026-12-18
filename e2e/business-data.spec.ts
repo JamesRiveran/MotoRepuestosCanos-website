@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 
 /** Datos finales del negocio (5-dic-2026) y datos estructurados LocalBusiness. */
 
