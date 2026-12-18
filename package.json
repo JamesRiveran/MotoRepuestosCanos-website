@@ -14,6 +14,7 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "import:inventory": "node scripts/import-inventory/main.ts",
+    "migrate:images": "node scripts/migrate-images-r2/main.ts",
     "types": "supabase gen types typescript --project-id uqcqafnyiguwrgykbqxx --schema public > src/shared/supabase/database.types.ts"
   },
   "dependencies": {
