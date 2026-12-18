@@ -106,16 +106,23 @@ export async function waitForPhotoUpload(page: Page): Promise<string> {
   return path;
 }
 
-/** Bytes y tipo de una foto publicada (sin pasar por el CORS de la página). */
+/**
+ * Bytes y tipo de una foto publicada (sin pasar por el CORS de la página). Con `fromBucket`, la
+ * pide con un parámetro único para saltarse la caché de Cloudflare y leer lo que hay en R2: las
+ * fotos se sirven `immutable` y una borrada sigue en la caché hasta que se purga (ver CLAUDE.md).
+ */
 export async function readPhoto(
   page: Page,
   url: string,
+  { fromBucket = false } = {},
 ): Promise<{ status: number; body: Buffer; contentType: string }> {
   const path = PHOTO_URL.exec(new URL(url).pathname)?.[1];
   const local = path ? stores.get(page)?.get(path) : undefined;
   if (local) return { status: 200, ...local };
   if (!REMOTE_SITE) return { status: 404, body: Buffer.alloc(0), contentType: '' };
-  const response = await page.request.get(url, { maxRedirects: 0 });
+  const target = new URL(url);
+  if (fromBucket) target.searchParams.set('verificacion', `${Date.now()}-${Math.random()}`);
+  const response = await page.request.get(target.href, { maxRedirects: 0 });
   return {
     status: response.status(),
     body: await response.body(),

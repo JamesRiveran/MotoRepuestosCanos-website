@@ -50,7 +50,8 @@ async function photoSrc(page: Page, productId: string, path: string) {
 
 async function expectStored(page: Page, src: string, stored: boolean) {
   for (const url of Object.values(imagesOf(src))) {
-    const { status } = await readPhoto(page, url);
+    // Lo que hay en R2, no la copia en la caché de Cloudflare (una foto borrada sigue ahí)
+    const { status } = await readPhoto(page, url, { fromBucket: true });
     if (stored) expect(status, url).toBe(200);
     else expect(status, url).not.toBe(200);
   }
