@@ -203,6 +203,7 @@ export default defineConfig(({ mode }) => ({
       'scripts/**/*.test.ts',
       'worker/**/*.test.ts',
       'supabase/functions/**/*.test.ts',
+      'supabase/tests/**/*.test.ts',
     ],
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

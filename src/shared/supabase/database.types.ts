@@ -258,7 +258,7 @@ export type Database = {
           created_at: string
           display_name: string
           email: string
-          last_sign_in_at: string | null
+          last_sign_in_at: string
           modules: Database["public"]["Enums"]["panel_module"][]
           must_change_password: boolean
           user_id: string
@@ -277,7 +277,7 @@ export type Database = {
           price: number
           size: string | null
           sku: string
-          stock: number | null
+          stock: number
           stock_status: string | null
           updated_at: string
         }[]

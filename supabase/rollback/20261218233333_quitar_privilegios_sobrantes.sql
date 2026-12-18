@@ -1,4 +1,4 @@
--- Reversa de 20261218200000_quitar_privilegios_sobrantes.sql: devuelve los privilegios exactamente
+-- Reversa de 20261218233333_quitar_privilegios_sobrantes.sql: devuelve los privilegios exactamente
 -- como estaban el 18-dic. Aplicar después de revertir la 2 (y la 3).
 -- En products, REFERENCES era por columna (todas, incluidas stock y stock_status): se devuelve sobre
 -- la tabla, que tiene el mismo efecto. anon no tenía nada sobre la vista admin_duplicate_skus.

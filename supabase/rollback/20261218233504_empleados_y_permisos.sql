@@ -1,4 +1,4 @@
--- Reversa de 20261218200100_empleados_y_permisos.sql. Aplicar después de revertir la 3.
+-- Reversa de 20261218233504_empleados_y_permisos.sql. Aplicar después de revertir la 3.
 -- Antes: retirar a todos los empleados con la Edge Function (acción «retirar»), para que no queden
 -- cuentas con rol employee en Auth. Si quedara alguna, sin estas tablas no puede hacer nada (las
 -- políticas vuelven a is_admin()), pero conviene borrarla.

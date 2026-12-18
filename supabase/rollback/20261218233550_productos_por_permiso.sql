@@ -1,4 +1,4 @@
--- Reversa de 20261218200200_productos_por_permiso.sql: devuelve políticas, funciones y vista
+-- Reversa de 20261218233550_productos_por_permiso.sql: devuelve políticas, funciones y vista
 -- exactamente como estaban el 18-dic (copiadas de la base antes del cambio). Aplicar primero (3 → 2 → 1).
 
 drop trigger if exists trg_products_guard on public.products;

@@ -13,7 +13,8 @@ export async function listStaff(): Promise<StaffMember[]> {
     displayName: row.display_name,
     active: row.active,
     mustChangePassword: row.must_change_password,
-    lastSignInAt: row.last_sign_in_at,
+    // Los tipos generados no saben que es null si nunca ingresó
+    lastSignInAt: (row.last_sign_in_at as string | null) ?? null,
     createdAt: row.created_at,
     modules: (row.modules ?? []).filter(isPanelModule),
   }));
