@@ -40,6 +40,11 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 16. `20261205042348_panel_guardar_producto.sql` — el panel guarda productos y administra fotos: política «admin lee imagenes» (SELECT en `storage.objects` del bucket `product-images`, solo administradores; sin ella no se pueden borrar ni reemplazar fotos) y función `admin_save_product(...)` (`security invoker`: guarda el producto, sus categorías y etiquetas en una sola transacción, exige al menos una categoría, crea las etiquetas nuevas sin repetir mayúsculas y guarda el stock como valor absoluto)
 17. `20261205044042_admin_products_por_categoria.sql` — `admin_products(category_ids uuid[] default null)`: el filtro por categoría del panel pasa a ser un parámetro, porque PostgREST no filtra por relaciones embebidas sobre el resultado de una función (`column pgrst_call.category_id does not exist`). Sin parámetro devuelve todo; mismos permisos y verificación
 18. `20261205180021_carga_inventario_service_role.sql` — permisos para la clave secreta (`service_role`): `select, insert, update, delete` en `products` y `product_categories`, y `select` en `categories`. El proyecto no da acceso automático a tablas nuevas y la carga masiva (y su reversión) los necesita. **Se quedan fijos** (decisión del 5 de diciembre de 2026) para las actualizaciones futuras del inventario; ver «Reglas de acceso»
+19. `20261218200000_quitar_privilegios_sobrantes.sql` — **pendiente de aplicar.** Quita a `anon` y `authenticated` los privilegios `TRUNCATE`, `TRIGGER`, `REFERENCES` y `MAINTAIN` que daban los privilegios por omisión (no los usa nada) y los saca de los privilegios por omisión de las tablas nuevas
+20. `20261218200100_empleados_y_permisos.sql` — **pendiente de aplicar.** Empleados del panel (v2.14): `staff_members`, `staff_permissions`, `has_permission()`, `admin_list_staff()`, `admin_set_staff_modules()`, `is_admin_email()` y los disparadores de contraseña temporal y de rol (ver «Empleados y permisos»)
+21. `20261218200200_productos_por_permiso.sql` — **pendiente de aplicar.** Productos según el módulo: políticas con `has_permission()`, disparador `trg_products_guard`, `admin_products()` con el stock en `null` sin «Ver existencias» y `admin_save_product()` que conserva lo que el empleado no puede cambiar
+
+Reversas de las migraciones 19 a 21: `supabase/rollback/` (mismo nombre).
 
 `seed.sql` carga categorías y los 20 productos de muestra (ya aplicado en el proyecto).
 
@@ -48,13 +53,14 @@ Los nombres de los archivos coinciden versión por versión con el historial rem
 
 ## Reglas de acceso
 
-| Quién                                 | Puede                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Visitante (sin sesión)                | Leer categorías, etiquetas y productos con `is_active = true`, sea cual sea su stock. **No puede leer las columnas `stock` ni `stock_status`** (privilegios por columna; el stock no se muestra al cliente, v2.4)                                                                                                                                                                                                                                                                                                                                                                |
-| Usuario con sesión sin rol            | Lo mismo que el visitante: no lee `stock` ni `stock_status`, `admin_products()` le da error de permisos y `admin_duplicate_skus` no le devuelve filas. Con el registro público desactivado, solo existe una cuenta así si se la invita                                                                                                                                                                                                                                                                                                                                           |
-| Admin (`app_metadata.role = 'admin'`) | Ver todos los productos (con stock, **solo por `admin_products()`**: ni el administrador lee `stock` directamente en la tabla); crear, editar y borrar productos, sus categorías y etiquetas; subir imágenes                                                                                                                                                                                                                                                                                                                                                                     |
-| Clave secreta (`service_role`)        | Leer, crear, modificar y borrar `products` y `product_categories`, y leer `categories` (migración 18), sin RLS (`service_role` la ignora por diseño). Existe solo para la carga y las actualizaciones del inventario desde Excel (`scripts/import-inventory`): la clave vive **únicamente** en `.env.local` de la máquina que carga (sin prefijo `VITE_`, nunca en el frontend ni en el repositorio) y se **borra en Supabase al terminar** cada carga. Sin una clave vigente, estos permisos no los puede usar nadie. No tiene permisos sobre `tags`, `product_tags` ni Storage |
-| Categorías                            | Nadie las edita por API en el MVP (fase 2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Quién                                              | Puede                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visitante (sin sesión)                             | Leer categorías, etiquetas y productos con `is_active = true`, sea cual sea su stock. **No puede leer las columnas `stock` ni `stock_status`** (privilegios por columna; el stock no se muestra al cliente, v2.4)                                                                                                                                                                                                                                                                                                                                                                |
+| Usuario con sesión sin rol                         | Lo mismo que el visitante: no lee `stock` ni `stock_status`, `admin_products()` le da error de permisos y `admin_duplicate_skus` no le devuelve filas. Con el registro público desactivado, solo existe una cuenta así si se la invita                                                                                                                                                                                                                                                                                                                                           |
+| Admin (`app_metadata.role = 'admin'`)              | Ver todos los productos (con stock, **solo por `admin_products()`**: ni el administrador lee `stock` directamente en la tabla); crear, editar y borrar productos, sus categorías y etiquetas; subir imágenes                                                                                                                                                                                                                                                                                                                                                                     |
+| Empleado (`app_metadata.role = 'employee'`, v2.14) | Solo lo de sus módulos y solo si está activo y ya cambió la contraseña temporal (`has_permission()`; ver «Empleados y permisos»). Nunca lee `stock` en la tabla; sin «Ver existencias», `admin_products()` se lo da en `null`. No ve ni cambia `staff_*` de otros                                                                                                                                                                                                                                                                                                                |
+| Clave secreta (`service_role`)                     | Leer, crear, modificar y borrar `products` y `product_categories`, y leer `categories` (migración 18), sin RLS (`service_role` la ignora por diseño). Existe solo para la carga y las actualizaciones del inventario desde Excel (`scripts/import-inventory`): la clave vive **únicamente** en `.env.local` de la máquina que carga (sin prefijo `VITE_`, nunca en el frontend ni en el repositorio) y se **borra en Supabase al terminar** cada carga. Sin una clave vigente, estos permisos no los puede usar nadie. No tiene permisos sobre `tags`, `product_tags` ni Storage |
+| Categorías                                         | Nadie las edita por API en el MVP (fase 2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ## Carga del inventario (fase 8)
 
@@ -138,8 +144,72 @@ Supabase queda para datos y Auth. Las fotos viven en el bucket R2 `product-image
 `img.motorepuestoscanos.com`; `products.image_path` guarda la misma ruta de siempre
 (`products/{id}/{uuid}.{ext}`) y cada foto tiene su miniatura `{uuid}-400.{ext}`. Las sube y borra
 el Worker del sitio (`/api/fotos`), que verifica el JWT de Supabase con las claves públicas del
-proyecto (`/auth/v1/.well-known/jwks.json`, ES256) y `app_metadata.role = 'admin'`; Supabase no
-participa más que firmando el token. Copia inicial y vuelta atrás: `scripts/migrate-images-r2/`.
+proyecto (`/auth/v1/.well-known/jwks.json`, ES256) y `app_metadata.role = 'admin'`; desde la v2.14
+también acepta `employee` y pregunta `has_permission()` a la base con su token (subir: «Fotos»;
+borrar: «Fotos» o «Eliminar»; si no puede preguntar, 503). La clave publicable va en las `vars` de
+`wrangler.jsonc` (es pública). Copia inicial y vuelta atrás: `scripts/migrate-images-r2/`.
+
+## Empleados y permisos por sección (v2.14, 18-dic; pendiente de aplicar)
+
+Requerimientos v2.14 (sección 21, punto 23). El administrador agrega empleados desde
+`/admin/accesos` y les activa **módulos** (enum `public.panel_module`):
+
+| Módulo               | Qué permite                                                                                           |
+| -------------------- | ----------------------------------------------------------------------------------------------------- |
+| `productos.ver`      | Listado y ficha en el panel (incluidos los ocultos). Cualquier otro módulo lo agrega solo (D4)        |
+| `existencias.ver`    | Ver el stock y cambiarlo. Sin él, `admin_products()` devuelve `stock` y `stock_status` en `null` (D1) |
+| `productos.editar`   | Crear y editar datos, precio, categorías y etiquetas. Lo que crea sin «Publicar» nace oculto (D3)     |
+| `fotos.editar`       | Cambiar la foto (`image_path`) y subir y borrar en `/api/fotos`. Sin «Editar», solo la foto (D2)      |
+| `productos.publicar` | `is_active` (interruptor y lote)                                                                      |
+| `productos.eliminar` | Borrar productos (y la foto del producto borrado en `/api/fotos`)                                     |
+
+**Piezas en la base** (migraciones 19 a 21):
+
+- `staff_members` (ficha: `display_name` 1–80, `active`, `must_change_password`) y `staff_permissions`
+  (un módulo por fila). RLS: cada empleado lee lo suyo y el administrador todo; **nadie escribe por
+  la API** (solo `service_role` desde la Edge Function y `admin_set_staff_modules`).
+- `has_permission(module)`: verdadero para el administrador, o para un empleado **activo**, **sin
+  contraseña temporal pendiente** y con el módulo. Reemplaza a `is_admin()` en las políticas de
+  `products`, `product_categories`, `product_tags` y `tags`, y en `admin_products()`,
+  `admin_save_product()` y `admin_duplicate_skus`.
+- `private.guard_product_changes()` (disparador `trg_products_guard`): con sesión de empleado,
+  rechaza con 42501 cada columna que su módulo no cubre (`is_active` → publicar, `image_path` →
+  fotos, `stock` → existencias, el resto → editar). No actúa con el administrador ni con
+  `service_role` (carga del inventario).
+- `admin_save_product()`: sin «Editar» conserva datos, categorías y etiquetas; sin «Existencias»
+  conserva el stock (o 0 al crear); sin «Publicar» conserva la visibilidad (u oculto al crear); sin
+  «Fotos» conserva la foto. Necesita al menos uno de editar, fotos o publicar.
+- `admin_list_staff()` y `admin_set_staff_modules(user_id, modules[])`: solo administrador (42501).
+  `is_admin_email(email)`: solo `service_role` (la función no deja agregar a un administrador como
+  empleado).
+- Disparadores en `auth.users`: `trg_staff_password_changed` levanta `must_change_password` cuando
+  cambia la contraseña, y `trg_keep_employee_role` devuelve `role = 'employee'` si Auth lo borra al
+  reescribir `raw_app_meta_data` (como la migración 14 con el administrador).
+
+**Edge Function `panel-accesos`** (`supabase/functions/panel-accesos/`): lo que necesita la clave
+secreta (crear cuentas, invitar, bloquear, borrar). Acciones `crear` (`mode`: `invitacion` o
+`temporal`), `desactivar` (ficha inactiva y bloqueo en Auth), `reactivar` y `retirar` (borra la
+cuenta; los permisos se borran en cascada). Errores con código: `limite_correo` (429: el panel
+sugiere la contraseña temporal), `correo_no_enviado`, `correo_existente`, `correo_de_administrador`,
+`solo_administrador`, `no_autenticado`, `datos_invalidos`, `no_encontrado`. CORS solo para el
+dominio, `motorepuestoscanos.vercel.app` y `localhost:5173`/`4173`. Pruebas:
+`handler.test.ts` (Vitest, sin red).
+
+- **Despliegue** (con aprobación): `verify_jwt = false`, porque la verificación de la plataforma
+  solo entiende las claves heredadas; la función verifica el token con `auth.getClaims()` y exige
+  `app_metadata.role = 'admin'`. Usa la clave secreta nueva desde `SUPABASE_SECRET_KEYS` (la
+  entrada `default`), que Supabase inyecta sola: **no se configura ningún secreto a mano** ni hay
+  claves en el repositorio.
+- La contraseña temporal (16 caracteres sin 0/O/l/I/1) se devuelve **una sola vez** y no se guarda.
+  El empleado debe cambiarla antes de usar cualquier módulo (`has_permission` es falso mientras
+  tanto).
+- Las invitaciones cuentan para el límite de correo (30 por hora en Auth; 100 por día en Resend).
+
+**Reversa** (en orden inverso, con aprobación): primero retirar a todos los empleados con la
+función; luego `supabase/rollback/20261218200200_productos_por_permiso.sql`,
+`…200100_empleados_y_permisos.sql` y `…200000_quitar_privilegios_sobrantes.sql`; borrar las tres
+filas de `supabase_migrations.schema_migrations` y la función `panel-accesos`. Cada archivo
+restaura exactamente el estado anterior (verificado sin conexión con PGlite: 49 elementos iguales).
 
 ## Administradores
 
