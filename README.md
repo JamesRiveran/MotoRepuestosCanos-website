@@ -2,7 +2,7 @@
 
 Catálogo web de repuestos de moto con carrito de cotización por WhatsApp y panel de administración de productos.
 
-- **Requerimientos:** [`docs/requerimientos/`](docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.12.md)
+- **Requerimientos:** [`docs/requerimientos/`](docs/requerimientos/Motorepuestos_Canos_Requerimientos_MVP_v2.13.md)
 - **Plan de desarrollo (fases, estado y bitácora):** [`docs/PLAN_DE_DESARROLLO.md`](docs/PLAN_DE_DESARROLLO.md)
 - **Arquitectura:** [`docs/arquitectura/`](docs/arquitectura/) (abrir el `.drawio` con draw.io o la extensión de VS Code)
 - **Base de datos (Supabase):** [`supabase/README.md`](supabase/README.md)
@@ -12,7 +12,7 @@ Catálogo web de repuestos de moto con carrito de cotización por WhatsApp y pan
 
 ## Stack
 
-React · TypeScript · Vite · Supabase (PostgreSQL, Auth, Storage).
+React · TypeScript · Vite · Supabase (PostgreSQL, Auth) · Cloudflare Workers y R2 (sitio y fotos de productos).
 
 ## Puesta en marcha
 

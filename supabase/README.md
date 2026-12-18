@@ -11,7 +11,7 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 | Árbol de categorías                                                                   | Secciones Motor, Eléctrico y Chasis + Cascos (Cross, Pisteros, Modulares, Abiertos, Niños, Visores) + grupos complementarios (Equipo del motociclista, Accesorios, Herramientas, Otros repuestos); hasta 3 niveles                                                                                                                                                                                                                               |
 | Productos                                                                             | 14.657: los 20 de muestra (visibles) y 14.637 del inventario `Inventario_20261204_1250.xlsx`, cargados el 5 de diciembre de 2026 por `scripts/import-inventory` (todos **ocultos**, con categoría; talla y colores solo en cascos; sin descripción, foto ni etiquetas). A los 20 de muestra la carga solo les actualizó precio y stock. Quedan fuera 18 filas (9 SKU repetidos en el Excel) hasta que el cliente entregue los códigos corregidos |
 | Etiquetas                                                                             | 56 etiquetas, 67 asignaciones (5-dic; ninguna sin uso). La carga del inventario no crea etiquetas                                                                                                                                                                                                                                                                                                                                                |
-| Bucket `product-images`                                                               | Público, 2 MB, JPEG/PNG/WebP; escritura, borrado y listado solo admin (la lectura pública es por la URL pública)                                                                                                                                                                                                                                                                                                                                 |
+| Bucket `product-images`                                                               | **Respaldo desde el 18-dic:** las fotos están en Cloudflare R2 (misma ruta; ver abajo) y el panel ya no escribe aquí. Público, 2 MB, JPEG/PNG/WebP; escritura, borrado y listado solo admin. Se retira con aprobación después de unos días con R2 funcionando.                                                                                                                                                                                   |
 | Función `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)` | Sin tildes; nombre, SKU, descripción y etiquetas; incluye subcategorías a cualquier profundidad; filtro por marca o modelo (`filter_tags`, basta una coincidencia, sin distinguir mayúsculas); no devuelve `stock` ni `stock_status` (v2.4)                                                                                                                                                                                                      |
 | Función `catalog_facets(category_slug)`                                               | Tallas, colores y las 30 etiquetas más usadas de la categoría (filtros del catálogo y sugerencias de la lupa)                                                                                                                                                                                                                                                                                                                                    |
 | Vista `admin_duplicate_skus`                                                          | Alerta de SKU duplicados (no corrige nada). Sin filas para quien no es administrador; el visitante no tiene permiso                                                                                                                                                                                                                                                                                                                              |
@@ -128,9 +128,18 @@ const { data: vigentes } = await supabase
 // Administración: alerta de SKU duplicados
 const { data: duplicados } = await supabase.from('admin_duplicate_skus').select('*');
 
-// URL pública de una imagen
-const url = supabase.storage.from('product-images').getPublicUrl(product.image_path).data.publicUrl;
+// URL pública de una imagen (Cloudflare R2 desde el 18-dic; la ruta de image_path no cambió)
+const url = `https://img.motorepuestoscanos.com/${product.image_path}`; // miniatura: …-400.webp
 ```
+
+## Fotos de productos (Cloudflare R2, 18-dic)
+
+Supabase queda para datos y Auth. Las fotos viven en el bucket R2 `product-images` con dominio
+`img.motorepuestoscanos.com`; `products.image_path` guarda la misma ruta de siempre
+(`products/{id}/{uuid}.{ext}`) y cada foto tiene su miniatura `{uuid}-400.{ext}`. Las sube y borra
+el Worker del sitio (`/api/fotos`), que verifica el JWT de Supabase con las claves públicas del
+proyecto (`/auth/v1/.well-known/jwks.json`, ES256) y `app_metadata.role = 'admin'`; Supabase no
+participa más que firmando el token. Copia inicial y vuelta atrás: `scripts/migrate-images-r2/`.
 
 ## Administradores
 
