@@ -98,6 +98,27 @@ create trigger trg_staff_password_changed
   after update of encrypted_password on auth.users
   for each row execute function private.clear_must_change_password();
 
+-- 6b) El rol de empleado no se pierde: Supabase Auth reescribe raw_app_meta_data al iniciar sesión
+--     (por eso existe la migración 20261205033321 para el administrador). Si a una cuenta con
+--     ficha de empleado le falta el rol, se le vuelve a poner. Nunca reemplaza otro rol: los
+--     disparadores corren por orden alfabético y trg_assign_admin_role va antes.
+create function private.keep_employee_role()
+returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if coalesce(new.raw_app_meta_data ->> 'role', '') = ''
+     and exists (select 1 from public.staff_members s where s.user_id = new.id) then
+    new.raw_app_meta_data := coalesce(new.raw_app_meta_data, '{}'::jsonb) || '{"role":"employee"}'::jsonb;
+  end if;
+  return new;
+end $$;
+
+revoke execute on function private.keep_employee_role() from public;
+
+create trigger trg_keep_employee_role
+  before update of raw_app_meta_data on auth.users
+  for each row execute function private.keep_employee_role();
+
 -- 7) Lista de empleados para «Accesos» (solo administrador): correo y último ingreso vienen de Auth.
 create function public.admin_list_staff()
 returns table (
