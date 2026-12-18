@@ -67,6 +67,44 @@ async function readImage(value: FormDataEntryValue | null): Promise<ReadImage> {
   return { ok: true, bytes, kind };
 }
 
+/** Calidad de la WebP convertida: la misma de la foto que genera el panel (render-crop). */
+const WEBP_QUALITY = 85;
+const WEBP: ImageKind = { contentType: 'image/webp', ext: 'webp' };
+
+/** PNG → WebP con Cloudflare Images. null si no hay binding, falla o no achica la foto. */
+async function pngToWebp(env: Env, bytes: ArrayBuffer): Promise<ArrayBuffer | null> {
+  if (!env.IMAGES) return null;
+  try {
+    const result = await env.IMAGES.input(new Blob([bytes]).stream()).output({
+      format: 'image/webp',
+      quality: WEBP_QUALITY,
+    });
+    const webp = await result.response().arrayBuffer();
+    const kind = sniffImage(new Uint8Array(webp, 0, Math.min(webp.byteLength, 16)));
+    return kind?.ext === 'webp' && webp.byteLength < bytes.byteLength ? webp : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Las PNG (fotos sin fondo subidas desde el iPhone) se guardan como WebP si las dos se convierten;
+ * si no, quedan como llegaron. Foto y miniatura siempre del mismo tipo.
+ */
+async function preferWebp(
+  env: Env,
+  full: { bytes: ArrayBuffer; kind: ImageKind },
+  thumb: { bytes: ArrayBuffer; kind: ImageKind },
+) {
+  if (full.kind.ext !== 'png') return { full, thumb };
+  const [fullWebp, thumbWebp] = await Promise.all([
+    pngToWebp(env, full.bytes),
+    pngToWebp(env, thumb.bytes),
+  ]);
+  if (!fullWebp || !thumbWebp) return { full, thumb };
+  return { full: { bytes: fullWebp, kind: WEBP }, thumb: { bytes: thumbWebp, kind: WEBP } };
+}
+
 const MESSAGES = {
   400: 'Faltan la foto o su miniatura',
   413: 'La foto pesa más de 2 MB',
@@ -93,15 +131,20 @@ async function upload(request: Request, env: Env, deps: Deps): Promise<Response>
   if (thumb.kind.ext !== full.kind.ext) {
     return json(415, errorBody('La foto y su miniatura deben ser del mismo tipo'));
   }
+  const stored = await preferWebp(env, full, thumb);
 
   // El nombre lo pone el servidor: nunca se sobrescribe una foto existente
-  const path = `products/${productId.toLowerCase()}/${deps.randomId()}.${full.kind.ext}`;
+  const path = `products/${productId.toLowerCase()}/${deps.randomId()}.${stored.full.kind.ext}`;
   const options = (contentType: string) => ({
     httpMetadata: { contentType, cacheControl: IMAGE_CACHE_CONTROL },
   });
-  await env.PRODUCT_IMAGES.put(path, full.bytes, options(full.kind.contentType));
+  await env.PRODUCT_IMAGES.put(path, stored.full.bytes, options(stored.full.kind.contentType));
   try {
-    await env.PRODUCT_IMAGES.put(thumbnailPath(path), thumb.bytes, options(thumb.kind.contentType));
+    await env.PRODUCT_IMAGES.put(
+      thumbnailPath(path),
+      stored.thumb.bytes,
+      options(stored.thumb.kind.contentType),
+    );
   } catch (error) {
     await env.PRODUCT_IMAGES.delete(path);
     throw error;

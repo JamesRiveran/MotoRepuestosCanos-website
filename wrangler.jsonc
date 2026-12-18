@@ -14,6 +14,9 @@
   },
   // Fotos de productos. Lectura pública por https://img.motorepuestoscanos.com (dominio del bucket).
   "r2_buckets": [{ "binding": "PRODUCT_IMAGES", "bucket_name": "product-images" }],
+  // Cloudflare Images: /api/fotos convierte a WebP las PNG (Safari del iPhone no genera WebP).
+  // Cuenta en las transformaciones del plan Free de Images (5.000 únicas al mes).
+  "images": { "binding": "IMAGES" },
   "vars": {
     // Público: emisor de los JWT y dirección de sus claves (JWKS). Sin claves secretas aquí.
     "SUPABASE_URL": "https://uqcqafnyiguwrgykbqxx.supabase.co",

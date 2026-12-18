@@ -17,6 +17,16 @@ export type ImagesBucket = {
   } | null>;
 };
 
+/**
+ * Lo que se usa del binding de Cloudflare Images: convertir a WebP las PNG que llegan (el Safari del
+ * iPhone no genera WebP). Cada conversión cuenta en las transformaciones del plan Free de Images.
+ */
+export type ImagesBinding = {
+  input(stream: ReadableStream<Uint8Array>): {
+    output(options: { format: 'image/webp'; quality?: number }): Promise<{ response(): Response }>;
+  };
+};
+
 /** Binding de los archivos estáticos (dist/): la SPA y sus archivos. */
 export type AssetsFetcher = { fetch(request: Request): Promise<Response> };
 
@@ -25,6 +35,8 @@ export type Env = {
   PRODUCT_IMAGES: ImagesBucket;
   /** URL pública de Supabase (wrangler.jsonc): emisor de los JWT y dirección de sus claves. */
   SUPABASE_URL: string;
+  /** Cloudflare Images (wrangler.jsonc). Si falta o falla, las PNG se guardan como llegan. */
+  IMAGES?: ImagesBinding;
   /**
    * Solo en desarrollo y pruebas locales (`wrangler dev --var`): habilita GET /api/fotos/<ruta>
    * para ver las fotos del R2 simulado; si la foto no está, redirige a esta dirección + la ruta.

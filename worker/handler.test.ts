@@ -251,7 +251,85 @@ describe('POST /api/fotos: archivos', () => {
     expect(response.status).toBe(415);
   });
 
-  it('PNG (Safari sin WebP): guarda .png con su tipo', async () => {
+  describe('PNG → WebP con Cloudflare Images', () => {
+    /** PNG más pesada que la WebP simulada (la conversión solo se usa si achica la foto). */
+    const BIG_PNG = new Uint8Array([...PNG, ...new Uint8Array(200)]);
+    const upload = async (call: (r: Request) => Promise<Response>) =>
+      call(
+        uploadRequest(`Bearer ${await token()}`, {
+          full: BIG_PNG,
+          thumb: BIG_PNG,
+          fullType: 'image/png',
+        }),
+      );
+
+    function fakeImages(convert: (bytes: Uint8Array, call: number) => BlobPart) {
+      let calls = 0;
+      const output = vi.fn();
+      const images = {
+        input: vi.fn((stream: ReadableStream<Uint8Array>) => ({
+          output: async (options: { format: 'image/webp'; quality?: number }) => {
+            output(options);
+            const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+            const body = convert(bytes, calls++);
+            return { response: () => new Response(body) };
+          },
+        })),
+      };
+      return { images, output };
+    }
+
+    it('convierte foto y miniatura a WebP y guarda .webp', async () => {
+      const { images, output } = fakeImages(() => WEBP);
+      const { call, objects } = setup({ IMAGES: images });
+      const response = await upload(call);
+      expect(response.status).toBe(201);
+      expect(await response.json()).toEqual({ path: `products/${PRODUCT}/${PHOTO_ID}.webp` });
+      for (const key of [`${PHOTO_ID}.webp`, `${PHOTO_ID}-400.webp`]) {
+        const object = objects.get(`products/${PRODUCT}/${key}`);
+        expect(object?.contentType).toBe('image/webp');
+        expect(object?.cacheControl).toBe(IMAGE_CACHE_CONTROL);
+        expect(new Uint8Array(object!.bytes)).toEqual(WEBP);
+      }
+      expect(images.input).toHaveBeenCalledTimes(2);
+      expect(output).toHaveBeenCalledWith({ format: 'image/webp', quality: 85 });
+      expect([...objects.keys()].some((key) => key.endsWith('.png'))).toBe(false);
+    });
+
+    it('WebP y JPEG no pasan por la conversión', async () => {
+      const { images } = fakeImages(() => WEBP);
+      const { call } = setup({ IMAGES: images });
+      expect((await call(uploadRequest(`Bearer ${await token()}`))).status).toBe(201);
+      expect(images.input).not.toHaveBeenCalled();
+    });
+
+    const fallbacks: [string, (bytes: Uint8Array, call: number) => BlobPart][] = [
+      [
+        'la conversión falla',
+        () => {
+          throw new Error('Images no disponible');
+        },
+      ],
+      ['devuelve algo que no es WebP', () => PNG],
+      ['la WebP pesa más que la PNG', () => new Uint8Array([...WEBP, ...new Uint8Array(400)])],
+      ['solo una de las dos se convierte', (_, call) => (call === 0 ? WEBP : PNG)],
+    ];
+    for (const [label, convert] of fallbacks) {
+      it(`si ${label}, guarda las dos como PNG (como antes)`, async () => {
+        const { images } = fakeImages(convert);
+        const { call, objects } = setup({ IMAGES: images });
+        const response = await upload(call);
+        expect(response.status).toBe(201);
+        expect(await response.json()).toEqual({ path: `products/${PRODUCT}/${PHOTO_ID}.png` });
+        const thumb = objects.get(`products/${PRODUCT}/${PHOTO_ID}-400.png`);
+        expect(thumb?.contentType).toBe('image/png');
+        expect(new Uint8Array(thumb!.bytes)).toEqual(BIG_PNG);
+        expect(objects.size).toBe(2);
+      });
+    }
+  });
+
+  it('PNG sin binding de Images (desarrollo local): guarda .png con su tipo', async () => {
     const { call, objects } = setup();
     const response = await call(
       uploadRequest(`Bearer ${await token()}`, { full: PNG, thumb: PNG, fullType: 'image/png' }),
