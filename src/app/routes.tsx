@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
 import { AboutPage } from '@/about';
-import { loadAdminScreens } from '@/admin-auth';
+import { loadAdminScreens, type PanelRouteHandle } from '@/admin-auth';
 import { AddToCartButton, CartPage } from '@/cart';
 import { CatalogPage, type CatalogProduct } from '@/catalog';
 import { ContactPage } from '@/contact';
@@ -16,6 +16,13 @@ import { NotFoundPage } from './pages/NotFoundPage';
 
 /** Pantallas de productos del panel: se descargan solo al entrar (carga diferida). */
 const loadAdminProducts = () => import('@/admin-products');
+/** «Accesos» (solo administrador), también en diferido. */
+const loadAdminAccess = () => import('@/admin-access');
+
+/** Sección del panel que exige cada ruta (roles, v2.14). Solo decide qué se muestra. */
+const needs = (panelSection: PanelRouteHandle['panelSection']): PanelRouteHandle => ({
+  panelSection,
+});
 
 /** Una pantalla de acceso al panel, en carga diferida. */
 const adminScreen =
@@ -67,18 +74,26 @@ export const appRoutes: RouteObject[] = [
                 children: [
                   {
                     index: true,
+                    handle: needs('productos.ver'),
                     lazy: () =>
                       loadAdminProducts().then((m) => ({ Component: m.AdminProductsPage })),
                   },
                   {
                     path: routes.adminNewProduct,
+                    handle: needs('productos.editar'),
                     lazy: () =>
                       loadAdminProducts().then((m) => ({ Component: m.AdminProductFormPage })),
                   },
                   {
                     path: routes.adminProductPattern,
+                    handle: needs('productos.ver'),
                     lazy: () =>
                       loadAdminProducts().then((m) => ({ Component: m.AdminProductFormPage })),
+                  },
+                  {
+                    path: routes.adminAccess,
+                    handle: needs('accesos'),
+                    lazy: () => loadAdminAccess().then((m) => ({ Component: m.AdminAccessPage })),
                   },
                 ],
               },

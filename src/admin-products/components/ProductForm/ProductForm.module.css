@@ -59,3 +59,12 @@
     top: var(--space-6);
   }
 }
+
+/* Sin «Crear y editar productos»: los campos se ven pero no se pueden cambiar */
+.fieldset {
+  display: contents;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

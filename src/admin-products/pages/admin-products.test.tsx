@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as CatalogModule from '@/catalog';
 import type { CategoryNode } from '@/catalog';
+import type * as AdminAuthModule from '@/admin-auth';
 import { renderWithProviders } from '@/test/render';
+import { setTestPanelAccess, withTestPanelAccess } from '@/test/panel-access';
 import type { AdminProduct } from '../model';
 import { AdminProductFormPage } from './AdminProductFormPage';
 import { AdminProductsPage } from './AdminProductsPage';
@@ -23,6 +25,9 @@ const services = vi.hoisted(() => ({
   findSkuMatches: vi.fn(),
   newId: vi.fn(() => 'nuevo-id'),
 }));
+vi.mock('@/admin-auth', async (importOriginal) =>
+  withTestPanelAccess(await importOriginal<typeof AdminAuthModule>()),
+);
 vi.mock('../services', () => services);
 
 // jsdom no decodifica imágenes ni dibuja en un lienzo: se simulan abrir y generar la foto
@@ -94,6 +99,7 @@ const product = (patch: Partial<AdminProduct> = {}): AdminProduct => ({
 });
 
 beforeEach(() => {
+  setTestPanelAccess('admin');
   vi.clearAllMocks();
   services.listAdminProducts.mockResolvedValue({
     items: [
@@ -384,5 +390,87 @@ describe('AdminProductFormPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Este producto no existe' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('roles del panel: lo que ve un empleado según sus módulos (v2.14)', () => {
+  const renderEdit = () =>
+    renderWithProviders(<AdminProductFormPage />, {
+      route: '/admin/productos/p1',
+      path: '/admin/productos/:id',
+    });
+
+  it('solo «Ver productos»: sin crear, stock, publicar ni eliminar', async () => {
+    setTestPanelAccess(['productos.ver']);
+    services.listAdminProducts.mockResolvedValue({
+      items: [
+        product({ stock: null }),
+        product({ id: 'p2', name: 'Otro', stock: null, isActive: false }),
+      ],
+      total: 2,
+    });
+    renderWithProviders(<AdminProductsPage />, { route: '/admin' });
+    const table = await screen.findByRole('table');
+    expect(within(table).queryByRole('columnheader', { name: 'Stock' })).not.toBeInTheDocument();
+    expect(within(table).queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(within(table).queryByRole('switch')).not.toBeInTheDocument();
+    expect(within(table).getByText('Oculto')).toBeInTheDocument();
+    expect(within(table).queryByRole('button', { name: /^Eliminar/ })).not.toBeInTheDocument();
+    expect(within(table).getAllByRole('link', { name: 'Ver' })).toHaveLength(2);
+    expect(screen.queryByRole('link', { name: 'Nuevo producto' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Stock')).not.toBeInTheDocument();
+    expect(screen.queryByText('Stock negativo')).not.toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Stock: menor a mayor' })).not.toBeInTheDocument();
+  });
+
+  it('con «Publicar y ocultar» y «Eliminar productos» aparecen esas acciones', async () => {
+    setTestPanelAccess(['productos.ver', 'productos.publicar', 'productos.eliminar']);
+    renderWithProviders(<AdminProductsPage />, { route: '/admin' });
+    expect(await screen.findByRole('switch', { name: 'Oculto' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Eliminar Bujía NGK CR7HSA' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Nuevo producto' })).not.toBeInTheDocument();
+  });
+
+  it('solo «Ver productos»: la ficha se ve sin poder guardar', async () => {
+    setTestPanelAccess(['productos.ver']);
+    services.getAdminProduct.mockResolvedValue(product({ stock: null }));
+    renderEdit();
+    expect(await screen.findByRole('heading', { name: 'Producto' })).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Nombre/)).toBeDisabled();
+    expect(screen.queryByLabelText(/^Stock/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Guardar/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Elegir foto' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Volver' })).toBeInTheDocument();
+  });
+
+  it('con «Subir y editar fotos» sin editar: los datos quedan bloqueados pero se puede guardar', async () => {
+    setTestPanelAccess(['productos.ver', 'fotos.editar']);
+    services.getAdminProduct.mockResolvedValue(product({ stock: null }));
+    renderEdit();
+    expect(await screen.findByRole('heading', { name: 'Editar producto' })).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Nombre/)).toBeDisabled();
+    expect(screen.getByLabelText(/^Precio final/)).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Elegir foto' })).toBeEnabled();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeInTheDocument();
+  });
+
+  it('crear sin «Ver existencias» ni «Publicar»: sin stock ni interruptor, nace oculto', async () => {
+    setTestPanelAccess(['productos.ver', 'productos.editar']);
+    renderWithProviders(<AdminProductFormPage />, { route: '/admin/productos/nuevo' });
+    await userEvent.type(await screen.findByLabelText(/^SKU/), '20003');
+    expect(screen.queryByLabelText(/^Stock/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/^Nombre/), 'Cadena');
+    await userEvent.type(screen.getByLabelText(/^Precio final/), '9000');
+    await userEvent.type(screen.getByLabelText(/^Categorías/), 'encend');
+    await userEvent.click(screen.getByRole('button', { name: 'Sistema eléctrico › Encendido' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar producto' }));
+    await waitFor(() =>
+      expect(services.saveProduct).toHaveBeenCalledWith(
+        expect.objectContaining({ sku: '20003', stock: 0, isActive: false }),
+      ),
+    );
   });
 });

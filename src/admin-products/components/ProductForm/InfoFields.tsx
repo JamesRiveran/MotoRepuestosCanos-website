@@ -14,6 +14,8 @@ export type InfoFieldsProps = {
   form: UseFormReturn<ProductFormValues>;
   /** Otros productos con el mismo SKU (aviso, no bloquea). */
   skuMatches: readonly { id: string; name: string }[];
+  /** Sin «Ver existencias» el campo de stock no aparece (D1). */
+  showStock?: boolean;
 };
 
 function stockHint(text: string): string {
@@ -25,7 +27,7 @@ function stockHint(text: string): string {
 }
 
 /** SKU, nombre, descripción, precio y stock. */
-export function InfoFields({ form, skuMatches }: InfoFieldsProps) {
+export function InfoFields({ form, skuMatches, showStock = true }: InfoFieldsProps) {
   const { register, formState, watch } = form;
   const { errors } = formState;
   const price = parseDecimal(watch('price'), PRICE_DECIMALS);
@@ -72,14 +74,16 @@ export function InfoFields({ form, skuMatches }: InfoFieldsProps) {
           }
           {...register('price')}
         />
-        <Input
-          label="Stock"
-          required
-          inputMode="decimal"
-          error={errors.stock?.message}
-          hint={stockHint(watch('stock'))}
-          {...register('stock')}
-        />
+        {showStock && (
+          <Input
+            label="Stock"
+            required
+            inputMode="decimal"
+            error={errors.stock?.message}
+            hint={stockHint(watch('stock'))}
+            {...register('stock')}
+          />
+        )}
       </div>
     </>
   );

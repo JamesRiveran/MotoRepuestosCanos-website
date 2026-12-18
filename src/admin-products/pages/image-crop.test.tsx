@@ -2,7 +2,9 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as CatalogModule from '@/catalog';
+import type * as AdminAuthModule from '@/admin-auth';
 import { renderWithProviders } from '@/test/render';
+import { setTestPanelAccess, withTestPanelAccess } from '@/test/panel-access';
 import type { AdminProduct } from '../model';
 import { AdminProductFormPage } from './AdminProductFormPage';
 
@@ -15,6 +17,9 @@ const services = vi.hoisted(() => ({
   findSkuMatches: vi.fn(),
   newId: vi.fn(() => 'nuevo-id'),
 }));
+vi.mock('@/admin-auth', async (importOriginal) =>
+  withTestPanelAccess(await importOriginal<typeof AdminAuthModule>()),
+);
 vi.mock('../services', () => services);
 
 // jsdom no decodifica imágenes ni dibuja en un lienzo: se simulan abrir y generar la foto
@@ -63,6 +68,7 @@ const product: AdminProduct = {
 };
 
 beforeEach(() => {
+  setTestPanelAccess('admin');
   vi.clearAllMocks();
   services.getAdminProduct.mockResolvedValue(product);
   services.searchTags.mockResolvedValue([]);

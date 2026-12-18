@@ -13,6 +13,8 @@ export type ImageFieldProps = {
   error: string | null;
   onPick: (file: File) => void;
   onRemove: () => void;
+  /** Sin «Subir y editar fotos»: solo se ve la foto. */
+  readOnly?: boolean;
 };
 
 /** Foto del producto (RF-29, RN-19): elegir, arrastrar, tomar con la cámara o pegar (Ctrl+V). */
@@ -23,6 +25,7 @@ export function ImageField({
   error,
   onPick,
   onRemove,
+  readOnly = false,
 }: ImageFieldProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
@@ -32,7 +35,7 @@ export function ImageField({
     event.preventDefault();
     setDragging(false);
     const file = event.dataTransfer.files[0];
-    if (file) onPick(file);
+    if (file && !readOnly) onPick(file);
   };
   const pickFrom = (input: HTMLInputElement | null) => {
     const file = input?.files?.[0];
@@ -60,15 +63,17 @@ export function ImageField({
           <div className={styles.empty}>
             <ImagePlus size={32} aria-hidden="true" />
             <p className={styles.emptyTitle}>Sin fotografía</p>
-            <p className={styles.emptyText}>
-              Arrastra una foto aquí o pégala con Ctrl+V (JPG, PNG o WebP). Antes de usarla, la
-              encuadras en el cuadrado de la tarjeta.
-            </p>
+            {!readOnly && (
+              <p className={styles.emptyText}>
+                Arrastra una foto aquí o pégala con Ctrl+V (JPG, PNG o WebP). Antes de usarla, la
+                encuadras en el cuadrado de la tarjeta.
+              </p>
+            )}
           </div>
         )}
       </div>
       {detail && <p className={styles.detail}>{detail}</p>}
-      {imageUrl && !detail && (
+      {imageUrl && !detail && !readOnly && (
         <p className={styles.detail}>Para cambiar el encuadre, vuelve a subir la foto.</p>
       )}
       {error && (
@@ -76,30 +81,32 @@ export function ImageField({
           {error}
         </p>
       )}
-      <div className={styles.actions}>
-        <Button
-          variant="secondary"
-          size="sm"
-          leftIcon={<Upload size={16} aria-hidden="true" />}
-          onClick={() => fileInput.current?.click()}
-        >
-          {imageUrl ? 'Reemplazar' : 'Elegir foto'}
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          leftIcon={<Camera size={16} aria-hidden="true" />}
-          onClick={() => cameraInput.current?.click()}
-          className={styles.camera}
-        >
-          Tomar foto
-        </Button>
-        {imageUrl && (
-          <Button variant="ghost" size="sm" onClick={onRemove}>
-            Quitar
+      {!readOnly && (
+        <div className={styles.actions}>
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<Upload size={16} aria-hidden="true" />}
+            onClick={() => fileInput.current?.click()}
+          >
+            {imageUrl ? 'Reemplazar' : 'Elegir foto'}
           </Button>
-        )}
-      </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<Camera size={16} aria-hidden="true" />}
+            onClick={() => cameraInput.current?.click()}
+            className={styles.camera}
+          >
+            Tomar foto
+          </Button>
+          {imageUrl && (
+            <Button variant="ghost" size="sm" onClick={onRemove}>
+              Quitar
+            </Button>
+          )}
+        </div>
+      )}
       <input
         ref={fileInput}
         type="file"

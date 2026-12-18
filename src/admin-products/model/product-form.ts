@@ -59,7 +59,8 @@ export function toFormValues(product: AdminProduct): ProductFormValues {
     name: product.name,
     description: product.description ?? '',
     price: toInputNumber(product.price),
-    stock: toInputNumber(product.stock),
+    // Sin «Ver existencias» el campo no se muestra y la base conserva el valor (D1)
+    stock: product.stock === null ? '0' : toInputNumber(product.stock),
     isActive: product.isActive,
     categoryIds: product.categories.map((c) => c.id),
     tags: product.tags,

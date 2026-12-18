@@ -48,7 +48,7 @@ describe('uploadProductImage', () => {
 
   it.each([
     [401, /sesión venció/],
-    [403, /permiso de administrador/],
+    [403, /no tiene permiso para esta acción/],
     [500, /Inténtalo de nuevo/],
   ])('HTTP %i: error con su mensaje', async (status, message) => {
     fetchMock.mockResolvedValue(reply(status, { error: 'x' }));

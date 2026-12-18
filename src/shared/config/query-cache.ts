@@ -6,6 +6,10 @@ export const queryRoots = {
   catalog: 'catalog',
   productDetail: 'product-detail',
   adminProducts: 'admin-products',
+  /** Módulos activos del empleado con sesión (roles del panel, v2.14). */
+  panelAccess: 'panel-access',
+  /** Empleados y sus módulos («Accesos», solo administrador). */
+  adminStaff: 'admin-staff',
 } as const;
 
 /**

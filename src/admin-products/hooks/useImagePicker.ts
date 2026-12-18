@@ -28,7 +28,8 @@ const urlsOf = (session: Session | null) =>
  * cuadrada que se sube. Cancelar en cualquier paso deja la foto anterior. Pegar funciona en toda la
  * página del formulario mientras no se esté escribiendo en un campo de texto ni preparando otra foto.
  */
-export function useImagePicker() {
+/** `enabled` false (sin «Subir y editar fotos»): no escucha el pegado de fotos. */
+export function useImagePicker(enabled = true) {
   const [picked, setPicked] = useState<PickedImage | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -121,6 +122,7 @@ export function useImagePicker() {
   const cancel = useCallback(() => setSession(null), []);
 
   useEffect(() => {
+    if (!enabled) return;
     const onPaste = (event: ClipboardEvent) => {
       const target = event.target as HTMLElement | null;
       const typing = target?.closest('input, textarea, [contenteditable="true"]');
@@ -133,7 +135,7 @@ export function useImagePicker() {
     };
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
-  }, [pick]);
+  }, [pick, enabled]);
 
   const clear = useCallback(() => {
     setPicked(null);

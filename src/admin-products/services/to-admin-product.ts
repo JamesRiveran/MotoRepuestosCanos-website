@@ -7,7 +7,7 @@ export type AdminProductRow = {
   name: string;
   description: string | null;
   price: number | string;
-  stock: number | string;
+  stock: number | string | null;
   is_active: boolean;
   image_path: string | null;
   size: string | null;
@@ -24,7 +24,7 @@ export function toAdminProduct(row: AdminProductRow): AdminProduct {
     name: row.name,
     description: row.description,
     price: Number(row.price),
-    stock: Number(row.stock),
+    stock: row.stock === null ? null : Number(row.stock),
     isActive: row.is_active,
     imagePath: row.image_path,
     size: row.size,

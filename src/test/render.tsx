@@ -10,15 +10,26 @@ function LocationProbe() {
   return <output data-testid="location">{`${location.pathname}${location.search}`}</output>;
 }
 
+/** Separa ruta y consulta para pasar un estado inicial a la navegación. */
+function splitRoute(route: string) {
+  const [pathname, search = ''] = route.split('?');
+  return { pathname, search: search ? `?${search}` : '' };
+}
+
 /** Renderiza con TanStack Query (sin reintentos), avisos y un router en memoria. */
-export function renderWithProviders(ui: ReactElement, { route = '/', path = '*' } = {}) {
+export function renderWithProviders(
+  ui: ReactElement,
+  { route = '/', path = '*', state }: { route?: string; path?: string; state?: unknown } = {},
+) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
   return render(
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
-        <MemoryRouter initialEntries={[route]}>
+        <MemoryRouter
+          initialEntries={[state === undefined ? route : { ...splitRoute(route), state }]}
+        >
           <Routes>
             <Route path={path} element={ui} />
           </Routes>

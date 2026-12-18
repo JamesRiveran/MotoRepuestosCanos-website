@@ -2,14 +2,21 @@ import type { AdminCounters } from '../../model';
 import styles from './StatCards.module.css';
 
 /** Cifras del inventario. «Stock negativo» solo aparece si hay alguno (RF-36). */
-export function StatCards({ counters }: { counters: AdminCounters | undefined }) {
+export function StatCards({
+  counters,
+  showStock = true,
+}: {
+  counters: AdminCounters | undefined;
+  /** Sin «Ver existencias» no se cuenta el stock negativo. */
+  showStock?: boolean;
+}) {
   const items = [
     { label: 'Registrados', value: counters?.total },
     { label: 'Publicados', value: counters?.published },
     { label: 'Ocultos', value: counters?.hidden },
     { label: 'Sin fotografía', value: counters?.withoutPhoto },
   ];
-  if (counters && counters.negativeStock > 0)
+  if (showStock && counters && counters.negativeStock > 0)
     items.push({ label: 'Stock negativo', value: counters.negativeStock });
 
   return (
