@@ -1,7 +1,8 @@
+import { queryRoots } from '@/shared/config';
 import type { AdminListParams } from '../model';
 
 export const adminKeys = {
-  all: ['admin-products'] as const,
+  all: [queryRoots.adminProducts] as const,
   list: (params: AdminListParams, categoryIds: readonly string[] | null) =>
     [...adminKeys.all, 'list', params, categoryIds] as const,
   counters: () => [...adminKeys.all, 'counters'] as const,

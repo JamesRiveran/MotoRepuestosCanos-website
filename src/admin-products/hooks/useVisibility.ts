@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/shared/ui';
 import { adminErrorMessage, type AdminListParams } from '../model';
 import { listFilteredProductIds, setProductsVisibility } from '../services';
-import { adminKeys } from './query-keys';
+import { invalidateProductQueries } from './invalidate-products';
 
 const done = (count: number, isActive: boolean) => {
   const noun = count === 1 ? 'producto' : 'productos';
@@ -28,6 +28,6 @@ export function useVisibility() {
       showToast({ message: done(count, isActive), tone: 'success', key: 'visibilidad' }),
     onError: (error) =>
       showToast({ message: adminErrorMessage(error), tone: 'error', key: 'visibilidad' }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: adminKeys.all }),
+    onSettled: () => invalidateProductQueries(queryClient),
   });
 }

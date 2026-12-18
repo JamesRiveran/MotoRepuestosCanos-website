@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { cartLines, firstCatalogProduct, productLinks } from './support/catalog';
 import {
   blockWhatsApp,

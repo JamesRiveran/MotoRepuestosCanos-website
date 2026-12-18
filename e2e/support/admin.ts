@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { expect, type Page } from '@playwright/test';
+import { REMOTE_SITE } from './photo-storage';
 
 /** Prefijo del SKU de los productos que crean las pruebas: así se reconocen para borrarlos. */
 export const E2E_SKU_PREFIX = 'E2E-';
@@ -26,8 +27,10 @@ export async function signIn(page: Page, credentials: { email: string; password:
 /**
  * Red de seguridad: borra con la sesión del administrador de prueba (la RLS lo permite) todo
  * producto cuyo SKU empiece con `skuPrefix` (por omisión, cualquiera de prueba), por ejemplo si una
- * prueba falló a medias, y también sus fotos del almacenamiento. Cada archivo de pruebas usa su
- * propio prefijo para no borrar lo que otro está usando en paralelo. Devuelve cuántos borró.
+ * prueba falló a medias, y también sus fotos en R2 (por /api/fotos del sitio publicado; contra el
+ * build local las fotos viven solo en la memoria de la prueba, ver photo-storage.ts). Cada archivo
+ * de pruebas usa su propio prefijo para no borrar lo que otro está usando en paralelo. Devuelve
+ * cuántos borró.
  */
 export async function deleteLeftoverTestProducts(
   credentials: { email: string; password: string },
@@ -36,7 +39,6 @@ export async function deleteLeftoverTestProducts(
   if (!skuPrefix.startsWith(E2E_SKU_PREFIX)) throw new Error('Solo se borran productos de prueba');
   const url = process.env.VITE_SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  const bucket = process.env.VITE_STORAGE_BUCKET ?? 'product-images';
   if (!url || !key) throw new Error('Faltan VITE_SUPABASE_URL o VITE_SUPABASE_PUBLISHABLE_KEY');
   const client = createClient(url, key, { auth: { persistSession: false } });
   const { error: signInError } = await client.auth.signInWithPassword(credentials);
@@ -49,9 +51,15 @@ export async function deleteLeftoverTestProducts(
       .select('id, image_path');
     if (error) throw error;
     const images = data.flatMap((row) => (row.image_path ? [row.image_path] : []));
-    if (images.length > 0) {
-      const removed = await client.storage.from(bucket).remove(images);
-      if (removed.error) throw removed.error;
+    if (images.length > 0 && REMOTE_SITE) {
+      const { data: auth } = await client.auth.getSession();
+      for (const path of images) {
+        const response = await fetch(`${REMOTE_SITE}/api/fotos?path=${encodeURIComponent(path)}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${auth.session?.access_token}` },
+        });
+        if (!response.ok) throw new Error(`No se pudo borrar ${path}: HTTP ${response.status}`);
+      }
     }
     return data.length;
   } finally {

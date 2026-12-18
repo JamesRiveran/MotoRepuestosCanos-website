@@ -1,17 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { CATEGORIES_STALE_TIME } from '@/shared/config';
 import { findCategoryPath } from '../model';
 import { getCategoryTree } from '../services';
 import { catalogKeys } from './query-keys';
-
-/** El árbol cambia muy poco: se conserva en caché durante la visita. */
-const ONE_HOUR = 60 * 60 * 1000;
 
 export function useCategoryTree() {
   return useQuery({
     queryKey: catalogKeys.categories(),
     queryFn: getCategoryTree,
-    staleTime: ONE_HOUR,
+    // El árbol cambia muy poco (v2.13)
+    staleTime: CATEGORIES_STALE_TIME,
   });
 }
 

@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { firstCatalogProduct } from './support/catalog';
+import { REMOTE_SITE } from './support/photo-storage';
 
 /*
  * Lo que depende del alojamiento: las rutas de la SPA abren al recargar (vercel.json) y el bloqueo
@@ -44,4 +45,19 @@ test('la imagen para compartir existe', async ({ page, request }) => {
   const response = await request.get(image!);
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('image/png');
+});
+
+test('/api/fotos (Worker de Cloudflare) no acepta subidas ni borrados sin sesión', async ({
+  request,
+}) => {
+  test.skip(!REMOTE_SITE, 'El build local (vite preview) no tiene el Worker');
+  test.skip(
+    /vercel\.app$/.test(new URL(REMOTE_SITE!).hostname),
+    'La copia en Vercel no sube fotos (solo respaldo)',
+  );
+  const upload = await request.post('/api/fotos', { multipart: { productId: 'x' } });
+  expect(upload.status()).toBe(401);
+  expect(upload.headers()['cache-control']).toBe('no-store');
+  const remove = await request.delete('/api/fotos?path=products/x/y.webp');
+  expect(remove.status()).toBe(401);
 });

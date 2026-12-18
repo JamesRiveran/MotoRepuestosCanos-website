@@ -48,3 +48,15 @@ Con dos fondos (uno blanco y uno verde) cubres casi todo el inventario.
 - **Productos muy brillantes** (cromados) reflejan el fondo: usa un fondo blanco y luz difusa, y revisa el contorno.
 - **Productos con partes transparentes** (visores, botellas claras): el fondo se verá a través de ellas; en ese caso es mejor mantener el fondo.
 - Si el resultado no convence, «Mantener el fondo» siempre está disponible. Las fotos con fondo se ven igual que hoy.
+
+## Si hay que retirar una foto de inmediato
+
+Al reemplazar o quitar una foto en el panel, o al eliminar el producto, la foto se borra del almacenamiento y el sitio deja de mostrarla. Pero, para que cargue rápido, Cloudflare guarda una copia en su caché: **quien tenga la dirección exacta de la foto vieja puede seguir viéndola** hasta que esa copia se purgue (puede durar meses). Ningún visitante llega a ella desde el sitio, porque cada foto nueva tiene un nombre nuevo.
+
+Si una foto debe desaparecer ya (por ejemplo, sale una persona sin su permiso o un dato que no debía verse):
+
+1. Antes de quitarla, copia su dirección: en el panel, abre el producto, haz clic derecho sobre la foto y elige «Copiar dirección de imagen». Es parecida a `https://img.motorepuestoscanos.com/products/…/….webp`.
+2. Quita o reemplaza la foto en el panel y guarda.
+3. En Cloudflare, entra al dominio **motorepuestoscanos.com** → **Caching** → **Configuration** → **Purge Cache** → **Custom Purge**.
+4. Elige purgar por **URL** y pega **dos** direcciones: la de la foto y la de su miniatura, que es la misma con `-400` antes de la extensión (`….webp` → `…-400.webp`).
+5. Confirma con **Purge**. En unos segundos las dos direcciones dejan de responder.

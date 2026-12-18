@@ -36,7 +36,10 @@ vi.mock('../hooks/load-image', () => ({
   })),
 }));
 vi.mock('../hooks/render-crop', () => ({
-  renderCrop: vi.fn(async () => new Blob(['cuadrada'], { type: 'image/webp' })),
+  renderCrop: vi.fn(async () => ({
+    full: new Blob(['cuadrada'], { type: 'image/webp' }),
+    thumb: new Blob(['mini'], { type: 'image/webp' }),
+  })),
 }));
 vi.mock('../hooks/read-pixels', () => ({
   readPixels: () => {
@@ -349,7 +352,7 @@ describe('AdminProductFormPage', () => {
   it('si guardar falla, lo dice y borra la foto recién subida', async () => {
     const { AdminRequestError } = await import('../model');
     services.saveProduct.mockRejectedValue(new AdminRequestError('guardar el producto', '23514'));
-    services.uploadProductImage.mockResolvedValue(undefined);
+    services.uploadProductImage.mockResolvedValue('products/p1/subida.webp');
     services.getAdminProduct.mockResolvedValue(product());
     renderWithProviders(<AdminProductFormPage />, {
       route: '/admin/productos/p1',
@@ -365,11 +368,11 @@ describe('AdminProductFormPage', () => {
       'No se pudo guardar el producto. Revisa los datos',
     );
     expect(services.uploadProductImage).toHaveBeenCalledWith(
-      'products/p1/nuevo-id.webp',
+      'p1',
       expect.any(Blob),
-      'image/webp',
+      expect.any(Blob),
     );
-    expect(services.removeProductImage).toHaveBeenCalledWith('products/p1/nuevo-id.webp');
+    expect(services.removeProductImage).toHaveBeenCalledWith('products/p1/subida.webp');
   });
 
   it('un producto que no existe lo dice', async () => {

@@ -100,7 +100,10 @@ beforeEach(() => {
   }));
   imaging.readPixels.mockImplementation(() => syntheticPhoto('verde'));
   imaging.removeImageBackground.mockResolvedValue(sinFondo);
-  imaging.renderCrop.mockResolvedValue(new Blob(['cuadrada'], { type: 'image/webp' }));
+  imaging.renderCrop.mockResolvedValue({
+    full: new Blob(['cuadrada'], { type: 'image/webp' }),
+    thumb: new Blob(['mini'], { type: 'image/webp' }),
+  });
 });
 
 async function openStep() {

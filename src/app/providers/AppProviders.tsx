@@ -1,13 +1,14 @@
-import { QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useState, type ReactNode } from 'react';
 import { ToastProvider } from '@/shared/ui';
-import { createQueryClient } from './query-client';
+import { createQueryClient, publicPersistOptions } from './query-client';
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(createQueryClient);
+  const [persistOptions] = useState(() => publicPersistOptions());
   return (
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <ToastProvider>{children}</ToastProvider>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   );
 }

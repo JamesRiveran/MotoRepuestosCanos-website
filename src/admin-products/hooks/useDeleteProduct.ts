@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/shared/ui';
 import { adminErrorMessage, type AdminProduct } from '../model';
 import { deleteProduct } from '../services';
-import { adminKeys } from './query-keys';
+import { invalidateProductQueries } from './invalidate-products';
 
 /** Retira un producto (RF-26) y avisa con honestidad si la foto no se pudo borrar. */
 export function useDeleteProduct() {
@@ -20,6 +20,6 @@ export function useDeleteProduct() {
           : 'Producto eliminado. Su foto no se pudo borrar del almacenamiento (no se muestra en ningún lado).',
       }),
     onError: (error) => showToast({ message: adminErrorMessage(error), tone: 'error' }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: adminKeys.all }),
+    onSettled: () => invalidateProductQueries(queryClient),
   });
 }

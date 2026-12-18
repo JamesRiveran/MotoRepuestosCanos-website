@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page, TestInfo } from '@playwright/test';
+import { expect, test } from './support/test';
 import {
   adminCredentials,
   deleteLeftoverTestProducts,
@@ -7,6 +8,7 @@ import {
   signIn,
 } from './support/admin';
 import { inspectStoredPhoto, keepBackground, pickTestPhoto } from './support/photo';
+import { setupPhotoStorage, waitForPhotoUpload } from './support/photo-storage';
 import { pinch, touchDrag } from './support/touch';
 
 /*
@@ -20,21 +22,36 @@ import { pinch, touchDrag } from './support/touch';
 const credentials = adminCredentials();
 test.skip(!credentials, MISSING_CREDENTIALS);
 
-const KINDS = ['MOVER', 'COMPLETA'] as const;
-const prefixFor = (project: string, kind: (typeof KINDS)[number]) =>
+type Kind = 'MOVER' | 'COMPLETA';
+const prefixFor = (project: string, kind: Kind) =>
   `${E2E_SKU_PREFIX}FOTO-${project.toUpperCase()}-${kind}-`;
 
+const SKU_ANNOTATION = 'sku-de-prueba';
+
+/**
+ * SKU único de la prueba en curso (también entre repeticiones en paralelo); queda anotado para que
+ * afterEach borre solo su producto.
+ */
+function claimSku(testInfo: TestInfo, kind: Kind) {
+  const sku = `${prefixFor(testInfo.project.name, kind)}${Date.now()}-${testInfo.workerIndex}-${testInfo.repeatEachIndex}`;
+  testInfo.annotations.push({ type: SKU_ANNOTATION, description: sku });
+  return sku;
+}
+
+/*
+ * Limpieza por prueba, no por archivo: con fullyParallel cada prueba puede correr en otro worker, y
+ * un afterAll que borrara los prefijos de las dos se llevaba el producto de la que seguía en curso.
+ */
 // Playwright exige desestructurar los fixtures aunque no se use ninguno
 // eslint-disable-next-line no-empty-pattern
-test.afterAll(async ({}, testInfo) => {
-  if (!credentials) return;
-  for (const kind of KINDS) {
-    await deleteLeftoverTestProducts(credentials, prefixFor(testInfo.project.name, kind));
-  }
+test.afterEach(async ({}, testInfo) => {
+  const sku = testInfo.annotations.find((a) => a.type === SKU_ANNOTATION)?.description;
+  if (credentials && sku) await deleteLeftoverTestProducts(credentials, sku);
 });
 
 /** Llena el formulario de un producto nuevo y elige la foto por zonas: devuelve el diálogo. */
 async function newProductWithZonedPhoto(page: Page, sku: string) {
+  await setupPhotoStorage(page);
   await signIn(page, credentials!);
   await page.goto('/admin/productos/nuevo');
   await expect(page.getByRole('heading', { level: 1, name: 'Nuevo producto' })).toBeVisible();
@@ -62,19 +79,21 @@ async function useSaveAndInspect(page: Page, dialog: Locator, samplesAt: number[
   await expect(use).toBeInViewport();
   await use.click();
   await expect(dialog).toBeHidden();
-  const upload = page.waitForRequest(
-    (request) =>
-      request.method() === 'POST' && /\/storage\/v1\/object\/product-images\//.test(request.url()),
-  );
+  const upload = waitForPhotoUpload(page);
   await page.getByRole('button', { name: 'Guardar producto' }).click();
-  const path = new URL((await upload).url()).pathname.split('/product-images/')[1]!;
+  const path = await upload;
   // Escribe en la base real: con varias pruebas en paralelo puede pasar de 10 s
   await expect(page.getByText(/Producto creado y oculto/)).toBeVisible({ timeout: 30_000 });
   const [, productId] = path.split('/');
   await page.goto(`/admin/productos/${productId}`);
   const image = page.getByRole('img', { name: 'Foto del producto' });
   await expect(image).toHaveAttribute('src', new RegExp(`${path.replace(/\./g, '\\.')}$`));
-  return inspectStoredPhoto(page, (await image.getAttribute('src'))!, samplesAt);
+  const src = (await image.getAttribute('src'))!;
+  // La miniatura de 400 px (tarjetas, carrito, lupa) se guarda junto a la foto
+  const thumb = await inspectStoredPhoto(page, src.replace(/(\.[a-z]+)$/, '-400$1'));
+  expect(thumb.width).toBe(thumb.height);
+  expect(thumb.width).toBeLessThanOrEqual(400);
+  return inspectStoredPhoto(page, src, samplesAt);
 }
 
 test('panel: arrastrar y hacer zoom elige qué parte de la foto queda en la tarjeta', async ({
@@ -83,8 +102,8 @@ test('panel: arrastrar y hacer zoom elige qué parte de la foto queda en la tarj
   browserName,
 }, testInfo) => {
   test.skip(browserName === 'webkit', 'Playwright no simula toques reales en WebKit');
-  const prefix = prefixFor(testInfo.project.name, 'MOVER');
-  const dialog = await newProductWithZonedPhoto(page, `${prefix}${Date.now()}`);
+  const sku = claimSku(testInfo, 'MOVER');
+  const dialog = await newProductWithZonedPhoto(page, sku);
   const status = page.getByTestId('crop-zoom-status');
   const frame = (await page.getByTestId('crop-frame').boundingBox())!;
   const center = { x: frame.x + frame.width / 2, y: frame.y + frame.height / 2 };
@@ -125,7 +144,7 @@ test('panel: arrastrar y hacer zoom elige qué parte de la foto queda en la tarj
   expect(stored.cornerAlpha).toBe(255);
   if (browserName === 'chromium') expect(stored.type).toBe('image/webp');
 
-  expect(await deleteLeftoverTestProducts(credentials!, prefix)).toBe(1);
+  expect(await deleteLeftoverTestProducts(credentials!, sku)).toBe(1);
 });
 
 test('panel: «Mostrar completa» guarda la foto entera con márgenes transparentes', async ({
@@ -133,8 +152,8 @@ test('panel: «Mostrar completa» guarda la foto entera con márgenes transparen
   isMobile,
 }, testInfo) => {
   test.skip(isMobile, 'Basta en escritorio: los gestos táctiles se prueban arriba');
-  const prefix = prefixFor(testInfo.project.name, 'COMPLETA');
-  const dialog = await newProductWithZonedPhoto(page, `${prefix}${Date.now()}`);
+  const sku = claimSku(testInfo, 'COMPLETA');
+  const dialog = await newProductWithZonedPhoto(page, sku);
   await dialog.getByRole('switch', { name: 'Mostrar completa' }).click();
   await expect(page.getByTestId('crop-zoom-status')).toHaveText('Zoom: 50 %');
 
@@ -144,5 +163,5 @@ test('panel: «Mostrar completa» guarda la foto entera con márgenes transparen
   expect(stored.cornerAlpha).toBe(0);
   expect(stored.centerAlpha).toBe(255);
 
-  expect(await deleteLeftoverTestProducts(credentials!, prefix)).toBe(1);
+  expect(await deleteLeftoverTestProducts(credentials!, sku)).toBe(1);
 });

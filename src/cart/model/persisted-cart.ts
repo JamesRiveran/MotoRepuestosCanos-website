@@ -6,6 +6,20 @@ export const CART_STORAGE_KEY = 'canos-cart-v1';
 
 type StoredLine = Omit<CartLine, 'quantity'> & { quantity: number };
 
+/** Foto guardada con la dirección de Supabase Storage (antes del 18-dic): su ruta, o null. */
+const LEGACY_IMAGE_URL =
+  /^https:\/\/[^/]+\/storage\/v1\/object\/public\/product-images\/(products\/.+)$/;
+
+/**
+ * Las fotos pasaron de Supabase Storage a Cloudflare R2 con la misma ruta (18-dic): un carrito
+ * guardado antes conserva la dirección vieja y se cambia a la nueva para que la foto se siga viendo
+ * cuando se retire el bucket de Supabase. Sin `imagesBaseUrl`, o con otra dirección, queda igual.
+ */
+export function migrateLegacyImageUrl(url: string, imagesBaseUrl?: string): string {
+  const path = imagesBaseUrl ? LEGACY_IMAGE_URL.exec(url)?.[1] : undefined;
+  return path ? `${imagesBaseUrl}${path}` : url;
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
@@ -13,7 +27,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * Una línea guardada con la forma esperada, o null. Escrita a mano (sin Zod): el carrito se lee al
  * arrancar el sitio y la librería pesaría en el paquete inicial. La cantidad se valida al agregar.
  */
-function parseStoredLine(raw: unknown): StoredLine | null {
+function parseStoredLine(raw: unknown, imagesBaseUrl?: string): StoredLine | null {
   if (!isRecord(raw)) return null;
   const { productId, sku, name, price, imageUrl, quantity } = raw;
   if (typeof productId !== 'string' || productId.length === 0) return null;
@@ -25,7 +39,7 @@ function parseStoredLine(raw: unknown): StoredLine | null {
     sku,
     name,
     price,
-    imageUrl: typeof imageUrl === 'string' ? imageUrl : null,
+    imageUrl: typeof imageUrl === 'string' ? migrateLegacyImageUrl(imageUrl, imagesBaseUrl) : null,
     quantity,
   };
 }
@@ -35,10 +49,10 @@ function parseStoredLine(raw: unknown): StoredLine | null {
  * editados a mano). Las cantidades inválidas se descartan y los repetidos se juntan. Campos
  * de más (como el estado de stock que guardaba la primera versión) se ignoran.
  */
-export function sanitizeStoredLines(value: unknown): CartLine[] {
+export function sanitizeStoredLines(value: unknown, imagesBaseUrl?: string): CartLine[] {
   if (!Array.isArray(value)) return [];
   return value.reduce<CartLine[]>((lines, raw) => {
-    const parsed = parseStoredLine(raw);
+    const parsed = parseStoredLine(raw, imagesBaseUrl);
     if (!parsed) return lines;
     const { quantity, ...product } = parsed;
     return addItem(lines, product, quantity);

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import {
   adminCredentials,
   deleteLeftoverTestProducts,
@@ -61,7 +61,12 @@ test('panel: crear (nace oculto) → publicar → catálogo → ocultar → reti
   expect(id).toMatch(/^[0-9a-f-]{36}$/);
 
   // El visitante (sin sesión) no lo ve mientras está oculto
-  const visitor = await browser.newPage();
+  // Cada revisión es un visitante nuevo: el catálogo se guarda 15 minutos en el navegador (v2.13)
+  let visitor = await browser.newPage();
+  const newVisitor = async () => {
+    await visitor.close();
+    visitor = await browser.newPage();
+  };
   await visitor.goto(`/productos/${id}`);
   await expect(
     visitor.getByRole('heading', { name: 'Este producto no está disponible' }),
@@ -72,6 +77,7 @@ test('panel: crear (nace oculto) → publicar → catálogo → ocultar → reti
   await expect(row.getByRole('switch', { name: 'Publicado' })).toBeChecked();
 
   // Verlo en el catálogo público, con precio y sin existencias
+  await newVisitor();
   await visitor.goto(`/productos/${id}`);
   await expect(visitor.getByRole('heading', { level: 1, name })).toBeVisible();
   await expect(visitor.getByRole('main')).toContainText('₡4.321');
@@ -82,6 +88,7 @@ test('panel: crear (nace oculto) → publicar → catálogo → ocultar → reti
   // Ocultarlo: deja de verse
   await row.getByRole('switch', { name: 'Publicado' }).click();
   await expect(row.getByRole('switch', { name: 'Oculto' })).not.toBeChecked();
+  await newVisitor();
   await visitor.goto(`/productos/${id}`);
   await expect(
     visitor.getByRole('heading', { name: 'Este producto no está disponible' }),

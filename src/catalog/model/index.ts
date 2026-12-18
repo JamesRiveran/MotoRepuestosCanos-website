@@ -6,3 +6,4 @@ export * from './pagination';
 export * from './product';
 export * from './sort-options';
 export * from './quick-search';
+export * from './product-image';

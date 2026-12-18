@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { env } from '@/shared/config';
 import {
   addItem,
   CART_STORAGE_KEY,
@@ -43,7 +44,10 @@ export const useCartStore = create<CartState>()(
       partialize: (state) => ({ lines: state.lines }),
       merge: (persisted, current) => ({
         ...current,
-        lines: sanitizeStoredLines((persisted as { lines?: unknown } | undefined)?.lines),
+        lines: sanitizeStoredLines(
+          (persisted as { lines?: unknown } | undefined)?.lines,
+          env.imagesBaseUrl,
+        ),
       }),
     },
   ),

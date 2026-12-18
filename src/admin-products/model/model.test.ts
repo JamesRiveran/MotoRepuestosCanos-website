@@ -6,7 +6,6 @@ import {
   flattenCategories,
   formatStock,
   hasActiveFilters,
-  imageStoragePath,
   isInSubtree,
   parseDecimal,
   parseListParams,
@@ -178,10 +177,6 @@ describe('foto', () => {
       ok: false,
       message: 'Usa una foto JPG, PNG o WebP.',
     });
-  });
-
-  it('guarda cada foto con un nombre nuevo dentro de la carpeta del producto', () => {
-    expect(imageStoragePath('p1', 'f1', 'image/jpeg')).toBe('products/p1/f1.jpg');
   });
 });
 

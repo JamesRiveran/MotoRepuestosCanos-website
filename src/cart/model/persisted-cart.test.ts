@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sanitizeStoredLines } from './persisted-cart';
+import { migrateLegacyImageUrl, sanitizeStoredLines } from './persisted-cart';
 
 const valid = {
   productId: 'p1',
@@ -41,5 +41,27 @@ describe('sanitizeStoredLines', () => {
     const [line] = sanitizeStoredLines([{ ...valid, stockStatus: 'agotado' }]);
     expect(line).toEqual(valid);
     expect(line).not.toHaveProperty('stockStatus');
+  });
+});
+
+describe('migrateLegacyImageUrl (fotos movidas a R2 el 18-dic)', () => {
+  const legacy =
+    'https://abc.supabase.co/storage/v1/object/public/product-images/products/p1/foto.webp';
+
+  it('cambia la dirección de Supabase Storage por la de R2 con la misma ruta', () => {
+    expect(migrateLegacyImageUrl(legacy, 'https://img.ejemplo.com/')).toBe(
+      'https://img.ejemplo.com/products/p1/foto.webp',
+    );
+    const [line] = sanitizeStoredLines(
+      [{ ...valid, imageUrl: legacy }],
+      'https://img.ejemplo.com/',
+    );
+    expect(line?.imageUrl).toBe('https://img.ejemplo.com/products/p1/foto.webp');
+  });
+
+  it('deja igual una dirección que ya es de R2 u otra cualquiera', () => {
+    const current = 'https://img.ejemplo.com/products/p1/foto.webp';
+    expect(migrateLegacyImageUrl(current, 'https://img.ejemplo.com/')).toBe(current);
+    expect(migrateLegacyImageUrl(legacy)).toBe(legacy);
   });
 });
