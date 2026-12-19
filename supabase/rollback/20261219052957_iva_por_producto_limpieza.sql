@@ -1,4 +1,4 @@
--- Reversa de 20261219044758_iva_por_producto_limpieza.sql: devuelve el puente de la migración 1
+-- Reversa de 20261219052957_iva_por_producto_limpieza.sql: devuelve el puente de la migración 1
 -- (la firma anterior de admin_save_product, que recibe el precio final y lo convierte a precio sin
 -- IVA con la tarifa del producto). Aplicar antes de revertir la migración 1.
 
