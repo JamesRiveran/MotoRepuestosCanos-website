@@ -43,8 +43,12 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 19. `20261218233333_quitar_privilegios_sobrantes.sql` — aplicada el 18-dic. Quita a `anon` y `authenticated` los privilegios `TRUNCATE`, `TRIGGER`, `REFERENCES` y `MAINTAIN` que daban los privilegios por omisión (no los usa nada) y los saca de los privilegios por omisión de las tablas nuevas
 20. `20261218233504_empleados_y_permisos.sql` — aplicada el 18-dic. Empleados del panel (v2.14): `staff_members`, `staff_permissions`, `has_permission()`, `admin_list_staff()`, `admin_set_staff_modules()`, `is_admin_email()` y los disparadores de contraseña temporal y de rol (ver «Empleados y permisos»)
 21. `20261218233550_productos_por_permiso.sql` — aplicada el 18-dic. Productos según el módulo: políticas con `has_permission()`, disparador `trg_products_guard`, `admin_products()` con el stock en `null` sin «Ver existencias» y `admin_save_product()` que conserva lo que el empleado no puede cambiar
+22. `20261219000100_iva_por_producto.sql` — **pendiente de aplicar (con aprobación).** IVA por producto (requerimientos v2.15): respaldo `private.precios_respaldo_v2_15 (id, price, respaldado_el)` con los precios finales de antes (se conserva hasta que el usuario apruebe borrarlo); `base_price numeric(14,4)` (precio sin IVA, > 0) y `tax_rate numeric(5,2)` (0 a 100, por omisión 13); conversión `base_price = round(price / 1,13; 4)` con el disparador de `updated_at` apagado (los productos no quedan como modificados); `price` pasa a ser **generada** `round(base_price × (1 + tax_rate / 100))` con `check (price > 0)` y su índice; **verificación**: si un solo precio final difiere del respaldo, la migración falla y no se aplica nada. Permisos por columna: `anon` lee `price` y `tax_rate` (nunca `base_price`); `authenticated` además `base_price`. `search_products` devuelve `tax_rate`; `admin_products` se reescribe con el nuevo orden de columnas (`price` quedó al final) y devuelve `base_price`, `tax_rate` y `price`; `trg_products_guard` exige «productos.editar» para `base_price` y `tax_rate`; `admin_save_product(p_id, p_sku, p_name, p_description, p_base_price, p_tax_rate, p_stock, p_is_active, p_size, p_colors, p_image_path, p_category_ids, p_tag_names)`. La firma anterior (`p_price`, precio final) queda como **puente** para el panel publicado mientras se despliega el nuevo: convierte con la tarifa del producto.
+23. `20261219000200_iva_por_producto_limpieza.sql` — **pendiente; se aplica después de publicar el sitio nuevo (con aprobación).** Quita el puente (la firma anterior de `admin_save_product`).
 
-Reversas de las migraciones 19 a 21: `supabase/rollback/` (mismo nombre).
+Reversas de las migraciones 19 a 23: `supabase/rollback/` (mismo nombre). Las 22 y 23 llevan una versión provisional: si al aplicarlas la base les asigna otra, se renombran el archivo y su reversa para que coincidan con el historial remoto.
+
+**Reversa del IVA por producto** (con aprobación, en orden): `rollback/20261219000200_iva_por_producto_limpieza.sql` (devuelve el puente) y luego `rollback/20261219000100_iva_por_producto.sql`: `price` vuelve a ser una columna normal con el **precio final del momento** (el cliente no ve cambios), se borran `base_price` y `tax_rate` (se pierden las tarifas marcadas a mano: los exentos vuelven a «IVA incluido» con el mismo precio) y se restauran `search_products`, `admin_products`, el disparador y `admin_save_product(p_price, …)`; el respaldo no se toca. Volver a aplicar la migración 1 después exige quitar antes el respaldo (con aprobación). Verificado sin conexión en `supabase/tests/tax-rate.test.ts`.
 
 `seed.sql` carga categorías y los 20 productos de muestra (ya aplicado en el proyecto).
 
@@ -55,7 +59,7 @@ Los nombres de los archivos coinciden versión por versión con el historial rem
 
 | Quién                                              | Puede                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Visitante (sin sesión)                             | Leer categorías, etiquetas y productos con `is_active = true`, sea cual sea su stock. **No puede leer las columnas `stock` ni `stock_status`** (privilegios por columna; el stock no se muestra al cliente, v2.4)                                                                                                                                                                                                                                                                                                                                                                |
+| Visitante (sin sesión)                             | Leer categorías, etiquetas y productos con `is_active = true`, sea cual sea su stock, con su precio final (`price`) y su tarifa (`tax_rate`). **No puede leer las columnas `stock`, `stock_status` ni `base_price`** (v2.15) (privilegios por columna; el stock no se muestra al cliente, v2.4)                                                                                                                                                                                                                                                                                  |
 | Usuario con sesión sin rol                         | Lo mismo que el visitante: no lee `stock` ni `stock_status`, `admin_products()` le da error de permisos y `admin_duplicate_skus` no le devuelve filas. Con el registro público desactivado, solo existe una cuenta así si se la invita                                                                                                                                                                                                                                                                                                                                           |
 | Admin (`app_metadata.role = 'admin'`)              | Ver todos los productos (con stock, **solo por `admin_products()`**: ni el administrador lee `stock` directamente en la tabla); crear, editar y borrar productos, sus categorías y etiquetas; subir imágenes                                                                                                                                                                                                                                                                                                                                                                     |
 | Empleado (`app_metadata.role = 'employee'`, v2.14) | Solo lo de sus módulos y solo si está activo y ya cambió la contraseña temporal (`has_permission()`; ver «Empleados y permisos»). Nunca lee `stock` en la tabla; sin «Ver existencias», `admin_products()` se lo da en `null`. No ve ni cambia `staff_*` de otros                                                                                                                                                                                                                                                                                                                |
@@ -65,7 +69,8 @@ Los nombres de los archivos coinciden versión por versión con el historial rem
 ## Carga del inventario (fase 8)
 
 - Script: `npm run import:inventory -- --dry-run | --apply | --rollback <lista>` (ver `scripts/import-inventory/README.md`).
-- Carga del 5 de diciembre de 2026: 14.637 nuevos, 20 existentes (solo precio y stock), 18 excluidos; 30 lotes en 32 s. Lista para revertir: `data/reportes/carga_20261205_120036.json` (local, ignorada por Git).
+- Carga del 5 de diciembre de 2026: 14.637 nuevos, 20 existentes (solo precio y stock), 18 excluidos; 30 lotes en 32 s. Lista para revertir: `data/reportes/carga_20261205_120036.json` (local, ignorada por Git). **Desde la v2.15 esa lista ya no sirve para revertir esa carga**: guarda precios finales y la base guarda el precio sin IVA (el script la rechaza).
+- Desde la v2.15: los nuevos entran con `base_price` = «Precio Venta 1» y `tax_rate` 13; las actualizaciones cambian `base_price` y `stock`, nunca `tax_rate` ni la visibilidad.
 - Rendimiento con 14.657 productos (en la base, como administrador): `admin_products()` conteo 16 ms; página 1 con categorías y etiquetas 22 ms; última página por nombre 50 ms; búsqueda por texto 56–58 ms; filtro Cascos 6 ms; cada contador de la cabecera 16–17 ms. Catálogo público (`search_products`, `catalog_facets`): menos de 6 ms. Muy por debajo del umbral de ~1 s: no hace falta paginar dentro de la función.
 
 ## Uso desde el frontend
@@ -77,7 +82,8 @@ await supabase.rpc('admin_save_product', {
   p_sku: '10458',
   p_name: 'Bujía NGK CR7HSA',
   p_description: '',
-  p_price: 2475,
+  p_base_price: 2190.2655, // precio sin IVA (v2.15); el precio final lo calcula la base
+  p_tax_rate: 13, // 0 = exento
   p_stock: -1.5,
   p_is_active: false,
   p_size: '',
@@ -91,7 +97,7 @@ await supabase.rpc('admin_save_product', {
 const { data, count } = await supabase
   .rpc('admin_products', { category_ids: [cascosId, ...subcategoriaIds] }, { count: 'exact' }) // {} = todas
   .select(
-    'id, sku, name, price, stock, stock_status, is_active, product_categories(categories(name))',
+    'id, sku, name, base_price, tax_rate, price, stock, stock_status, is_active, product_categories(categories(name))',
   )
   .ilike('name', '%bujia%')
   .order('updated_at', { ascending: false })
@@ -103,7 +109,7 @@ await supabase.from('products').update({ stock: 5 }).eq('id', id).select('id'); 
 // Catálogo con búsqueda, filtro, orden y paginación
 const { data, count } = await supabase
   .rpc('search_products', { q: 'bujia', category_slug: 'electrico' }, { count: 'exact' })
-  .select('id, sku, name, price, image_path, created_at')
+  .select('id, sku, name, price, tax_rate, image_path, created_at') // price = precio final
   .order('price', { ascending: true }) // o 'name', o 'created_at' descendente
   .range(0, 23);
 // Nota: la columna usada en .order() debe estar incluida en .select().
@@ -123,11 +129,11 @@ const { data: vini } = await supabase
   .rpc('search_products', { category_slug: 'motor', filter_tags: ['VINI', 'NGK'] })
   .select('id, sku, name, price');
 
-// Revalidación del carrito antes de abrir WhatsApp: solo visibilidad y precio (v2.4).
+// Revalidación del carrito antes de abrir WhatsApp: visibilidad, precio final y tarifa (v2.4, v2.15).
 // Usar id (el SKU puede repetirse); nada de stock: no se muestra al cliente.
 const { data: vigentes } = await supabase
   .from('products')
-  .select('id, sku, name, price')
+  .select('id, sku, name, price, tax_rate')
   .eq('is_active', true)
   .in('id', idsDelCarrito);
 
@@ -213,7 +219,7 @@ restaura exactamente el estado anterior (verificado sin conexión con PGlite: 49
 
 **Pruebas de permisos sin conexión:** `supabase/tests/permissions.test.ts` (corre con `npm test`) aplica
 `supabase/migrations/` en PGlite (`@electric-sql/pglite`, solo desarrollo) sobre un preludio que imita
-Supabase (roles, `auth.users`, `auth.jwt()`, storage) y hace 60 comprobaciones: visitante, empleado
+Supabase (roles, `auth.users`, `auth.jwt()`, storage; `supabase/tests/support/pglite.ts`) y hace 62 comprobaciones (desde la v2.15, también que un empleado sin «Editar» no cambia `base_price` ni `tax_rate`): visitante, empleado
 con cada módulo, D1 a D4, desactivado, contraseña temporal, administrador, `service_role` y el rol
 persistente. Una migración nueva que rompa una política o una función la hace fallar.
 
