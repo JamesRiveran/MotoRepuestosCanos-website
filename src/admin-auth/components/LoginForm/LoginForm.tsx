@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Button, Input } from '@/shared/ui';
+import { Button, Input, PasswordInput } from '@/shared/ui';
 import { loginSchema, type LoginValues } from '../../model';
 import { FormAlert } from '../FormAlert/FormAlert';
 import styles from '../forms.module.css';
@@ -30,9 +30,8 @@ export function LoginForm({ onSubmit, submitting, error }: LoginFormProps) {
         error={errors.email?.message}
         {...register('email')}
       />
-      <Input
+      <PasswordInput
         label="Contraseña"
-        type="password"
         autoComplete="current-password"
         error={errors.password?.message}
         {...register('password')}
