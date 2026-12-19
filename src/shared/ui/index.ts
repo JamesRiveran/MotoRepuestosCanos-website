@@ -6,6 +6,8 @@ export { IconButton } from './IconButton/IconButton';
 export type { IconButtonProps } from './IconButton/IconButton';
 export { Input } from './Input/Input';
 export type { InputProps } from './Input/Input';
+export { PasswordInput, PASSWORD_TOGGLE_TEXTS } from './PasswordInput/PasswordInput';
+export type { PasswordInputProps } from './PasswordInput/PasswordInput';
 export { Textarea } from './Textarea/Textarea';
 export type { TextareaProps } from './Textarea/Textarea';
 export { Select } from './Select/Select';
