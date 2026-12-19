@@ -81,21 +81,39 @@ export async function createTestEmployee(
 }
 
 /**
- * Red de seguridad: retira (borra la cuenta) a todo empleado cuyo correo empiece con
- * E2E_STAFF_PREFIX, aunque una prueba haya fallado a medias. Devuelve cuántos retiró.
+ * Red de seguridad: retira (borra la cuenta) a todo empleado cuyo correo empiece con `prefix`
+ * (por omisión, cualquiera de prueba), aunque una prueba haya fallado a medias. Cada archivo de
+ * pruebas usa su propio prefijo (por ejemplo `testStaffEmail('roles-ui')`) para no retirar a los
+ * empleados que otro está usando en paralelo. Devuelve cuántos retiró.
  */
-export async function deleteLeftoverTestEmployees(admin: Credentials): Promise<number> {
+export async function deleteLeftoverTestEmployees(
+  admin: Credentials,
+  prefix: string = E2E_STAFF_PREFIX,
+): Promise<number> {
   const client = await signedClient(admin);
   try {
     const { data, error } = await client.rpc('admin_list_staff');
     if (error) throw error;
     const leftovers = (data as { user_id: string; email: string }[]).filter((row) =>
-      row.email.startsWith(E2E_STAFF_PREFIX),
+      row.email.startsWith(prefix),
     );
     for (const row of leftovers) {
       await callFunction(client, { action: 'retirar', userId: row.user_id });
     }
     return leftovers.length;
+  } finally {
+    await client.auth.signOut();
+  }
+}
+
+/** Retira solo a este empleado de prueba (sin tocar los de otras pruebas que corren en paralelo). */
+export async function deleteTestEmployee(admin: Credentials, userId: string): Promise<void> {
+  const client = await signedClient(admin);
+  try {
+    await callFunction(client, { action: 'retirar', userId }).catch((error: unknown) => {
+      // Ya retirado (por ejemplo, por la red de seguridad de otra prueba): nada que hacer
+      if (!String(error).includes('HTTP 404')) throw error;
+    });
   } finally {
     await client.auth.signOut();
   }

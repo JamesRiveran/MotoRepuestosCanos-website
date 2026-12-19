@@ -19,7 +19,7 @@ export const MISSING_CREDENTIALS =
 export async function signIn(page: Page, credentials: { email: string; password: string }) {
   await page.goto('/admin/login');
   await page.getByLabel('Correo electrónico').fill(credentials.email);
-  await page.getByLabel('Contraseña').fill(credentials.password);
+  await page.getByLabel('Contraseña', { exact: true }).fill(credentials.password);
   await page.getByRole('button', { name: /Ingresar/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Productos' })).toBeVisible();
 }

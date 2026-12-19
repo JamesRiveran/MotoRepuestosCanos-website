@@ -11,6 +11,7 @@ import {
 import {
   createTestEmployee,
   deleteLeftoverTestEmployees,
+  E2E_STAFF_PREFIX,
   rolesNotReady,
   signedClient,
   testStaffEmail,
@@ -27,6 +28,8 @@ test.skip(!credentials, MISSING_CREDENTIALS);
 test.describe.configure({ mode: 'serial' });
 
 const SKU_PREFIX = `${E2E_SKU_PREFIX}ROLES-`;
+/** Solo los empleados de este archivo (otros archivos crean los suyos en paralelo). */
+const STAFF_PREFIX = `${E2E_STAFF_PREFIX}roles-`;
 const newPassword = () => `E2e-${randomUUID()}`;
 
 /** Sin migraciones o sin función no se pudo crear nada: la limpieza solo corre si están. */
@@ -40,7 +43,7 @@ test.beforeAll(async () => {
 
 const cleanUp = async () => {
   if (!credentials || !ready) return;
-  await deleteLeftoverTestEmployees(credentials);
+  await deleteLeftoverTestEmployees(credentials, STAFF_PREFIX);
   await deleteLeftoverTestProducts(credentials, SKU_PREFIX);
 };
 test.afterEach(cleanUp);
@@ -49,7 +52,7 @@ test.afterAll(cleanUp);
 async function employeeSignIn(page: Page, email: string, password: string) {
   await page.goto('/admin/login');
   await page.getByLabel('Correo electrónico').fill(email);
-  await page.getByLabel('Contraseña').fill(password);
+  await page.getByLabel('Contraseña', { exact: true }).fill(password);
   await page.getByRole('button', { name: /Ingresar/ }).click();
 }
 
@@ -57,7 +60,7 @@ test('Accesos: alta con contraseña temporal, cambio obligatorio, secciones y de
   page,
   browser,
 }) => {
-  const email = testStaffEmail('ui');
+  const email = testStaffEmail('roles-ui');
   const name = 'Prueba E2E UI';
   await signIn(page, credentials!);
   await page.getByRole('link', { name: 'Accesos' }).click();
@@ -151,7 +154,7 @@ test('invitación por correo (simulada): éxito y aviso del límite de envío', 
   await page.getByRole('button', { name: 'Agregar empleado' }).click();
   const add = page.getByRole('dialog', { name: 'Agregar empleado' });
   await add.getByRole('textbox', { name: 'Nombre' }).fill('Invitación simulada');
-  await add.getByRole('textbox', { name: 'Correo' }).fill(testStaffEmail('invitacion'));
+  await add.getByRole('textbox', { name: 'Correo' }).fill(testStaffEmail('roles-invitacion'));
   await expect(add.getByLabel('Invitación por correo')).toBeChecked();
   await add.getByRole('button', { name: 'Agregar' }).click();
   await expect(add.getByRole('alert')).toContainText('límite de envío de correos');
@@ -161,13 +164,15 @@ test('invitación por correo (simulada): éxito y aviso del límite de envío', 
   reply = { status: 200, body: { userId: randomUUID(), mode: 'invitacion' } };
   await add.getByLabel('Invitación por correo').check();
   await add.getByRole('button', { name: 'Agregar' }).click();
-  await expect(page.getByText(/^Invitación enviada a e2e-empleado-invitacion-/)).toBeVisible();
+  await expect(
+    page.getByText(/^Invitación enviada a e2e-empleado-roles-invitacion-/),
+  ).toBeVisible();
 });
 
 test('la base hace cumplir los módulos aunque la pantalla no se use', async () => {
   // Producto de prueba creado por el administrador, con stock 5 y oculto
   const admin = await signedClient(credentials!);
-  const employee = await createTestEmployee(credentials!, 'base', [
+  const employee = await createTestEmployee(credentials!, 'roles-base', [
     'productos.ver',
     'fotos.editar',
   ]);
