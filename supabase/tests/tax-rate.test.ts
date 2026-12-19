@@ -13,7 +13,7 @@ import { FINAL_PRICE_CASES } from '../../src/admin-products/model/final-price-ca
 import { MIGRATIONS, ROLLBACK, createDatabase, migrationFiles, readSql } from './support/pglite.ts';
 
 const M1 = '20261219044757_iva_por_producto.sql';
-const M2 = '20261219044758_iva_por_producto_limpieza.sql';
+const M2 = '20261219052957_iva_por_producto_limpieza.sql';
 const BEFORE = migrationFiles().filter((f) => f < M1);
 
 const ADMIN = '00000000-0000-4000-8000-00000000000a';
