@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Crea tu nueva contraseña</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+  table { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+  img { border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
+  a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
+  .logo-oscuro { display: none; }
+  @media screen and (max-width: 620px) {
+    .px { padding-left: 20px !important; padding-right: 20px !important; }
+    .h1 { font-size: 24px !important; }
+    .btn a { display: block !important; }
+  }
+  @media (prefers-color-scheme: dark) {
+    .bg-page { background-color: #040302 !important; }
+    .bg-card { background-color: #1E0E0F !important; border-color: #5A4647 !important; }
+    .bg-note { background-color: #2B1B1C !important; border-color: #9E838A !important; }
+    .tx { color: #FDFDFD !important; }
+    .tx-muted { color: #919D97 !important; }
+    .tx-link { color: #9E838A !important; }
+    .logo-claro { display: none !important; }
+    .logo-oscuro { display: block !important; max-height: none !important; overflow: visible !important; }
+  }
+  [data-ogsc] .bg-page { background-color: #040302 !important; }
+  [data-ogsc] .bg-card { background-color: #1E0E0F !important; }
+  [data-ogsc] .tx { color: #FDFDFD !important; }
+  [data-ogsc] .tx-muted { color: #919D97 !important; }
+  [data-ogsc] .tx-link { color: #9E838A !important; }
+</style>
+</head>
+<body class="bg-page" style="margin:0; padding:0; background-color:#EEF2F1;">
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#EEF2F1;">Usa el enlace para crear tu nueva contraseña. Vence en 24 horas.&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" class="bg-page" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#EEF2F1;">
+<tr><td align="center" style="padding:24px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="bg-card" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; background-color:#FDFDFD; border:1px solid #D9E0DF; border-radius:8px;">
+<tr><td style="height:4px; line-height:4px; font-size:4px; background-color:#D61118; border-radius:8px 8px 0 0;">&nbsp;</td></tr>
+<tr><td class="px" align="center" style="padding:28px 40px 8px 40px;">
+  <a href="https://motorepuestoscanos.com" style="text-decoration:none;">
+    <img class="logo-claro" src="https://motorepuestoscanos.com/correo/logo-canos-correo-claro.png" width="180" height="84" alt="Motorepuestos Canos" style="display:block; width:180px; height:84px; border:0; font-family:Arial, Helvetica, sans-serif; font-size:18px; font-weight:bold; color:#040302;">
+    <!--[if !mso]><!--><img class="logo-oscuro" src="https://motorepuestoscanos.com/correo/logo-canos-correo-oscuro.png" width="180" height="84" alt="Motorepuestos Canos" style="display:none; width:180px; height:84px; max-height:0; overflow:hidden; border:0; font-family:Arial, Helvetica, sans-serif; font-size:18px; font-weight:bold; color:#FDFDFD;"><!--<![endif]-->
+  </a>
+</td></tr>
+<tr><td class="px" style="padding:16px 40px 0 40px; font-family:Arial, Helvetica, sans-serif;">
+  <h1 class="h1 tx" style="margin:0 0 16px 0; font-family:Arial, Helvetica, sans-serif; font-size:26px; line-height:1.25; font-weight:bold; color:#040302;">Crea tu nueva contraseña</h1>
+  <p class="tx" style="margin:0 0 12px 0; font-size:16px; line-height:1.5; color:#040302;">{{ if .Data.display_name }}Hola, {{ .Data.display_name }}:{{ else }}Hola:{{ end }}</p>
+  <p class="tx" style="margin:0 0 24px 0; font-size:16px; line-height:1.5; color:#040302;">Recibimos una solicitud para cambiar la contraseña de <strong>{{ .Email }}</strong> en el panel de Motorepuestos Canos. Toca el botón para crear una nueva.</p>
+</td></tr>
+<tr><td class="px" align="center" style="padding:0 40px 24px 40px;">
+  <!--[if mso]>
+  <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ .ConfirmationURL }}" style="height:52px; v-text-anchor:middle; width:300px;" arcsize="12%" stroke="f" fillcolor="#D61118">
+  <w:anchorlock/><center style="color:#FDFDFD; font-family:Arial, Helvetica, sans-serif; font-size:17px; font-weight:bold;">Crear nueva contraseña</center>
+  </v:roundrect>
+  <![endif]-->
+  <!--[if !mso]><!-->
+  <table role="presentation" class="btn" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+  <tr><td align="center" bgcolor="#D61118" style="border-radius:6px; background-color:#D61118;">
+    <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block; padding:16px 32px; font-family:Arial, Helvetica, sans-serif; font-size:17px; line-height:20px; font-weight:bold; color:#FDFDFD; text-decoration:none; border-radius:6px; background-color:#D61118;">Crear nueva contraseña</a>
+  </td></tr>
+  </table>
+  <!--<![endif]-->
+</td></tr>
+<tr><td class="px" style="padding:0 40px 24px 40px; font-family:Arial, Helvetica, sans-serif;">
+  <p class="tx-muted" style="margin:0 0 6px 0; font-size:14px; line-height:1.5; color:#56615C;">¿El botón no funciona? Copia este enlace y pégalo en tu navegador:</p>
+  <p style="margin:0; font-size:14px; line-height:1.5; word-break:break-all;"><a class="tx-link" href="{{ .ConfirmationURL }}" target="_blank" style="color:#6A3433; text-decoration:underline;">{{ .ConfirmationURL }}</a></p>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 24px 40px; font-family:Arial, Helvetica, sans-serif;">
+  <p class="tx" style="margin:0; font-size:15px; line-height:1.5; color:#040302;">El enlace sirve una sola vez y vence en 24 horas. Si venció, pide otro en «¿Olvidaste tu contraseña?», en el inicio de sesión del panel.</p>
+</td></tr>
+<tr><td class="px" style="padding:0 40px 32px 40px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr><td class="bg-note tx" style="padding:14px 16px; background-color:#EEF2F1; border-left:4px solid #6A3433; border-radius:4px; font-family:Arial, Helvetica, sans-serif; font-size:15px; line-height:1.5; color:#040302;"><strong>¿No lo pediste?</strong> Ignora este correo: tu contraseña no cambia si no usas el enlace.</td></tr>
+  </table>
+</td></tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
+<tr><td class="px" align="center" style="padding:20px 40px 8px 40px; font-family:Arial, Helvetica, sans-serif; font-size:13px; line-height:1.6; color:#56615C;">
+  <p class="tx-muted" style="margin:0; color:#56615C;"><strong>Motorepuestos Canos</strong> · San Isidro de El General, Pérez Zeledón</p>
+  <p style="margin:0;"><a class="tx-link" href="https://motorepuestoscanos.com" target="_blank" style="color:#6A3433; text-decoration:underline;">motorepuestoscanos.com</a></p>
+  <p class="tx-muted" style="margin:8px 0 0 0; color:#56615C;">Este correo se envió automáticamente. No respondas a esta dirección.</p>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>

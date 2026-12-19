@@ -44,11 +44,11 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 20. `20261218233504_empleados_y_permisos.sql` — aplicada el 18-dic. Empleados del panel (v2.14): `staff_members`, `staff_permissions`, `has_permission()`, `admin_list_staff()`, `admin_set_staff_modules()`, `is_admin_email()` y los disparadores de contraseña temporal y de rol (ver «Empleados y permisos»)
 21. `20261218233550_productos_por_permiso.sql` — aplicada el 18-dic. Productos según el módulo: políticas con `has_permission()`, disparador `trg_products_guard`, `admin_products()` con el stock en `null` sin «Ver existencias» y `admin_save_product()` que conserva lo que el empleado no puede cambiar
 22. `20261219044757_iva_por_producto.sql` — **aplicada el 18-dic con aprobación** (14.657 precios finales idénticos al respaldo; `updated_at` sin cambios: misma huella antes y después). IVA por producto (requerimientos v2.15): respaldo `private.precios_respaldo_v2_15 (id, price, respaldado_el)` con los precios finales de antes (se conserva hasta que el usuario apruebe borrarlo); `base_price numeric(14,4)` (precio sin IVA, > 0) y `tax_rate numeric(5,2)` (0 a 100, por omisión 13); conversión `base_price = round(price / 1,13; 4)` con el disparador de `updated_at` apagado (los productos no quedan como modificados); `price` pasa a ser **generada** `round(base_price × (1 + tax_rate / 100))` con `check (price > 0)` y su índice; **verificación**: si un solo precio final difiere del respaldo, la migración falla y no se aplica nada. Permisos por columna: `anon` lee `price` y `tax_rate` (nunca `base_price`); `authenticated` además `base_price`. `search_products` devuelve `tax_rate`; `admin_products` se reescribe con el nuevo orden de columnas (`price` quedó al final) y devuelve `base_price`, `tax_rate` y `price`; `trg_products_guard` exige «productos.editar» para `base_price` y `tax_rate`; `admin_save_product(p_id, p_sku, p_name, p_description, p_base_price, p_tax_rate, p_stock, p_is_active, p_size, p_colors, p_image_path, p_category_ids, p_tag_names)`. La firma anterior (`p_price`, precio final) queda como **puente** para el panel publicado mientras se despliega el nuevo: convierte con la tarifa del producto.
-23. `20261219044758_iva_por_producto_limpieza.sql` — **pendiente; se aplica después de publicar el sitio nuevo (con aprobación).** Quita el puente (la firma anterior de `admin_save_product`).
+23. `20261219052957_iva_por_producto_limpieza.sql` — **aplicada el 18-dic con aprobación**, después de publicar el sitio nuevo. Quita el puente (la firma anterior de `admin_save_product`).
 
-Reversas de las migraciones 19 a 23: `supabase/rollback/` (mismo nombre). La 22 tiene la versión que le asignó la base; la 23 lleva una versión provisional: si al aplicarla la base le asigna otra, se renombran el archivo y su reversa para que coincidan con el historial remoto. Mientras exista el puente, los tipos generados muestran las dos firmas de `admin_save_product`; `price` aparece como `number | null` porque es generada (nunca llega nula).
+Reversas de las migraciones 19 a 23: `supabase/rollback/` (mismo nombre). Las 22 y 23 tienen la versión que les asignó la base (archivos y reversas renombrados). En los tipos generados `price` aparece como `number | null` porque es generada (nunca llega nula).
 
-**Reversa del IVA por producto** (con aprobación, en orden): `rollback/20261219044758_iva_por_producto_limpieza.sql` (devuelve el puente) y luego `rollback/20261219044757_iva_por_producto.sql`: `price` vuelve a ser una columna normal con el **precio final del momento** (el cliente no ve cambios), se borran `base_price` y `tax_rate` (se pierden las tarifas marcadas a mano: los exentos vuelven a «IVA incluido» con el mismo precio) y se restauran `search_products`, `admin_products`, el disparador y `admin_save_product(p_price, …)`; el respaldo no se toca. Volver a aplicar la migración 1 después exige quitar antes el respaldo (con aprobación). Verificado sin conexión en `supabase/tests/tax-rate.test.ts`.
+**Reversa del IVA por producto** (con aprobación, en orden): `rollback/20261219052957_iva_por_producto_limpieza.sql` (devuelve el puente) y luego `rollback/20261219044757_iva_por_producto.sql`: `price` vuelve a ser una columna normal con el **precio final del momento** (el cliente no ve cambios), se borran `base_price` y `tax_rate` (se pierden las tarifas marcadas a mano: los exentos vuelven a «IVA incluido» con el mismo precio) y se restauran `search_products`, `admin_products`, el disparador y `admin_save_product(p_price, …)`; el respaldo no se toca. Volver a aplicar la migración 1 después exige quitar antes el respaldo (con aprobación). Verificado sin conexión en `supabase/tests/tax-rate.test.ts`.
 
 `seed.sql` carga categorías y los 20 productos de muestra (ya aplicado en el proyecto).
 
@@ -259,7 +259,7 @@ Se hace a mano en el dashboard (no hay migración para esto). Estado al 5 de dic
 - **Site URL:** `https://motorepuestoscanos.com` (fase 10b, cambiada por el usuario el 15-dic; antes la demo `https://motorepuestoscanos.vercel.app` y al principio `http://localhost:5173`).
 - **Redirect URLs:** el dominio con y sin `www` (agregadas por el usuario el 15-dic), además de `http://localhost:5173/**` y la demo de Vercel. _Revisar en el dashboard si se conserva la de la demo._
 - **Correo:** **SMTP propio con Resend desde el 18 de diciembre de 2026** (configurado por el usuario): `smtp.resend.com:465`, remitente `no-responder@motorepuestoscanos.com`. La clave de API de Resend vive **solo** en Supabase (_Authentication → Emails → SMTP Settings_): nunca en el repositorio ni en `.env`. Prueba del usuario el 18-dic: el correo de recuperación de contraseña llegó. Detalle y límites en «SMTP propio (Resend)» abajo.
-- **Email OTP Expiration:** 24 horas (vigencia de los enlaces de invitación y recuperación).
+- **Email OTP Expiration:** **86400 s (24 horas) desde el 19-dic**, vigencia de los enlaces de invitación y recuperación. Hasta ese día estaba en **3600 s (1 hora)**, aunque este archivo decía 24 horas (lo detectó el usuario al revisar el dashboard y lo cambió). Las plantillas de correo dicen «vence en 24 horas»: si cambia, se cambian con él (`supabase/templates/README.md`). Supabase advierte «OTP expiry exceeds recommended threshold» con 86400 s (recomienda una hora o menos); **se aceptó a propósito** (decisión del usuario, 19-dic) para dar tiempo a las invitaciones: un empleado puede no abrir el correo el mismo día.
 - **Cuentas:** james.rivera.nunez@gmail.com (admin), creada el 5 de diciembre con «Add user» (ya confirmada; se usó porque se agotó el límite de envío de correos de Supabase) y el disparador le asignó el rol al crearla. Falta invitar a picadof202@gmail.com. El flujo completo de invitación por correo con el disparador corregido no se ha vuelto a probar: comprobar el rol al invitar a picadof202.
 - Los enlaces de los correos vuelven a la Site URL o a `/admin/definir-clave`; el sitio lleva a esa página en ambos casos (`AuthCallbackRedirect`).
 
@@ -295,28 +295,8 @@ Guía original (propuesta del 15-dic; **las cuentas y los registros los crea el 
 
 ### Plantillas de correo (Authentication → Email Templates)
 
-**Invite user.** Asunto: `Invitación al panel de Motorepuestos Canos`
+**Desde el 19-dic las plantillas viven en `supabase/templates/`** (`recovery.html` → Reset password, `invite.html` → Invite user; diseño y textos aprobados por el usuario el 19-dic): HTML para correo con tablas y estilos en línea, logo PNG del dominio (`public/correo/`), botón rojo, enlace en texto, plazo, aviso de seguridad, pie y modo oscuro. Asuntos, variables (`ConfirmationURL`, `Email`, `Data.display_name`) y pasos para pegarlas: `supabase/templates/README.md`. Supabase no admite versión de texto plano. Las demás plantillas no se usan y quedan como están.
 
-```html
-<h2>Te invitamos al panel de administración</h2>
-<p>
-  Hola. Te invitaron a administrar el catálogo de Motorepuestos Canos con la cuenta {{ .Email }}.
-</p>
-<p><a href="{{ .ConfirmationURL }}">Aceptar la invitación y crear mi contraseña</a></p>
-<p>El enlace funciona una sola vez y vence pronto. Si no esperabas este correo, ignóralo.</p>
-```
+**Estado:** _pendiente de pegar en el dashboard_ (después de publicar los logos en el dominio) y de la prueba real: invitar desde Accesos a un empleado «Prueba correo» con el alias `+prueba` del administrador (retirarlo al terminar) y pedir la recuperación de la cuenta de administrador; revisar en Gmail web y app, claro y oscuro, que el logo cargue, que el botón abra `/admin/definir-clave` y que «Mostrar original» diga SPF, DKIM y DMARC: PASS.
 
-**Reset password.** Asunto: `Restablece tu contraseña · Motorepuestos Canos`
-
-```html
-<h2>Restablece tu contraseña</h2>
-<p>
-  Recibimos una solicitud para cambiar la contraseña de {{ .Email }} en el panel de Motorepuestos
-  Canos.
-</p>
-<p><a href="{{ .ConfirmationURL }}">Definir una contraseña nueva</a></p>
-<p>
-  El enlace funciona una sola vez y vence pronto. Si no lo pediste, ignora este correo: tu
-  contraseña no cambia.
-</p>
-```
+Plantillas anteriores (hasta el 19-dic), por si hay que volver: asuntos `Invitación al panel de Motorepuestos Canos` y `Restablece tu contraseña · Motorepuestos Canos`, HTML sin estilos con `{{ .Email }}` y un enlace a `{{ .ConfirmationURL }}` (están en el historial de Git de este archivo).

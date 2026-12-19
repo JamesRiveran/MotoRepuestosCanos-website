@@ -1,5 +1,5 @@
 -- Reversa de 20261219044757_iva_por_producto.sql (IVA por producto, v2.15). Si ya se aplicó la
--- migración 2, revertirla primero (20261219044758_iva_por_producto_limpieza.sql).
+-- migración 2, revertirla primero (20261219052957_iva_por_producto_limpieza.sql).
 --
 -- price vuelve a ser una columna normal con el precio final **del momento de la reversa**: el cliente
 -- no ve ningún cambio de precio. Se pierden el precio sin IVA y las tarifas marcadas a mano (los
