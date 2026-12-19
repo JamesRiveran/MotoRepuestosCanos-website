@@ -85,7 +85,7 @@ test('buscar → agregar → modificar → revalidar → WhatsApp', async ({ pag
   expect(text).toContain(`1. ${product.name}`);
   expect(text).toContain(`SKU: ${line!.sku}`);
   expect(text).toContain('Cantidad: 2');
-  expect(text).toMatch(/Precio unitario: ₡[d.]+ ((IVA incluido|exento de IVA))/);
+  expect(text).toMatch(/Precio unitario: ₡[\d.]+ \((IVA incluido|exento de IVA)\)/);
   expect(text).toContain('Total estimado: ₡');
   expect(text).toContain('¿Podrían confirmarme la disponibilidad de estos productos?');
   expect(text).not.toContain(GHOST.name);

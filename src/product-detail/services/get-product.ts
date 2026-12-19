@@ -45,7 +45,11 @@ export async function getProduct(id: string): Promise<ProductDetail | null> {
     .maybeSingle();
 
   if (error) throw new Error(`No se pudo consultar el producto: ${error.message}`);
-  return data ? toProductDetail(data) : null;
+  if (!data) return null;
+  // price es generada en la base y sus tipos la declaran nullable; nunca llega nula.
+  if (!isProductRow(data, id))
+    throw new Error('No se pudo consultar el producto: datos incompletos.');
+  return toProductDetail(data);
 }
 
 function isProductRow(value: unknown, id: string): value is ProductRow {

@@ -108,4 +108,9 @@ describe('getProduct', () => {
     mockClient({ data: null, error: { message: 'sin conexión' } });
     await expect(getProduct(ID)).rejects.toThrow('No se pudo consultar el producto: sin conexión');
   });
+
+  it('si la fila llega sin precio final, informa un error en vez de mostrar ₡0', async () => {
+    mockClient({ data: { ...row, price: null }, error: null });
+    await expect(getProduct(ID)).rejects.toThrow('datos incompletos');
+  });
 });

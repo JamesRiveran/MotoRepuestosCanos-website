@@ -1,47 +1,91 @@
--- Reversa de 20261219000100_iva_por_producto.sql (IVA por producto, v2.15). Si ya se aplicó la
--- migración 2, revertirla primero (20261219000200_iva_por_producto_limpieza.sql).
+-- IVA por producto (requerimientos v2.15, aprobado el 18 de diciembre de 2026), migración 1 de 2.
+-- Reemplaza la decisión de la v2.6 (todos los precios con IVA incluido, sin tarifa por artículo).
 --
--- price vuelve a ser una columna normal con el precio final **del momento de la reversa**: el cliente
--- no ve ningún cambio de precio. Se pierden el precio sin IVA y las tarifas marcadas a mano (los
--- exentos vuelven a decir «IVA incluido» con el mismo precio). El respaldo
--- private.precios_respaldo_v2_15 no se toca (se borra solo con aprobación).
--- Diferencia con el estado anterior: price queda como última columna de products; admin_products se
--- reescribe con ese orden.
+-- - base_price: precio sin IVA, con 4 decimales (como el Excel). Lo escribe el panel.
+-- - tax_rate: tarifa de IVA en %, de 0 a 100 con hasta 2 decimales; 0 = exento. Por omisión 13.
+-- - price: sigue siendo el precio final en colones que leen el catálogo, la búsqueda, la ficha, el
+--   carrito y la revalidación, pero ahora la calcula la base: round(base_price × (1 + tax_rate/100))
+--   a colones enteros (columna generada). Nadie la escribe.
+--
+-- Conversión de los productos existentes: base_price = round(price / 1,13; 4) y tarifa 13. Antes de
+-- terminar se compara cada precio final con el respaldo; si cambia uno solo, la migración falla y no
+-- se aplica nada.
+--
+-- Compatible con el sitio publicado mientras se despliega el nuevo: price conserva nombre y valores,
+-- search_products solo agrega una columna y la firma anterior de admin_save_product (p_price, el
+-- precio final) queda como puente: convierte a precio sin IVA con la tarifa del producto. La
+-- migración 2 (…_iva_por_producto_limpieza) quita ese puente después de publicar.
+-- Reversa: supabase/rollback/20261219044757_iva_por_producto.sql
 
+-- Nadie escribe productos mientras se toma el respaldo y se convierte.
 lock table public.products in access exclusive mode;
 
--- 1) Puentes y funciones nuevas fuera.
-drop function if exists public.admin_save_product(uuid, text, text, text, numeric, numeric,
-  numeric, boolean, text, text[], text, uuid[], text[]);
-drop function if exists public.admin_save_product(uuid, text, text, text, numeric, numeric,
-  boolean, text, text[], text, uuid[], text[]);
+-- 1) Respaldo de los precios finales de hoy. Se conserva hasta que el usuario apruebe borrarlo.
+create table private.precios_respaldo_v2_15 (
+  id uuid primary key,
+  price numeric(12, 2) not null,
+  respaldado_el timestamptz not null default now()
+);
+comment on table private.precios_respaldo_v2_15 is
+  'Precios finales antes de la v2.15 (IVA por producto). Borrar solo con aprobación del usuario.';
+revoke all on private.precios_respaldo_v2_15 from public;
+insert into private.precios_respaldo_v2_15 (id, price) select id, price from public.products;
 
--- 2) price normal con el precio final de hoy, sin marcar los productos como modificados.
-alter table public.products add column price_reversa numeric(12, 2);
+-- 2) Columnas nuevas y conversión. La conversión no debe marcar los productos como modificados.
+alter table public.products
+  add column base_price numeric(14, 4),
+  add column tax_rate numeric(5, 2) not null default 13
+    constraint products_tax_rate_check check (tax_rate between 0 and 100);
+
 alter table public.products disable trigger trg_products_updated;
-update public.products set price_reversa = price;
+update public.products set base_price = round(price / 1.13, 4);
 alter table public.products enable trigger trg_products_updated;
 
-alter table public.products drop column price;
-alter table public.products drop column base_price;
-alter table public.products drop column tax_rate;
-alter table public.products rename column price_reversa to price;
 alter table public.products
-  alter column price set not null,
+  alter column base_price set not null,
+  add constraint products_base_price_check check (base_price > 0);
+
+-- 3) price pasa a ser generada. Al borrarla se van su índice, su restricción y sus permisos por
+--    columna; se recrean abajo.
+alter table public.products drop column price;
+alter table public.products
+  add column price numeric(12, 2) generated always as (round(base_price * (1 + tax_rate / 100))) stored,
   add constraint products_price_check check (price > 0);
 create index idx_products_price on public.products (price);
-comment on column public.products.price is 'Colones, IVA incluido';
 
-grant select (price) on public.products to anon, authenticated;
+comment on column public.products.base_price is 'Precio sin IVA en colones (4 decimales). Lo escribe el panel';
+comment on column public.products.tax_rate is 'Tarifa de IVA en % (0 a 100, 0 = exento). Por omisión 13';
+comment on column public.products.price is
+  'Precio final en colones enteros: round(base_price × (1 + tax_rate/100)). Lo calcula la base';
 
--- 3) search_products sin tax_rate (como en 20261205030636_quitar_tax_rate.sql).
+-- 4) Verificación: ningún precio final cambia.
+do $$
+declare
+  v_changed int;
+begin
+  select count(*) into v_changed
+    from public.products p
+    full join private.precios_respaldo_v2_15 b on b.id = p.id
+   where p.price is distinct from b.price;
+  if v_changed > 0 then
+    raise exception 'La conversión cambiaría el precio final de % productos; no se aplica nada.', v_changed;
+  end if;
+end $$;
+
+-- 5) Permisos por columna. El visitante lee el precio final y la tarifa (para «IVA incluido» o
+--    «Exento de IVA»), nunca el precio sin IVA. Con sesión también se lee base_price (el formulario).
+--    stock y stock_status siguen sin permiso.
+grant select (price, tax_rate) on public.products to anon;
+grant select (price, tax_rate, base_price) on public.products to authenticated;
+
+-- 6) Búsqueda del catálogo: devuelve también tax_rate. Mismos parámetros, lógica y permisos.
 drop function public.search_products(text, text, text[], text[], text[]);
 
 create function public.search_products(
   q text default null, category_slug text default null,
   filter_sizes text[] default null, filter_colors text[] default null,
   filter_tags text[] default null)
-returns table (id uuid, sku text, name text, description text, price numeric,
+returns table (id uuid, sku text, name text, description text, price numeric, tax_rate numeric,
                image_path text, size text, colors text[],
                created_at timestamptz, updated_at timestamptz)
 language sql stable set search_path = '' as $$
@@ -55,7 +99,7 @@ language sql stable set search_path = '' as $$
     union
     select ch.id from public.categories ch join cat on ch.parent_id = cat.id
   )
-  select p.id, p.sku, p.name, p.description, p.price, p.image_path, p.size, p.colors,
+  select p.id, p.sku, p.name, p.description, p.price, p.tax_rate, p.image_path, p.size, p.colors,
          p.created_at, p.updated_at
   from public.products p, term
   where p.is_active
@@ -80,7 +124,8 @@ $$;
 revoke execute on function public.search_products(text, text, text[], text[], text[]) from public;
 grant execute on function public.search_products(text, text, text[], text[], text[]) to anon, authenticated;
 
--- 4) admin_products con el orden de columnas actual (price al final).
+-- 7) Listado del panel: las columnas cambiaron de orden (price quedó al final), así que la función
+--    se reescribe con el orden nuevo. Mismos permisos y la misma regla de existencias.
 create or replace function public.admin_products(category_ids uuid[] default null)
 returns setof public.products
 language plpgsql stable security definer set search_path = '' as $$
@@ -96,14 +141,16 @@ begin
            case when v_stock then p.stock end::numeric(12, 3),
            p.image_path, p.is_active, p.created_at, p.updated_at, p.size, p.colors,
            case when v_stock then p.stock_status end::text,
-           p.price
+           p.base_price, p.tax_rate, p.price
       from public.products p
      where category_ids is null
         or exists (select 1 from public.product_categories pc
                     where pc.product_id = p.id and pc.category_id = any (category_ids));
 end $$;
 
--- 5) Disparador de columnas con price (como en la migración 21).
+-- 8) Qué columnas puede cambiar un empleado: el precio sin IVA y la tarifa exigen
+--    «productos.editar», como antes el precio. price no se revisa: es generada (en un disparador
+--    BEFORE todavía no tiene su valor nuevo) y solo cambia si cambian base_price o tax_rate.
 create or replace function private.guard_product_changes()
 returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -138,20 +185,23 @@ begin
   if new.stock is distinct from old.stock and not public.has_permission('existencias.ver') then
     raise exception 'No tienes permiso para cambiar existencias.' using errcode = '42501';
   end if;
-  if (new.id, new.sku, new.name, new.description, new.price, new.size, new.colors, new.created_at)
+  if (new.id, new.sku, new.name, new.description, new.base_price, new.tax_rate, new.size,
+      new.colors, new.created_at)
        is distinct from
-     (old.id, old.sku, old.name, old.description, old.price, old.size, old.colors, old.created_at)
+     (old.id, old.sku, old.name, old.description, old.base_price, old.tax_rate, old.size,
+      old.colors, old.created_at)
      and not public.has_permission('productos.editar') then
     raise exception 'No tienes permiso para editar productos.' using errcode = '42501';
   end if;
   return new;
 end $$;
 
--- 6) admin_save_product con precio final (como en la migración 21).
+-- 9) Guardar desde el formulario con precio sin IVA y tarifa (solo con «productos.editar»; sin él
+--    se conservan). Lo demás, igual que en la migración 21 (D1 a D3).
 create function public.admin_save_product(
-  p_id uuid, p_sku text, p_name text, p_description text, p_price numeric, p_stock numeric,
-  p_is_active boolean, p_size text, p_colors text[], p_image_path text, p_category_ids uuid[],
-  p_tag_names text[])
+  p_id uuid, p_sku text, p_name text, p_description text, p_base_price numeric, p_tax_rate numeric,
+  p_stock numeric, p_is_active boolean, p_size text, p_colors text[], p_image_path text,
+  p_category_ids uuid[], p_tag_names text[])
 returns uuid
 language plpgsql set search_path = '' as $$
 declare
@@ -172,13 +222,15 @@ begin
      set sku = case when v_edit then trim(p_sku) else p.sku end,
          name = case when v_edit then trim(p_name) else p.name end,
          description = case when v_edit then nullif(trim(p_description), '') else p.description end,
-         price = case when v_edit then p_price else p.price end,
+         base_price = case when v_edit then p_base_price else p.base_price end,
+         tax_rate = case when v_edit then p_tax_rate else p.tax_rate end,
          is_active = case when v_publish then p_is_active else p.is_active end,
          size = case when v_edit then nullif(trim(p_size), '') else p.size end,
          colors = case when v_edit then coalesce(p_colors, '{}') else p.colors end,
          image_path = case when v_photo then nullif(trim(p_image_path), '') else p.image_path end
    where p.id = p_id;
   if found then
+    -- Aparte: leer p.stock en el SET exigiría el permiso de columna que nadie del panel tiene.
     if v_stock then
       update public.products set stock = p_stock where id = p_id;
     end if;
@@ -186,10 +238,10 @@ begin
     if not v_edit then
       raise exception 'No tienes permiso para crear productos.' using errcode = '42501';
     end if;
-    insert into public.products (id, sku, name, description, price, stock, is_active, size, colors,
-                                 image_path)
-    values (p_id, trim(p_sku), trim(p_name), nullif(trim(p_description), ''), p_price,
-            case when v_stock then p_stock else 0 end,
+    insert into public.products (id, sku, name, description, base_price, tax_rate, stock, is_active,
+                                 size, colors, image_path)
+    values (p_id, trim(p_sku), trim(p_name), nullif(trim(p_description), ''), p_base_price,
+            p_tax_rate, case when v_stock then p_stock else 0 end,
             v_publish and p_is_active, nullif(trim(p_size), ''), coalesce(p_colors, '{}'),
             case when v_photo then nullif(trim(p_image_path), '') end);
   end if;
@@ -202,6 +254,7 @@ begin
   insert into public.product_categories (product_id, category_id)
   select p_id, c from (select distinct unnest(p_category_ids) as c) x;
 
+  -- Sin repetir (sin distinguir mayúsculas); se conserva como se escribió la primera vez.
   select coalesce(array_agg(t order by ord), '{}') into v_tags
     from (select distinct on (lower(trim(x))) trim(x) as t, ord
             from unnest(coalesce(p_tag_names, '{}')) with ordinality as u(x, ord)
@@ -216,6 +269,23 @@ begin
 end $$;
 
 revoke execute on function public.admin_save_product(uuid, text, text, text, numeric, numeric,
-  boolean, text, text[], text, uuid[], text[]) from public, anon;
+  numeric, boolean, text, text[], text, uuid[], text[]) from public, anon;
 grant execute on function public.admin_save_product(uuid, text, text, text, numeric, numeric,
-  boolean, text, text[], text, uuid[], text[]) to authenticated;
+  numeric, boolean, text, text[], text, uuid[], text[]) to authenticated;
+
+-- 10) Puente para el panel publicado hasta que se despliegue el nuevo: la firma anterior recibe el
+--     precio final y lo convierte a precio sin IVA con la tarifa del producto (13 si es nuevo).
+--     Lo quita la migración 2.
+create or replace function public.admin_save_product(
+  p_id uuid, p_sku text, p_name text, p_description text, p_price numeric, p_stock numeric,
+  p_is_active boolean, p_size text, p_colors text[], p_image_path text, p_category_ids uuid[],
+  p_tag_names text[])
+returns uuid
+language plpgsql set search_path = '' as $$
+declare
+  v_rate numeric := coalesce((select p.tax_rate from public.products p where p.id = p_id), 13);
+begin
+  return public.admin_save_product(
+    p_id, p_sku, p_name, p_description, round(p_price / (1 + v_rate / 100), 4), v_rate, p_stock,
+    p_is_active, p_size, p_colors, p_image_path, p_category_ids, p_tag_names);
+end $$;

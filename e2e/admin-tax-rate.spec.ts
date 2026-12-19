@@ -81,7 +81,7 @@ test('panel: tarifa 0 (exento) → catálogo, ficha, carrito y WhatsApp → tari
 
   await visitor.goto('/carrito');
   await expect(visitor.getByRole('main')).toContainText('₡1.000 c/u · Exento de IVA');
-  await expect(visitor.getByText('Precios finales')).toBeVisible();
+  await expect(visitor.getByText('Precios finales', { exact: true })).toBeVisible();
   await visitor.getByRole('button', { name: /^Consultar disponibilidad/ }).click();
   let conditions = visitor.getByRole('dialog', { name: 'Antes de continuar' });
   let text = whatsappText(
