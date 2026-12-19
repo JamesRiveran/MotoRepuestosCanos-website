@@ -14,6 +14,7 @@ const bujia: CartLine = {
   sku: '10458',
   name: 'Bujía NGK CR7HSA',
   price: 2475,
+  taxRate: 13,
   imageUrl: null,
   quantity: 2,
 };
@@ -22,6 +23,7 @@ const cable: CartLine = {
   sku: '10811',
   name: 'Cable de acelerador',
   price: 1975,
+  taxRate: 13,
   imageUrl: null,
   quantity: 1,
 };
@@ -30,6 +32,7 @@ const asCurrent = (line: CartLine, price = line.price) => ({
   sku: line.sku,
   name: line.name,
   price,
+  taxRate: 13,
 });
 
 /** Carga el carrito como si viniera de otra pestaña (el store se vuelve a leer de localStorage). */
@@ -75,7 +78,7 @@ describe('consulta por WhatsApp desde el carrito', () => {
     expect(link).toHaveAttribute('target', '_blank');
     const text = whatsappText(link);
     expect(text).toContain('1. Bujía NGK CR7HSA\n   SKU: 10458\n   Cantidad: 2');
-    expect(text).toContain('Total estimado (IVA incluido): ₡6.925');
+    expect(text).toContain('Total estimado: ₡6.925');
 
     link.addEventListener('click', (event) => event.preventDefault());
     await userEvent.click(link);
@@ -102,6 +105,24 @@ describe('consulta por WhatsApp desde el carrito', () => {
     expect(
       whatsappText(within(conditions).getByRole('link', { name: 'Abrir WhatsApp' })),
     ).toContain('Precio unitario: ₡2.150');
+  });
+
+  it('pasó a exento con el mismo precio: lo explica y el mensaje lo indica (v2.15)', async () => {
+    vi.mocked(getCurrentProducts).mockResolvedValue([
+      asCurrent(bujia),
+      { ...asCurrent(cable), taxRate: 0 },
+    ]);
+    await renderCart([bujia, cable]);
+    await consult();
+
+    const dialog = await screen.findByRole('dialog', { name: 'Actualizamos tu carrito' });
+    expect(dialog).toHaveTextContent('Ahora es exento de IVA; el precio sigue en ₡1.975');
+    expect(savedLines()[1]?.taxRate).toBe(0);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+    const conditions = screen.getByRole('dialog', { name: 'Antes de continuar' });
+    expect(
+      whatsappText(within(conditions).getByRole('link', { name: 'Abrir WhatsApp' })),
+    ).toContain('Precio unitario: ₡1.975 (exento de IVA)');
   });
 
   it('producto retirado por el administrador: se quita y se informa', async () => {

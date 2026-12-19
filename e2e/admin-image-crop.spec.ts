@@ -57,7 +57,7 @@ async function newProductWithZonedPhoto(page: Page, sku: string) {
   await expect(page.getByRole('heading', { level: 1, name: 'Nuevo producto' })).toBeVisible();
   await page.getByLabel('SKU').fill(sku);
   await page.getByLabel('Nombre').fill(`Producto de prueba E2E foto ${sku}`);
-  await page.getByLabel('Precio final (₡, IVA incluido)').fill('1234');
+  await page.getByLabel('Precio sin IVA (₡)').fill('1234');
   await page.getByLabel('Stock').fill('1');
   await page.getByPlaceholder(/Buscar categoría para agregar/).fill('frenos');
   await page

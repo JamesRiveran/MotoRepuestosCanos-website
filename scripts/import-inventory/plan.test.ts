@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { parseInventory, type InventoryItem } from './inventory.ts';
-import { finalPrice, planProduct } from './plan.ts';
+import { planProduct, roundBasePrice } from './plan.ts';
 import { buildReport, findIssues } from './report.ts';
 import type { Cell } from './xlsx.ts';
 
@@ -65,9 +65,10 @@ describe('parseInventory', () => {
 });
 
 describe('planProduct', () => {
-  it('precio final = precio de venta 1 × 1,13 redondeado a colones, para todos', () => {
-    expect(finalPrice(15907.0796)).toBe(17975);
-    expect(finalPrice(840.708)).toBe(950);
+  it('precio sin IVA = precio de venta 1 con 4 decimales; el precio final lo calcula la base (v2.15)', () => {
+    expect(roundBasePrice(15907.0796)).toBe(15907.0796);
+    expect(roundBasePrice(840.708)).toBe(840.708);
+    expect(roundBasePrice(2190.265512)).toBe(2190.2655);
   });
 
   it('todo entra oculto, con el stock tal cual y sin talla ni colores fuera de cascos', () => {
@@ -75,7 +76,7 @@ describe('planProduct', () => {
     expect(p).toEqual({
       sku: '10001',
       name: 'Guante LS2 Dart 2 negro talla XXL',
-      price: 2475,
+      basePrice: 2190.2655,
       stock: -1.5,
       categorySlug: 'equipo-del-motociclista--guantes',
       size: null,
@@ -132,7 +133,7 @@ describe('reporte', () => {
     const summary = sheets[0]!.rows;
     expect(summary).toContainEqual(['Artículos que se cargarían', 6]);
     expect(summary).toContainEqual(['SKU repetidos (códigos distintos)', 1]);
-    expect(sheets[4]!.rows).toEqual([['B', 'Bujía NGK CR7HSA', 4, 200, 100, 113, -100]]);
+    expect(sheets[4]!.rows).toEqual([['B', 'Bujía NGK CR7HSA', 4, 200, 100, -100]]);
   });
 
   it('agrega la hoja de filas rechazadas solo si hay', () => {

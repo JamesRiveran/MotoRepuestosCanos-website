@@ -19,7 +19,7 @@ export function CartSummary({ countLabel, total, children }: CartSummaryProps) {
       </h2>
       <div className={styles.row}>
         <span>{countLabel}</span>
-        <span>IVA incluido</span>
+        <span>Precios finales</span>
       </div>
       <div className={styles.totalRow}>
         <span className={styles.totalLabel}>Total estimado</span>

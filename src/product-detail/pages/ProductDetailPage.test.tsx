@@ -37,6 +37,7 @@ const bujia: ProductDetail = {
   sku: '10458',
   name: 'Bujía NGK CR7HSA',
   price: 2475,
+  taxRate: 13,
   description: 'Bujía de encendido NGK, referencia CR7HSA.',
   imageUrl: null,
   size: null,
@@ -52,6 +53,13 @@ describe('ProductDetailPage', () => {
   beforeEach(() => {
     vi.mocked(getProduct).mockReset();
     window.localStorage.clear();
+  });
+
+  it('un producto exento dice «Exento de IVA» (v2.15)', async () => {
+    vi.mocked(getProduct).mockResolvedValue({ ...bujia, taxRate: 0 });
+    renderAt();
+    expect(await screen.findByText('Exento de IVA')).toBeInTheDocument();
+    expect(screen.queryByText('IVA incluido')).not.toBeInTheDocument();
   });
 
   it('muestra los datos del producto, sus categorías y etiquetas', async () => {
@@ -112,6 +120,7 @@ describe('ProductDetailPage', () => {
         sku: '10458',
         name: bujia.name,
         price: 2475,
+        taxRate: 13,
         imageUrl: null,
         quantity: 2,
       },

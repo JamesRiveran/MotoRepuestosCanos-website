@@ -2,21 +2,24 @@
  * Qué hace la carga con cada artículo frente a lo que ya está en la base (requerimientos v2.7,
  * sección 21, puntos 11 y 16):
  * - SKU repetido en el Excel → se excluye (se agrega cuando el cliente entregue los códigos nuevos).
- * - SKU que ya existe una sola vez en la base → solo se actualizan precio y stock; nunca la visibilidad,
- *   el nombre, las categorías, las etiquetas ni la foto.
+ * - SKU que ya existe una sola vez en la base → solo se actualizan el precio sin IVA y el stock; nunca
+ *   la tarifa de IVA (v2.15), la visibilidad, el nombre, las categorías, las etiquetas ni la foto.
  * - SKU repetido en la base → no se toca y se lista para revisión.
- * - El resto → producto nuevo, oculto.
+ * - El resto → producto nuevo, oculto y con tarifa 13 (v2.15).
  */
-import type { PlannedItem, ProductToImport } from './plan.ts';
+import { DEFAULT_TAX_RATE, type PlannedItem, type ProductToImport } from './plan.ts';
 
-export type ExistingProduct = { id: string; sku: string; price: number; stock: number };
+export type ExistingProduct = { id: string; sku: string; basePrice: number; stock: number };
+
+/** Lo que la carga cambia en un producto existente: precio sin IVA y stock. */
+export type BasePriceStock = { basePrice: number; stock: number };
 
 export type Insert = { id: string; planned: PlannedItem };
 export type Update = {
   id: string;
   planned: PlannedItem;
-  before: { price: number; stock: number };
-  after: { price: number; stock: number };
+  before: BasePriceStock;
+  after: BasePriceStock;
 };
 
 export type LoadPlan = {
@@ -30,7 +33,7 @@ export type LoadPlan = {
 };
 
 export const hasChanges = (u: Update) =>
-  u.before.price !== u.after.price || u.before.stock !== u.after.stock;
+  u.before.basePrice !== u.after.basePrice || u.before.stock !== u.after.stock;
 
 /** `newId` se inyecta para poder probar; en la carga real es `crypto.randomUUID`. */
 export function buildLoadPlan(
@@ -53,8 +56,8 @@ export function buildLoadPlan(
       plan.updates.push({
         id: current.id,
         planned: p,
-        before: { price: current.price, stock: current.stock },
-        after: { price: p.product.price, stock: p.product.stock },
+        before: { basePrice: current.basePrice, stock: current.stock },
+        after: { basePrice: p.product.basePrice, stock: p.product.stock },
       });
     } else plan.inserts.push({ id: newId(), planned: p });
   }
@@ -67,7 +70,8 @@ export function toProductRow(id: string, product: ProductToImport) {
     id,
     sku: product.sku,
     name: product.name,
-    price: product.price,
+    base_price: product.basePrice,
+    tax_rate: DEFAULT_TAX_RATE,
     stock: product.stock,
     is_active: product.isActive,
     size: product.size,

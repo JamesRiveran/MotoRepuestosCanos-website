@@ -1,6 +1,7 @@
 /**
  * Reporte para el negocio: resumen y una hoja por tipo de revisión (plan de desarrollo, fase 8,
- * tareas 3 y 6). Nada se corrige: solo se lista. No clasifica por IVA (requerimientos v2.6).
+ * tareas 3 y 6). Nada se corrige: solo se lista. Los productos nuevos entran con tarifa 13 y los
+ * existentes conservan la suya (requerimientos v2.15).
  */
 import { categoryPath } from './categories.ts';
 import { OTHER_PARTS } from './classify.ts';
@@ -44,7 +45,7 @@ const SKU: Column = { header: 'SKU', width: 10 };
 const NAME: Column = { header: 'Nombre', width: 60 };
 const ROW: Column = { header: 'Fila en el Excel', width: 9, format: 'integer' };
 const STOCK: Column = { header: 'Cantidad actual', width: 11, format: 'decimal' };
-const PRICE: Column = { header: 'Precio final IVA incl. (₡)', width: 16, format: 'colones' };
+const PRICE: Column = { header: 'Precio sin IVA (₡)', width: 16, format: 'decimal' };
 const CATEGORY: Column = { header: 'Categoría asignada', width: 50 };
 
 const pathText = (slug: string) => categoryPath(slug).join(' › ');
@@ -113,7 +114,7 @@ function summarySheet(
     [],
     ['Notas', ''],
     [
-      '• Precio final = Precio Venta 1 × 1,13, redondeado a colones (IVA incluido en todos los artículos).',
+      '• Precio sin IVA = Precio Venta 1. Los nuevos entran con tarifa 13 %; los existentes conservan su tarifa. El precio final lo calcula la base.',
       '',
     ],
     ['• El costo solo aparece en este reporte; nunca se carga en la página.', ''],
@@ -149,7 +150,7 @@ export function buildReport(
     {
       name: 'SKU repetidos',
       columns: [SKU, NAME, ROW, STOCK, PRICE],
-      rows: f.duplicateSkus.map((p) => [...base(p), p.product.stock, p.product.price]),
+      rows: f.duplicateSkus.map((p) => [...base(p), p.product.stock, p.product.basePrice]),
     },
     {
       name: 'Stock negativo',
@@ -169,14 +170,12 @@ export function buildReport(
         ROW,
         { header: 'Costo (₡)', width: 14, format: 'colones' },
         { header: 'Precio Venta 1 sin IVA (₡)', width: 16, format: 'colones' },
-        PRICE,
         { header: 'Diferencia venta − costo (₡)', width: 16, format: 'colones' },
       ],
       rows: f.belowCost.map((p) => [
         ...base(p),
         p.item.cost,
         p.item.salePrice,
-        p.product.price,
         Math.round((p.item.salePrice - (p.item.cost ?? 0)) * 100) / 100,
       ]),
     },
@@ -190,7 +189,7 @@ export function buildReport(
         PRICE,
         { header: 'Categoría correcta (a llenar)', width: 40 },
       ],
-      rows: f.otherParts.map((p) => [...base(p), p.product.stock, p.product.price, '']),
+      rows: f.otherParts.map((p) => [...base(p), p.product.stock, p.product.basePrice, '']),
     },
     {
       name: 'Cascos sin tipo',
@@ -225,7 +224,7 @@ export function buildReport(
         ...base(p),
         pathText(p.product.categorySlug),
         p.product.stock,
-        p.product.price,
+        p.product.basePrice,
         p.product.size,
         p.product.colors.join(', '),
       ]),
@@ -252,13 +251,13 @@ function loadSheets(load: LoadPlan): Sheet[] {
         ...load.excluded.map((p) => [
           ...base(p),
           p.product.stock,
-          p.product.price,
+          p.product.basePrice,
           'SKU repetido en el Excel',
         ]),
         ...load.conflicts.map((p) => [
           ...base(p),
           p.product.stock,
-          p.product.price,
+          p.product.basePrice,
           'SKU repetido en la base',
         ]),
       ],
@@ -269,15 +268,15 @@ function loadSheets(load: LoadPlan): Sheet[] {
         SKU,
         { header: 'Nombre en el Excel', width: 60 },
         ROW,
-        { header: 'Precio antes (₡)', width: 14, format: 'colones' },
-        { header: 'Precio después (₡)', width: 14, format: 'colones' },
+        { header: 'Precio sin IVA antes (₡)', width: 14, format: 'decimal' },
+        { header: 'Precio sin IVA después (₡)', width: 14, format: 'decimal' },
         { header: 'Stock antes', width: 11, format: 'decimal' },
         { header: 'Stock después', width: 11, format: 'decimal' },
       ],
       rows: load.updates.map((u) => [
         ...base(u.planned),
-        u.before.price,
-        u.after.price,
+        u.before.basePrice,
+        u.after.basePrice,
         u.before.stock,
         u.after.stock,
       ]),

@@ -4,7 +4,12 @@ export type AdminProduct = {
   sku: string;
   name: string;
   description: string | null;
+  /** Precio final (lo calcula la base: round(basePrice × (1 + taxRate / 100))). */
   price: number;
+  /** Precio sin IVA en colones, hasta 4 decimales (v2.15). */
+  basePrice: number;
+  /** Tarifa de IVA en %, de 0 a 100 (0 = exento). */
+  taxRate: number;
   /** null si quien mira no tiene «Ver existencias» (la base no lo entrega). */
   stock: number | null;
   isActive: boolean;

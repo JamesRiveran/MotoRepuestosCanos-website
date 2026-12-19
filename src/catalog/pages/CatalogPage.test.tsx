@@ -17,6 +17,7 @@ const product = (overrides: Partial<CatalogProduct>): CatalogProduct => ({
   sku: '21461',
   name: 'Batería de gel YTX4L-BS HYT',
   price: 10975,
+  taxRate: 13,
   imageUrl: null,
   size: null,
   colors: [],
@@ -51,8 +52,9 @@ beforeEach(() => {
         sku: '10455',
         name: 'Bujía NGK BPR6ES',
         price: 2385,
+        taxRate: 13,
       }),
-      product({ id: 'p3', sku: '99', name: 'Kit negativo' }),
+      product({ id: 'p3', sku: '99', name: 'Kit negativo', taxRate: 0 }),
     ],
   });
 });
@@ -71,6 +73,13 @@ describe('CatalogPage', () => {
     expect(screen.getByText('₡2.385')).toBeInTheDocument();
     expect(screen.queryByText(/existencias|agotado|disponib/i)).not.toBeInTheDocument();
     expect(screen.getAllByText('Foto próximamente')).toHaveLength(3);
+  });
+
+  it('la tarjeta indica solo los exentos; los demás muestran solo el precio (v2.15)', async () => {
+    renderAt('/productos');
+    await screen.findByRole('link', { name: 'Kit negativo' });
+    expect(screen.getAllByText('Exento de IVA')).toHaveLength(1);
+    expect(screen.queryByText('IVA incluido')).not.toBeInTheDocument();
   });
 
   it('lee los filtros de la URL y los envía a la búsqueda', async () => {

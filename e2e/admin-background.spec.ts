@@ -55,7 +55,7 @@ test('panel: quitar el fondo verde deja las esquinas transparentes y el producto
   await expect(page.getByRole('heading', { level: 1, name: 'Nuevo producto' })).toBeVisible();
   await page.getByLabel('SKU').fill(sku);
   await page.getByLabel('Nombre').fill(`Producto de prueba E2E fondo ${sku}`);
-  await page.getByLabel('Precio final (₡, IVA incluido)').fill('1234');
+  await page.getByLabel('Precio sin IVA (₡)').fill('1234');
   await page.getByLabel('Stock').fill('1');
   await page.getByPlaceholder(/Buscar categoría para agregar/).fill('frenos');
   await page

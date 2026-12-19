@@ -9,7 +9,7 @@ describe('consulta de la ficha', () => {
 
   it('arma los mismos filtros que la consulta del cliente: id y publicado', () => {
     expect(productDetailQuery('abc')).toBe(
-      'select=id,sku,name,price,description,image_path,size,colors,product_categories(categories(slug)),product_tags(tags(name))&id=eq.abc&is_active=eq.true',
+      'select=id,sku,name,price,tax_rate,description,image_path,size,colors,product_categories(categories(slug)),product_tags(tags(name))&id=eq.abc&is_active=eq.true',
     );
   });
 });

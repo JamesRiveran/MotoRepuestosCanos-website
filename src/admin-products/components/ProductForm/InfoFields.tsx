@@ -1,11 +1,12 @@
 import { type UseFormReturn } from 'react-hook-form';
 import { Input, Textarea } from '@/shared/ui';
-import { formatColones } from '@/shared/format';
+import { formatColones, taxLabel } from '@/shared/format';
 import {
   parseDecimal,
-  PRICE_DECIMALS,
+  previewFinalPrice,
   STOCK_DECIMALS,
   stockLevel,
+  TAX_RATE_DECIMALS,
   type ProductFormValues,
 } from '../../model';
 import styles from './ProductForm.module.css';
@@ -26,11 +27,15 @@ function stockHint(text: string): string {
   return 'Admite decimales y negativos. El cliente no lo ve.';
 }
 
-/** SKU, nombre, descripción, precio y stock. */
+/** SKU, nombre, descripción, precio sin IVA, tarifa de IVA (con el precio final en vivo) y stock. */
 export function InfoFields({ form, skuMatches, showStock = true }: InfoFieldsProps) {
   const { register, formState, watch } = form;
   const { errors } = formState;
-  const price = parseDecimal(watch('price'), PRICE_DECIMALS);
+  const finalPrice = previewFinalPrice({
+    basePrice: watch('basePrice'),
+    taxRate: watch('taxRate'),
+  });
+  const taxRate = parseDecimal(watch('taxRate'), TAX_RATE_DECIMALS);
   const skuWarning =
     skuMatches.length > 0
       ? `Este SKU ya lo usa${skuMatches.length > 1 ? 'n' : ''}: ${skuMatches.map((m) => m.name).join(', ')}. Puedes guardarlo igual; aparecerá en el aviso de SKU repetidos.`
@@ -63,17 +68,28 @@ export function InfoFields({ form, skuMatches, showStock = true }: InfoFieldsPro
       />
       <div className={styles.row}>
         <Input
-          label="Precio final (₡, IVA incluido)"
+          label="Precio sin IVA (₡)"
           required
           inputMode="decimal"
-          error={errors.price?.message}
-          hint={
-            price !== null && price > 0
-              ? `Se mostrará como ${formatColones(price)}`
-              : 'Precio que verá el cliente.'
-          }
-          {...register('price')}
+          error={errors.basePrice?.message}
+          {...register('basePrice')}
         />
+        <Input
+          label="Tarifa de IVA (%)"
+          required
+          inputMode="decimal"
+          error={errors.taxRate?.message}
+          hint="0 = exento"
+          {...register('taxRate')}
+        />
+      </div>
+      {/* Vista previa (v2.15, decisión A): lo que se guarda y ve el cliente lo calcula la base */}
+      <p className={styles.finalPrice} role="status">
+        {finalPrice !== null && finalPrice > 0 && taxRate !== null
+          ? `El cliente verá: ${formatColones(finalPrice)} · ${taxLabel(taxRate)}`
+          : ''}
+      </p>
+      <div className={styles.row}>
         {showStock && (
           <Input
             label="Stock"

@@ -20,6 +20,15 @@ export function migrateLegacyImageUrl(url: string, imagesBaseUrl?: string): stri
   return path ? `${imagesBaseUrl}${path}` : url;
 }
 
+/**
+ * Tarifa de las líneas guardadas antes de la v2.15, que no la traían: 13 %, la de todos los
+ * productos al publicar el cambio. La revalidación antes de WhatsApp trae la vigente.
+ */
+export const LEGACY_TAX_RATE = 13;
+
+const isValidTaxRate = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100;
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
@@ -29,16 +38,18 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  */
 function parseStoredLine(raw: unknown, imagesBaseUrl?: string): StoredLine | null {
   if (!isRecord(raw)) return null;
-  const { productId, sku, name, price, imageUrl, quantity } = raw;
+  const { productId, sku, name, price, taxRate, imageUrl, quantity } = raw;
   if (typeof productId !== 'string' || productId.length === 0) return null;
   if (typeof sku !== 'string' || typeof name !== 'string') return null;
   if (typeof price !== 'number' || !Number.isFinite(price) || price < 0) return null;
   if (typeof quantity !== 'number') return null;
+  if (taxRate !== undefined && !isValidTaxRate(taxRate)) return null;
   return {
     productId,
     sku,
     name,
     price,
+    taxRate: taxRate ?? LEGACY_TAX_RATE,
     imageUrl: typeof imageUrl === 'string' ? migrateLegacyImageUrl(imageUrl, imagesBaseUrl) : null,
     quantity,
   };

@@ -5,7 +5,7 @@ export function subtotal(line: Pick<CartLine, 'price' | 'quantity'>): number {
   return line.price * line.quantity;
 }
 
-/** RN-07: suma de los subtotales. El precio ya es final: nunca se calcula IVA aquí. */
+/** RN-07: suma de los subtotales. El precio ya es final (lo calcula la base): nunca se calcula IVA aquí. */
 export function total(lines: readonly CartLine[]): number {
   return lines.reduce((sum, line) => sum + subtotal(line), 0);
 }

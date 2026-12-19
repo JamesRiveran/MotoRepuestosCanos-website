@@ -3,7 +3,7 @@ import type { AdminListParams } from '../model';
 
 /** Columnas del producto en el panel, con categorías y etiquetas. */
 export const ADMIN_PRODUCT_COLUMNS =
-  'id, sku, name, description, price, stock, is_active, image_path, size, colors, updated_at, ' +
+  'id, sku, name, description, base_price, tax_rate, price, stock, is_active, image_path, size, colors, updated_at, ' +
   'product_categories(categories(id, slug, name)), product_tags(tags(name))';
 
 /** Evita que el texto buscado rompa la sintaxis de los filtros de PostgREST. */

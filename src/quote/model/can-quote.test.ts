@@ -7,6 +7,7 @@ const line = (quantity: number): CartLine => ({
   sku: 'A',
   name: 'A',
   price: 100,
+  taxRate: 13,
   imageUrl: null,
   quantity,
 });

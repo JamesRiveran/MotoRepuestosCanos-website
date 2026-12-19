@@ -8,6 +8,7 @@ const bujia: CartProduct = {
   sku: '10458',
   name: 'Bujía NGK CR7HSA',
   price: 2475,
+  taxRate: 13,
   imageUrl: null,
 };
 const filtro: CartProduct = {
@@ -16,6 +17,7 @@ const filtro: CartProduct = {
   sku: '20535',
   name: 'Filtro de aire',
   price: 2375,
+  taxRate: 13,
 };
 
 describe('addItem', () => {

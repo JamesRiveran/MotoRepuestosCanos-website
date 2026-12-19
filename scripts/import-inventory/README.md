@@ -24,7 +24,9 @@ npm run import:inventory -- --dry-run --file data/otro-inventario.xlsx
 | Campo                          | Valor                                                                               |
 | ------------------------------ | ----------------------------------------------------------------------------------- |
 | `sku`, `name`                  | Del Excel; el nombre sin espacios repetidos                                         |
-| `price`                        | `Precio Venta 1 × 1,13`, redondeado a colones (IVA incluido en todos, v2.6)         |
+| `base_price`                   | `Precio Venta 1` (precio sin IVA), con 4 decimales (v2.15)                          |
+| `tax_rate`                     | 13 en los productos nuevos; el administrador marca los exentos desde el panel       |
+| `price`                        | No se escribe: es el precio final que calcula la base con la tarifa (v2.15)         |
 | `stock`                        | Tal cual (decimal o negativo), con 3 decimales                                      |
 | `is_active`                    | `false`: todo producto nuevo entra oculto (v2.7)                                    |
 | categoría                      | Por palabras clave del nombre (`classify.ts`); si no coincide, «Otros repuestos»    |
@@ -52,13 +54,13 @@ La carga reconoce los productos existentes **por SKU** (requerimientos v2.7, sec
 
 - SKU repetido en el Excel → la fila **se excluye** y queda en la hoja «Excluidos de la carga» para
   agregarla cuando el cliente entregue los códigos corregidos.
-- SKU que ya existe una vez en la base → **solo se actualizan precio y stock** (nunca visibilidad, nombre,
-  categorías, etiquetas ni foto). Hoja «Existentes actualizados» con antes y después.
+- SKU que ya existe una vez en la base → **solo se actualizan el precio sin IVA y el stock** (nunca la tarifa
+  de IVA —v2.15—, la visibilidad, el nombre, las categorías, las etiquetas ni la foto). Hoja «Existentes actualizados» con antes y después.
 - SKU repetido en la base → no se toca y se lista.
-- El resto → producto nuevo, **oculto**.
+- El resto → producto nuevo, **oculto** y con tarifa 13.
 
 El modo de prueba lee los productos existentes de la base (con la clave) o de un JSON
-`[{ "id", "sku", "price", "stock" }]` con `--existing archivo.json`.
+`[{ "id", "sku", "basePrice", "stock" }]` con `--existing archivo.json`.
 
 ## Carga real
 
@@ -87,4 +89,9 @@ npm run import:inventory -- --rollback data/reportes/carga_….json
 
 Borra los productos creados por esa carga (por id, con sus categorías en cascada) **solo si siguen ocultos
 y sin foto**: lo que el administrador ya publicó o fotografió se conserva y se informa. Devuelve a los
-existentes el precio y el stock que tenían antes. Sirve también si la carga se cortó a medias.
+existentes el precio sin IVA y el stock que tenían antes. Sirve también si la carga se cortó a medias.
+
+**Listas anteriores a la v2.15 (18-dic):** la lista guarda la versión del formato. Las de la versión 1 (como
+`carga_20261205_120036.json`, la carga del 5 de diciembre) guardan **precios finales**, y desde la v2.15 la base
+guarda el precio sin IVA y calcula el final: **esa lista ya no sirve para revertir la carga del 5-dic** y el
+script la rechaza con un aviso. Las listas nuevas (versión 2) guardan el precio sin IVA.

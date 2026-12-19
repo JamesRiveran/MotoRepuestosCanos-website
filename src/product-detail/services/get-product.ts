@@ -9,6 +9,7 @@ type ProductRow = {
   sku: string;
   name: string;
   price: number | string;
+  tax_rate: number | string;
   description: string | null;
   image_path: string | null;
   size: string | null;
@@ -44,7 +45,11 @@ export async function getProduct(id: string): Promise<ProductDetail | null> {
     .maybeSingle();
 
   if (error) throw new Error(`No se pudo consultar el producto: ${error.message}`);
-  return data ? toProductDetail(data) : null;
+  if (!data) return null;
+  // price es generada en la base y sus tipos la declaran nullable; nunca llega nula.
+  if (!isProductRow(data, id))
+    throw new Error('No se pudo consultar el producto: datos incompletos.');
+  return toProductDetail(data);
 }
 
 function isProductRow(value: unknown, id: string): value is ProductRow {
@@ -55,6 +60,7 @@ function isProductRow(value: unknown, id: string): value is ProductRow {
     typeof row.sku === 'string' &&
     typeof row.name === 'string' &&
     (typeof row.price === 'number' || typeof row.price === 'string') &&
+    (typeof row.tax_rate === 'number' || typeof row.tax_rate === 'string') &&
     Array.isArray(row.product_categories) &&
     Array.isArray(row.product_tags)
   );
@@ -66,6 +72,7 @@ function toProductDetail(row: ProductRow): ProductDetail {
     sku: row.sku,
     name: row.name,
     price: Number(row.price),
+    taxRate: Number(row.tax_rate),
     description: row.description,
     imageUrl: getProductImageUrl(row.image_path),
     size: row.size ?? null,

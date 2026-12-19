@@ -6,7 +6,7 @@
  *   npm run import:inventory -- --rollback data/reportes/carga_….json [--dry-run]
  *
  * El modo de prueba no escribe nada. Lee los productos existentes de la base (con la clave de
- * .env.local) o de un JSON `[{ id, sku, price, stock }]` pasado con --existing.
+ * .env.local) o de un JSON `[{ id, sku, basePrice, stock }]` pasado con --existing.
  */
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -46,7 +46,7 @@ function readExisting(path: string): ExistingProduct[] {
   return rows.map((r) => ({
     id: r.id,
     sku: r.sku,
-    price: Number(r.price),
+    basePrice: Number(r.basePrice),
     stock: Number(r.stock),
   }));
 }

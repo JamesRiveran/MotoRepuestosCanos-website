@@ -44,6 +44,7 @@ const product: CatalogProduct = {
   sku: '10455',
   name: 'Bujía de prueba',
   price: 2385,
+  taxRate: 13,
   imageUrl: null,
   size: null,
   colors: [],

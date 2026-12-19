@@ -4,8 +4,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { Button } from '@/shared/ui';
 import {
   isInSubtree,
-  parseDecimal,
-  PRICE_DECIMALS,
+  previewFinalPrice,
   productFormSchema,
   type CategoryOption,
   type ProductFormValues,
@@ -112,7 +111,7 @@ export function ProductForm(props: ProductFormProps) {
           <FormSection title="Fotografía">{props.photo}</FormSection>
           <CatalogPreview
             name={watch('name')}
-            price={parseDecimal(watch('price'), PRICE_DECIMALS)}
+            price={previewFinalPrice({ basePrice: watch('basePrice'), taxRate: watch('taxRate') })}
             hasPhoto={props.hasPhoto}
             isActive={watch('isActive')}
           />

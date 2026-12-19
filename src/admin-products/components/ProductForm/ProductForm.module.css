@@ -22,6 +22,12 @@
   gap: var(--space-4);
 }
 
+.finalPrice {
+  min-height: 1.5em;
+  margin: 0;
+  font-weight: 600;
+}
+
 .warning {
   margin: var(--space-1) 0 0;
   padding: var(--space-2) var(--space-3);

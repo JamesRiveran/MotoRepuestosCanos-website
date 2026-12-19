@@ -20,16 +20,22 @@ export async function expectNoSentClaim(page: Page) {
 }
 
 /**
- * Registra las consultas a la base que pidan stock. El sitio público nunca las hace (el visitante
- * ni siquiera tiene permiso sobre esas columnas). Devuelve la lista para revisarla al final.
+ * Registra las consultas a la base que pidan stock o el precio sin IVA (v2.15). El sitio público
+ * nunca las hace (el visitante ni siquiera tiene permiso sobre esas columnas). Devuelve la lista
+ * para revisarla al final.
  */
+/** Columnas que el visitante no puede leer: existencias y precio sin IVA. */
+const PRIVATE_COLUMNS = /stock|base_price/i;
+
 export function watchStockRequests(page: Page): string[] {
   const offending: string[] = [];
   page.on('request', (request: Request) => {
     const url = decodeURIComponent(request.url());
-    if (url.includes('/rest/v1/') && /stock/i.test(url)) offending.push(url);
+    if (url.includes('/rest/v1/') && PRIVATE_COLUMNS.test(url)) offending.push(url);
     const body = request.postData();
-    if (url.includes('/rest/v1/') && body && /stock/i.test(body)) offending.push(`${url} ${body}`);
+    if (url.includes('/rest/v1/') && body && PRIVATE_COLUMNS.test(body)) {
+      offending.push(`${url} ${body}`);
+    }
   });
   return offending;
 }

@@ -1,16 +1,19 @@
 import { subtotal, total, type CartLine } from '@/cart';
-import { formatColones } from '@/shared/format';
+import { formatColones, isTaxExempt } from '@/shared/format';
 
 const GREETING = '¡Hola, Motorepuestos Canos!';
 
-/** Mensaje de la consulta desde el carrito (requerimientos, sección 9.1). */
+/** Indicación de IVA en el mensaje (v2.15), en minúscula dentro del paréntesis. */
+const taxNote = (taxRate: number) => (isTaxExempt(taxRate) ? 'exento de IVA' : 'IVA incluido');
+
+/** Mensaje de la consulta desde el carrito (requerimientos v2.15, sección 9.1). */
 export function buildCartMessage(lines: readonly CartLine[]): string {
   const items = lines.map((line, index) =>
     [
       `${index + 1}. ${line.name}`,
       `   SKU: ${line.sku}`,
       `   Cantidad: ${line.quantity}`,
-      `   Precio unitario: ${formatColones(line.price)}`,
+      `   Precio unitario: ${formatColones(line.price)} (${taxNote(line.taxRate)})`,
       `   Subtotal: ${formatColones(subtotal(line))}`,
     ].join('\n'),
   );
@@ -21,7 +24,7 @@ export function buildCartMessage(lines: readonly CartLine[]): string {
     '',
     items.join('\n\n'),
     '',
-    `Total estimado (IVA incluido): ${formatColones(total(lines))}`,
+    `Total estimado: ${formatColones(total(lines))}`,
     '',
     '¿Podrían confirmarme la disponibilidad de estos productos?',
     'Muchas gracias.',

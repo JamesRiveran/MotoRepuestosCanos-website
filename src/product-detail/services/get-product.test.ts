@@ -11,6 +11,7 @@ const row = {
   sku: '10458',
   name: 'Bujía NGK CR7HSA',
   price: '2475',
+  tax_rate: '13.00',
   description: null,
   image_path: null,
   size: null,
@@ -23,6 +24,7 @@ const detail = {
   sku: '10458',
   name: 'Bujía NGK CR7HSA',
   price: 2475,
+  taxRate: 13,
   description: null,
   imageUrl: null,
   size: null,
@@ -105,5 +107,10 @@ describe('getProduct', () => {
   it('si el cliente falla, informa el error como antes', async () => {
     mockClient({ data: null, error: { message: 'sin conexión' } });
     await expect(getProduct(ID)).rejects.toThrow('No se pudo consultar el producto: sin conexión');
+  });
+
+  it('si la fila llega sin precio final, informa un error en vez de mostrar ₡0', async () => {
+    mockClient({ data: { ...row, price: null }, error: null });
+    await expect(getProduct(ID)).rejects.toThrow('datos incompletos');
   });
 });

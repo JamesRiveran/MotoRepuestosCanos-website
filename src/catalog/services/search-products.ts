@@ -14,7 +14,7 @@ export type SearchProductsParams = {
 };
 
 /** Columnas públicas. El sitio no pide nada de stock: no se muestra al cliente de ninguna forma. */
-const COLUMNS = 'id, sku, name, price, image_path, size, colors, created_at';
+const COLUMNS = 'id, sku, name, price, tax_rate, image_path, size, colors, created_at';
 
 /** Código de PostgREST cuando la página pedida está fuera del total. */
 const RANGE_NOT_SATISFIABLE = 'PGRST103';
@@ -60,6 +60,7 @@ export async function searchProducts(params: SearchProductsParams): Promise<Cata
       sku: row.sku,
       name: row.name,
       price: Number(row.price),
+      taxRate: Number(row.tax_rate),
       imageUrl: getProductImageUrl(row.image_path),
       size: row.size ?? null,
       colors: row.colors ?? [],

@@ -63,6 +63,7 @@ export function ProductsTable({
             <th scope="col" className={styles.number}>
               Precio
             </th>
+            <th scope="col">IVA</th>
             {permissions.stock && (
               <th scope="col" className={styles.number}>
                 Stock

@@ -7,6 +7,7 @@ const bujia: CartProduct = {
   sku: '10458',
   name: 'Bujía NGK CR7HSA',
   price: 2475,
+  taxRate: 13,
   imageUrl: 'https://test.supabase.co/img.webp',
 };
 

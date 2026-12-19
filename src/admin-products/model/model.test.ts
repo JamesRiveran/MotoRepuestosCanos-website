@@ -99,7 +99,7 @@ describe('formulario de producto', () => {
     ...EMPTY_PRODUCT_FORM,
     sku: '10458',
     name: 'Bujía NGK CR7HSA',
-    price: '2475',
+    basePrice: '2475',
     stock: '-1,5',
     categoryIds: ['e1'],
   };
@@ -110,8 +110,18 @@ describe('formulario de producto', () => {
 
   it.each([
     [{ sku: ' ' }, 'sku', 'Escribe el SKU.'],
-    [{ price: '0' }, 'price', 'El precio debe ser mayor que ₡0.'],
-    [{ price: 'dos mil' }, 'price', 'Escribe un número, por ejemplo 2475.'],
+    [{ basePrice: '0' }, 'basePrice', 'El precio sin IVA debe ser mayor que ₡0.'],
+    [{ basePrice: 'dos mil' }, 'basePrice', 'Escribe un número, por ejemplo 2475.'],
+    [{ basePrice: '1,23456' }, 'basePrice', 'Escribe un número, por ejemplo 2475.'],
+    [{ taxRate: '' }, 'taxRate', 'Escribe la tarifa.'],
+    [{ taxRate: '101' }, 'taxRate', 'La tarifa va de 0 a 100.'],
+    [{ taxRate: '-1' }, 'taxRate', 'La tarifa va de 0 a 100.'],
+    [{ taxRate: '12,345' }, 'taxRate', 'La tarifa va de 0 a 100.'],
+    [
+      { basePrice: '0,4', taxRate: '0' },
+      'basePrice',
+      'Con esta tarifa el precio final quedaría en ₡0.',
+    ],
     [{ stock: '' }, 'stock', 'Escribe el stock (puede ser 0, decimal o negativo).'],
     [{ categoryIds: [] }, 'categoryIds', 'Elige al menos una categoría.'],
   ])('%o → error en %s', (patch, path, message) => {
@@ -127,7 +137,8 @@ describe('formulario de producto', () => {
       sku: '10458',
       name: 'Bujía NGK CR7HSA',
       description: null,
-      price: 2475,
+      basePrice: 2475,
+      taxRate: 13,
       stock: -1.5,
       isActive: false,
       size: null,

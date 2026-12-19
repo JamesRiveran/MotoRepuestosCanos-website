@@ -1,22 +1,39 @@
 import { z } from 'zod';
 import type { AdminProduct } from './admin-product';
 import { parseDecimal } from './decimal';
+import {
+  BASE_PRICE_DECIMALS,
+  DEFAULT_TAX_RATE,
+  finalPrice,
+  MAX_TAX_RATE,
+  TAX_RATE_DECIMALS,
+} from './final-price';
 
-export const PRICE_DECIMALS = 2;
 export const STOCK_DECIMALS = 3;
 const STOCK_LIMIT = 999_999_999;
 
+const parseBasePrice = (v: string) => parseDecimal(v, BASE_PRICE_DECIMALS);
+const parseTaxRate = (v: string) => {
+  const rate = parseDecimal(v, TAX_RATE_DECIMALS);
+  return rate !== null && rate >= 0 && rate <= MAX_TAX_RATE ? rate : null;
+};
+
 /** Campos del formulario de producto (los números se escriben como texto). */
-export const productFormSchema = z.object({
+const productFormFields = z.object({
   sku: z.string().trim().min(1, 'Escribe el SKU.').max(60, 'Usa como máximo 60 caracteres.'),
   name: z.string().trim().min(1, 'Escribe el nombre.').max(200, 'Usa como máximo 200 caracteres.'),
   description: z.string().max(4000, 'Usa como máximo 4000 caracteres.'),
-  price: z
+  basePrice: z
     .string()
     .trim()
     .min(1, 'Escribe el precio.')
-    .refine((v) => parseDecimal(v, PRICE_DECIMALS) !== null, 'Escribe un número, por ejemplo 2475.')
-    .refine((v) => (parseDecimal(v, PRICE_DECIMALS) ?? 0) > 0, 'El precio debe ser mayor que ₡0.'),
+    .refine((v) => parseBasePrice(v) !== null, 'Escribe un número, por ejemplo 2475.')
+    .refine((v) => (parseBasePrice(v) ?? 0) > 0, 'El precio sin IVA debe ser mayor que ₡0.'),
+  taxRate: z
+    .string()
+    .trim()
+    .min(1, 'Escribe la tarifa.')
+    .refine((v) => parseTaxRate(v) !== null, 'La tarifa va de 0 a 100.'),
   stock: z
     .string()
     .trim()
@@ -36,13 +53,38 @@ export const productFormSchema = z.object({
   colors: z.array(z.string()),
 });
 
-export type ProductFormValues = z.infer<typeof productFormSchema>;
+/** Validación del formulario: los campos y que el precio final no quede en ₡0 (la base lo rechaza). */
+export const productFormSchema = productFormFields.superRefine((values, ctx) => {
+  if (previewFinalPrice(values) === 0) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['basePrice'],
+      message: 'Con esta tarifa el precio final quedaría en ₡0.',
+    });
+  }
+});
+
+export type ProductFormValues = z.infer<typeof productFormFields>;
+
+/**
+ * Precio final que verá el cliente, para la vista previa del formulario (v2.15, decisión A), o null
+ * si el precio sin IVA o la tarifa todavía no son válidos. Lo que se guarda lo calcula la base.
+ */
+export function previewFinalPrice(
+  values: Pick<ProductFormValues, 'basePrice' | 'taxRate'>,
+): number | null {
+  const base = parseBasePrice(values.basePrice);
+  const rate = parseTaxRate(values.taxRate);
+  if (base === null || base <= 0 || rate === null) return null;
+  return finalPrice(base, rate);
+}
 
 export const EMPTY_PRODUCT_FORM: ProductFormValues = {
   sku: '',
   name: '',
   description: '',
-  price: '',
+  basePrice: '',
+  taxRate: String(DEFAULT_TAX_RATE),
   stock: '0',
   isActive: false,
   categoryIds: [],
@@ -58,7 +100,8 @@ export function toFormValues(product: AdminProduct): ProductFormValues {
     sku: product.sku,
     name: product.name,
     description: product.description ?? '',
-    price: toInputNumber(product.price),
+    basePrice: toInputNumber(product.basePrice),
+    taxRate: toInputNumber(product.taxRate),
     // Sin «Ver existencias» el campo no se muestra y la base conserva el valor (D1)
     stock: product.stock === null ? '0' : toInputNumber(product.stock),
     isActive: product.isActive,
@@ -75,7 +118,8 @@ export type ProductSaveInput = {
   sku: string;
   name: string;
   description: string | null;
-  price: number;
+  basePrice: number;
+  taxRate: number;
   stock: number;
   isActive: boolean;
   size: string | null;
@@ -96,7 +140,8 @@ export function toSaveInput(
     sku: values.sku.trim(),
     name: values.name.trim(),
     description: description === '' ? null : description,
-    price: parseDecimal(values.price, PRICE_DECIMALS) ?? 0,
+    basePrice: parseBasePrice(values.basePrice) ?? 0,
+    taxRate: parseTaxRate(values.taxRate) ?? DEFAULT_TAX_RATE,
     stock: parseDecimal(values.stock, STOCK_DECIMALS) ?? 0,
     isActive: values.isActive,
     size: options.isHelmet && values.size.trim() ? values.size.trim() : null,

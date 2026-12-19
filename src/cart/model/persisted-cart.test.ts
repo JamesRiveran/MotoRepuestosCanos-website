@@ -6,6 +6,7 @@ const valid = {
   sku: '10458',
   name: 'Bujía',
   price: 2475,
+  taxRate: 0,
   imageUrl: null,
   quantity: 2,
 };
@@ -41,6 +42,22 @@ describe('sanitizeStoredLines', () => {
     const [line] = sanitizeStoredLines([{ ...valid, stockStatus: 'agotado' }]);
     expect(line).toEqual(valid);
     expect(line).not.toHaveProperty('stockStatus');
+  });
+});
+
+describe('tarifa de IVA guardada (v2.15)', () => {
+  it('una línea guardada antes de la v2.15 (sin tarifa) toma 13 %', () => {
+    const { taxRate: _ignored, ...legacy } = valid;
+    expect(sanitizeStoredLines([legacy])).toEqual([{ ...valid, taxRate: 13 }]);
+  });
+
+  it('descarta una tarifa inválida', () => {
+    expect(
+      sanitizeStoredLines([
+        { ...valid, taxRate: -1 },
+        { ...valid, taxRate: '13' },
+      ]),
+    ).toEqual([]);
   });
 });
 

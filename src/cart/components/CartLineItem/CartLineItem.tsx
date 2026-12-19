@@ -2,7 +2,7 @@ import { Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { ProductThumb } from '@/catalog';
 import { routes } from '@/shared/config';
-import { formatColones } from '@/shared/format';
+import { formatColones, taxLabel } from '@/shared/format';
 import { IconButton } from '@/shared/ui';
 import { subtotal, type CartLine } from '../../model';
 import { QuantityStepper } from '../QuantityStepper/QuantityStepper';
@@ -26,7 +26,7 @@ export function CartLineItem({ line, onQuantityChange, onRemove }: CartLineItemP
           </Link>
         </h2>
         <p className={styles.meta}>
-          SKU {line.sku} · {formatColones(line.price)} c/u
+          SKU {line.sku} · {formatColones(line.price)} c/u · {taxLabel(line.taxRate)}
         </p>
         <QuantityStepper
           value={line.quantity}

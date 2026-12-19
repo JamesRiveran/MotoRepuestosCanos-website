@@ -8,37 +8,9 @@
  * base: cada bloque parte de lo que dejó el anterior.
  */
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { PGlite } from '@electric-sql/pglite';
-import { citext } from '@electric-sql/pglite/contrib/citext';
-import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
-import { unaccent } from '@electric-sql/pglite/contrib/unaccent';
+import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
-const MIGRATIONS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'migrations');
-
-const PRELUDE = `
-create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
-create role supabase_auth_admin nologin;
-create schema extensions; create schema auth; create schema private; create schema storage;
-grant usage on schema public, extensions, auth to anon, authenticated, service_role;
-alter default privileges for role postgres in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges for role postgres in schema public grant all on sequences to anon, authenticated, service_role;
-create table auth.users (id uuid primary key, email text, encrypted_password text, raw_app_meta_data jsonb default '{}',
-  email_confirmed_at timestamptz, last_sign_in_at timestamptz);
-create function auth.jwt() returns jsonb language sql stable as $$
-  select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
-create function auth.uid() returns uuid language sql stable as $$ select nullif(auth.jwt()->>'sub','')::uuid $$;
-create function auth.role() returns text language sql stable as $$ select auth.jwt()->>'role' $$;
-create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid);
-alter table storage.objects enable row level security;
-create function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name,'/') $$;
-create function public.rls_auto_enable() returns event_trigger language plpgsql as $$ begin end $$;
-create function storage.extension(name text) returns text language sql as $$ select split_part(name,'.',2) $$;
-`;
+import { createDatabase } from './support/pglite.ts';
 
 const ADMIN = '00000000-0000-4000-8000-00000000000a';
 const E = (n: number) => `00000000-0000-4000-8000-0000000000e${n}`;
@@ -105,7 +77,8 @@ type SaveInput = {
   id?: string;
   sku?: string;
   name?: string;
-  price?: number;
+  basePrice?: number;
+  taxRate?: number;
   stock?: number;
   active?: boolean;
   image?: string;
@@ -117,7 +90,8 @@ const save = (who: string, input: SaveInput = {}) => {
     id = HID,
     sku = 'A1',
     name = 'Disco',
-    price = 2000,
+    basePrice = 2000,
+    taxRate = 0,
     stock = -2,
     active = false,
     image = '',
@@ -126,7 +100,7 @@ const save = (who: string, input: SaveInput = {}) => {
   } = input;
   return as(
     who,
-    `select public.admin_save_product('${id}', '${sku}', '${name}', '', ${price}, ${stock}, ${active}, '', '{}',
+    `select public.admin_save_product('${id}', '${sku}', '${name}', '', ${basePrice}, ${taxRate}, ${stock}, ${active}, '', '{}',
       '${image}', array[${cats.map((c) => `'${c}'`).join(',')}]::uuid[], array[${tags.map((t) => `'${t}'`).join(',')}]::text[]) as id`,
     { commit: true },
   );
@@ -146,18 +120,7 @@ const roleOf = async (id: string) =>
   ).r;
 
 beforeAll(async () => {
-  db = new PGlite({ extensions: { citext, unaccent, pg_trgm } });
-  await db.exec(PRELUDE);
-  for (const file of fs
-    .readdirSync(MIGRATIONS)
-    .filter((f) => f.endsWith('.sql'))
-    .sort()) {
-    try {
-      await db.exec(fs.readFileSync(path.join(MIGRATIONS, file), 'utf8'));
-    } catch (e) {
-      throw new Error(`${file}: ${(e as Error).message}`);
-    }
-  }
+  db = await createDatabase();
   await db.exec(`
     insert into auth.users (id, email, raw_app_meta_data) values
       ('${ADMIN}', 'admin@x.test', '{"role":"admin"}'),
@@ -167,8 +130,8 @@ beforeAll(async () => {
       ('${E(1)}', 'Uno', true, false), ('${E(2)}', 'Dos', false, false), ('${E(3)}', 'Tres', true, true),
       ('${E(4)}', 'Cuatro', true, false);
     insert into public.categories (id, name, slug) values ('${CAT}', 'Frenos', 'frenos');
-    insert into public.products (id, sku, name, price, stock, is_active) values
-      ('${PUB}', 'A1', 'Pastillas', 1000, 3, true), ('${HID}', 'A1', 'Disco', 2000, -2, false);
+    insert into public.products (id, sku, name, base_price, tax_rate, stock, is_active) values
+      ('${PUB}', 'A1', 'Pastillas', 1000, 0, 3, true), ('${HID}', 'A1', 'Disco', 2000, 0, -2, false);
     insert into public.product_categories values ('${PUB}', '${CAT}'), ('${HID}', '${CAT}');
   `);
 }, 60_000);
@@ -293,7 +256,14 @@ describe('permisos del panel en la base (migraciones con PGlite)', () => {
     ok();
     await denied(as(E(1), `update public.products set stock = 9 where id = '${HID}'`));
     ok();
-    await denied(as(E(1), `insert into public.products (sku, name, price) values ('N', 'N', 1)`));
+    await denied(
+      as(E(1), `insert into public.products (sku, name, base_price) values ('N', 'N', 1)`),
+    );
+    ok();
+    // v2.15: el precio sin IVA y la tarifa exigen «productos.editar»
+    await denied(as(E(1), `update public.products set tax_rate = 10 where id = '${HID}'`));
+    ok();
+    await denied(as(E(1), `update public.products set base_price = 1 where id = '${HID}'`));
     ok();
     await save(E(1), { active: true, name: 'Ignorado', stock: 99, image: 'otra.webp', cats: [] });
     const p = await product(HID);
@@ -514,7 +484,7 @@ describe('permisos del panel en la base (migraciones con PGlite)', () => {
     ok();
   });
 
-  it('corrieron las 60 comprobaciones', () => {
-    expect(passed).toBe(60);
+  it('corrieron las 62 comprobaciones', () => {
+    expect(passed).toBe(62);
   });
 });

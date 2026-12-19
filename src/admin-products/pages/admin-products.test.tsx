@@ -87,6 +87,8 @@ const product = (patch: Partial<AdminProduct> = {}): AdminProduct => ({
   name: 'Bujía NGK CR7HSA',
   description: null,
   price: 2475,
+  basePrice: 2190.2655,
+  taxRate: 13,
   stock: 37,
   isActive: true,
   imagePath: null,
@@ -104,7 +106,14 @@ beforeEach(() => {
   services.listAdminProducts.mockResolvedValue({
     items: [
       product(),
-      product({ id: 'p2', sku: '10455', name: 'Bujía NGK BPR6ES', stock: -1.5, isActive: false }),
+      product({
+        id: 'p2',
+        sku: '10455',
+        name: 'Bujía NGK BPR6ES',
+        stock: -1.5,
+        isActive: false,
+        taxRate: 0,
+      }),
     ],
     total: 2,
   });
@@ -134,6 +143,15 @@ describe('AdminProductsPage', () => {
     expect(within(rows[2]!).getByText(/-1,5/)).toBeInTheDocument();
     expect(screen.getByText('Stock negativo')).toBeInTheDocument();
     expect(screen.getByText('1–2 de 2 productos')).toBeInTheDocument();
+  });
+
+  it('la columna «IVA» muestra la tarifa o «Exento» (v2.15)', async () => {
+    renderWithProviders(<AdminProductsPage />, { route: '/admin' });
+    const table = await screen.findByRole('table');
+    expect(within(table).getByRole('columnheader', { name: 'IVA' })).toBeInTheDocument();
+    const rows = within(table).getAllByRole('row');
+    expect(within(rows[1]!).getByText('13 %')).toBeInTheDocument();
+    expect(within(rows[2]!).getByText('Exento')).toBeInTheDocument();
   });
 
   it('el interruptor publica u oculta un producto', async () => {
@@ -230,7 +248,7 @@ describe('AdminProductFormPage', () => {
     renderNew();
     await userEvent.type(await screen.findByLabelText(/^SKU/), '20001');
     await userEvent.type(screen.getByLabelText(/^Nombre/), 'Bujía de prueba');
-    await userEvent.type(screen.getByLabelText(/^Precio final/), '2475');
+    await userEvent.type(screen.getByLabelText(/^Precio sin IVA/), '2475');
     await userEvent.clear(screen.getByLabelText(/^Stock/));
     await userEvent.type(screen.getByLabelText(/^Stock/), '-1,5');
     await userEvent.type(screen.getByLabelText(/^Categorías/), 'encend');
@@ -248,7 +266,8 @@ describe('AdminProductFormPage', () => {
         sku: '20001',
         name: 'Bujía de prueba',
         description: null,
-        price: 2475,
+        basePrice: 2475,
+        taxRate: 13,
         stock: -1.5,
         isActive: false,
         size: null,
@@ -267,6 +286,40 @@ describe('AdminProductFormPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('muestra en vivo el precio final que verá el cliente según la tarifa (v2.15)', async () => {
+    renderNew();
+    const base = await screen.findByLabelText(/^Precio sin IVA/);
+    const rate = screen.getByLabelText(/^Tarifa de IVA/);
+    expect(rate).toHaveValue('13');
+    expect(screen.queryByText(/El cliente verá/)).not.toBeInTheDocument();
+    await userEvent.type(base, '50');
+    expect(screen.getByText('El cliente verá: ₡57 · IVA incluido')).toBeInTheDocument();
+    await userEvent.clear(rate);
+    await userEvent.type(rate, '0');
+    expect(screen.getByText('El cliente verá: ₡50 · Exento de IVA')).toBeInTheDocument();
+    await userEvent.clear(rate);
+    await userEvent.type(rate, '10');
+    expect(screen.getByText('El cliente verá: ₡55 · IVA incluido')).toBeInTheDocument();
+  });
+
+  it('guarda el precio sin IVA y la tarifa; el precio final no se manda (v2.15)', async () => {
+    renderNew();
+    await userEvent.type(await screen.findByLabelText(/^SKU/), '20009');
+    await userEvent.type(screen.getByLabelText(/^Nombre/), 'Casco exento');
+    await userEvent.type(screen.getByLabelText(/^Precio sin IVA/), '45000,5');
+    await userEvent.clear(screen.getByLabelText(/^Tarifa de IVA/));
+    await userEvent.type(screen.getByLabelText(/^Tarifa de IVA/), '0');
+    await userEvent.type(screen.getByLabelText(/^Categorías/), 'encend');
+    await userEvent.click(screen.getByRole('button', { name: 'Sistema eléctrico › Encendido' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar producto' }));
+    await waitFor(() =>
+      expect(services.saveProduct).toHaveBeenCalledWith(
+        expect.objectContaining({ sku: '20009', basePrice: 45000.5, taxRate: 0 }),
+      ),
+    );
+    expect(services.saveProduct.mock.calls[0]?.[0]).not.toHaveProperty('price');
+  });
+
   it('el interruptor de publicación arranca apagado y decide al guardar', async () => {
     renderNew();
     const toggle = await screen.findByRole('switch', { name: 'Publicar en el catálogo' });
@@ -280,7 +333,7 @@ describe('AdminProductFormPage', () => {
     ).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/^SKU/), '20002');
     await userEvent.type(screen.getByLabelText(/^Nombre/), 'Filtro de aire');
-    await userEvent.type(screen.getByLabelText(/^Precio final/), '5000');
+    await userEvent.type(screen.getByLabelText(/^Precio sin IVA/), '5000');
     await userEvent.type(screen.getByLabelText(/^Categorías/), 'encend');
     await userEvent.click(screen.getByRole('button', { name: 'Sistema eléctrico › Encendido' }));
     await userEvent.click(screen.getByRole('button', { name: 'Guardar producto' }));
@@ -319,6 +372,9 @@ describe('AdminProductFormPage', () => {
     });
     expect(await screen.findByRole('heading', { name: 'Editar producto' })).toBeInTheDocument();
     expect(screen.getByLabelText(/^Nombre/)).toHaveValue('Bujía NGK CR7HSA');
+    expect(screen.getByLabelText(/^Precio sin IVA/)).toHaveValue('2190,2655');
+    expect(screen.getByLabelText(/^Tarifa de IVA/)).toHaveValue('13');
+    expect(screen.getByText('El cliente verá: ₡2.475 · IVA incluido')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Foto del producto' })).toHaveAttribute(
       'src',
       'https://cdn.test/products/p1/a.webp',
@@ -330,6 +386,8 @@ describe('AdminProductFormPage', () => {
       expect(services.saveProduct).toHaveBeenCalledWith(
         expect.objectContaining({
           id: 'p1',
+          basePrice: 2190.2655,
+          taxRate: 13,
           stock: 12,
           imagePath: 'products/p1/a.webp',
           tags: ['NGK'],
@@ -450,7 +508,7 @@ describe('roles del panel: lo que ve un empleado según sus módulos (v2.14)', (
     renderEdit();
     expect(await screen.findByRole('heading', { name: 'Editar producto' })).toBeInTheDocument();
     expect(screen.getByLabelText(/^Nombre/)).toBeDisabled();
-    expect(screen.getByLabelText(/^Precio final/)).toBeDisabled();
+    expect(screen.getByLabelText(/^Precio sin IVA/)).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Elegir foto' })).toBeEnabled();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeInTheDocument();
@@ -463,7 +521,7 @@ describe('roles del panel: lo que ve un empleado según sus módulos (v2.14)', (
     expect(screen.queryByLabelText(/^Stock/)).not.toBeInTheDocument();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/^Nombre/), 'Cadena');
-    await userEvent.type(screen.getByLabelText(/^Precio final/), '9000');
+    await userEvent.type(screen.getByLabelText(/^Precio sin IVA/), '9000');
     await userEvent.type(screen.getByLabelText(/^Categorías/), 'encend');
     await userEvent.click(screen.getByRole('button', { name: 'Sistema eléctrico › Encendido' }));
     await userEvent.click(screen.getByRole('button', { name: 'Guardar producto' }));

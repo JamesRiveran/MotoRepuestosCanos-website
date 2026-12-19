@@ -185,7 +185,8 @@ test('la base hace cumplir los módulos aunque la pantalla no se use', async () 
       p_sku: sku,
       p_name: 'Producto de prueba E2E roles',
       p_description: null,
-      p_price: 1000,
+      p_base_price: 1000,
+      p_tax_rate: 0,
       p_stock: 5,
       p_is_active: false,
       p_size: null,
@@ -232,7 +233,7 @@ test('la base hace cumplir los módulos aunque la pantalla no se use', async () 
     expect(deleted ?? []).toHaveLength(0);
     const { error: insertError } = await client
       .from('products')
-      .insert({ id: randomUUID(), sku: `${sku}-B`, name: 'X', price: 1 });
+      .insert({ id: randomUUID(), sku: `${sku}-B`, name: 'X', base_price: 1 });
     expect(insertError?.code).toBe('42501');
 
     // Con «Fotos», guardar solo cambia la foto: el resto se conserva (D2)
@@ -242,7 +243,8 @@ test('la base hace cumplir los módulos aunque la pantalla no se use', async () 
       p_sku: 'CAMBIADO',
       p_name: 'Cambiado',
       p_description: 'Cambiado',
-      p_price: 1,
+      p_base_price: 1,
+      p_tax_rate: 13,
       p_stock: 999,
       p_is_active: true,
       p_size: null,
@@ -257,11 +259,13 @@ test('la base hace cumplir los módulos aunque la pantalla no se use', async () 
     const { data: saved } = await admin
       .rpc('admin_products', { category_ids: null })
       .eq('id', id)
-      .select('sku, name, price, stock, is_active, image_path');
+      .select('sku, name, base_price, tax_rate, price, stock, is_active, image_path');
     expect(saved).toEqual([
       {
         sku,
         name: 'Producto de prueba E2E roles',
+        base_price: 1000,
+        tax_rate: 0,
         price: 1000,
         stock: 5,
         is_active: false,
