@@ -31,6 +31,8 @@ Sí se puede sin preguntar: código y pruebas dentro de la fase en curso, commit
 Cada cambio que afecte requerimientos, arquitectura, base de datos o el plan se refleja en el mismo trabajo:
 requerimientos (nueva versión con fila en el historial), `docs/arquitectura/*.drawio`, `supabase/README.md`, `docs/PLAN_DE_DESARROLLO.md` (estado y bitácora) y este archivo si cambian reglas o comandos.
 
+**Documentación sola no se publica sola (regla del usuario, 18-dic):** un cambio que solo toca documentación (`docs/`, `CLAUDE.md`, `supabase/README.md`, comentarios) no se fusiona por su cuenta en `master` (cada push publica el sitio). Se acumula en una rama `docs-*` y entra a `master` junto con el siguiente cambio de código que el usuario apruebe. Si pasan **3 días** sin cambio de código, se le pide aprobación para fusionar la documentación sola. Esto no aplica a la documentación que va dentro de la rama de una tarea de código: esa entra con su código.
+
 ## Stack
 
 React + TypeScript (estricto) + Vite · React Router · TanStack Query · Zustand (carrito, con `persist`) · React Hook Form + Zod · CSS Modules + variables CSS · Vitest + Testing Library · Playwright + axe (fase 9, solo desarrollo) · Supabase (Postgres, Auth) · Cloudflare Workers (sitio y `/api/fotos`) y R2 (fotos de productos, desde el 18-dic).
