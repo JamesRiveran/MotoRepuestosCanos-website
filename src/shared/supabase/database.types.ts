@@ -117,6 +117,7 @@ export type Database = {
       }
       products: {
         Row: {
+          base_price: number
           colors: string[]
           created_at: string
           description: string | null
@@ -129,10 +130,12 @@ export type Database = {
           sku: string
           stock: number
           stock_status: string | null
+          tax_rate: number
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          base_price: number
           colors?: string[]
           created_at?: string
           description?: string | null
@@ -140,14 +143,16 @@ export type Database = {
           image_path?: string | null
           is_active?: boolean
           name: string
-          price: number
+          price?: never
           size?: string | null
           sku: string
           stock?: number
           stock_status?: never
+          tax_rate?: number
           updated_at?: string
         }
         Update: {
+          base_price?: number
           colors?: string[]
           created_at?: string
           description?: string | null
@@ -155,11 +160,12 @@ export type Database = {
           image_path?: string | null
           is_active?: boolean
           name?: string
-          price?: number
+          price?: never
           size?: string | null
           sku?: string
           stock?: number
           stock_status?: never
+          tax_rate?: number
           updated_at?: string
         }
         Relationships: []
@@ -267,6 +273,7 @@ export type Database = {
       admin_products: {
         Args: { category_ids?: string[] }
         Returns: {
+          base_price: number
           colors: string[]
           created_at: string
           description: string | null
@@ -279,6 +286,7 @@ export type Database = {
           sku: string
           stock: number
           stock_status: string | null
+          tax_rate: number
           updated_at: string
         }[]
         SetofOptions: {
@@ -290,6 +298,7 @@ export type Database = {
       }
       admin_save_product: {
         Args: {
+          p_base_price: number
           p_category_ids: string[]
           p_colors: string[]
           p_description: string
@@ -297,11 +306,11 @@ export type Database = {
           p_image_path: string
           p_is_active: boolean
           p_name: string
-          p_price: number
           p_size: string
           p_sku: string
           p_stock: number
           p_tag_names: string[]
+          p_tax_rate: number
         }
         Returns: string
       }
@@ -342,6 +351,7 @@ export type Database = {
           price: number
           size: string
           sku: string
+          tax_rate: number
           updated_at: string
         }[]
       }

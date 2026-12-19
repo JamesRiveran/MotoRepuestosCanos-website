@@ -14,6 +14,7 @@ const GHOST = {
   sku: 'E2E-NO-EXISTE',
   name: 'Producto que ya no está (prueba)',
   price: 1000,
+  taxRate: 13,
   imageUrl: null,
   quantity: 1,
 };
@@ -84,7 +85,8 @@ test('buscar → agregar → modificar → revalidar → WhatsApp', async ({ pag
   expect(text).toContain(`1. ${product.name}`);
   expect(text).toContain(`SKU: ${line!.sku}`);
   expect(text).toContain('Cantidad: 2');
-  expect(text).toContain('Total estimado (IVA incluido):');
+  expect(text).toMatch(/Precio unitario: ₡[d.]+ ((IVA incluido|exento de IVA))/);
+  expect(text).toContain('Total estimado: ₡');
   expect(text).toContain('¿Podrían confirmarme la disponibilidad de estos productos?');
   expect(text).not.toContain(GHOST.name);
   expect(text).not.toMatch(/stock|existencia/i);

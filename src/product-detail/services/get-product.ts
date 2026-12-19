@@ -9,6 +9,7 @@ type ProductRow = {
   sku: string;
   name: string;
   price: number | string;
+  tax_rate: number | string;
   description: string | null;
   image_path: string | null;
   size: string | null;
@@ -55,6 +56,7 @@ function isProductRow(value: unknown, id: string): value is ProductRow {
     typeof row.sku === 'string' &&
     typeof row.name === 'string' &&
     (typeof row.price === 'number' || typeof row.price === 'string') &&
+    (typeof row.tax_rate === 'number' || typeof row.tax_rate === 'string') &&
     Array.isArray(row.product_categories) &&
     Array.isArray(row.product_tags)
   );
@@ -66,6 +68,7 @@ function toProductDetail(row: ProductRow): ProductDetail {
     sku: row.sku,
     name: row.name,
     price: Number(row.price),
+    taxRate: Number(row.tax_rate),
     description: row.description,
     imageUrl: getProductImageUrl(row.image_path),
     size: row.size ?? null,

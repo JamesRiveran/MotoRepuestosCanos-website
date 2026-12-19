@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { ProductThumb } from '@/catalog';
 import { formatColones } from '@/shared/format';
 import { IconButton, Switch } from '@/shared/ui';
-import type { AdminProduct } from '../../model';
+import { formatTaxRate, type AdminProduct } from '../../model';
 import { StockValue } from '../StockValue/StockValue';
 import type { TablePermissions } from './ProductsTable';
 import styles from './ProductsTable.module.css';
@@ -63,6 +63,7 @@ export function ProductRow({
       <td className={styles.number} data-label="Precio">
         {formatColones(product.price)}
       </td>
+      <td data-label="IVA">{formatTaxRate(product.taxRate)}</td>
       {permissions.stock && (
         <td className={styles.number} data-label="Stock">
           {product.stock !== null && <StockValue stock={product.stock} />}

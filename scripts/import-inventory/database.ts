@@ -4,7 +4,7 @@
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../src/shared/supabase/database.types.ts';
-import type { ExistingProduct } from './load.ts';
+import type { BasePriceStock, ExistingProduct } from './load.ts';
 
 export type AdminClient = SupabaseClient<Database>;
 
@@ -37,7 +37,7 @@ export async function fetchExistingProducts(client: AdminClient): Promise<Existi
   for (let from = 0; ; from += 1000) {
     const { data, error } = await client
       .from('products')
-      .select('id, sku, price, stock')
+      .select('id, sku, base_price, stock')
       .order('id')
       .range(from, from + 999);
     fail('Leer productos', error);
@@ -46,7 +46,7 @@ export async function fetchExistingProducts(client: AdminClient): Promise<Existi
       ...rows.map((r) => ({
         id: r.id,
         sku: r.sku,
-        price: Number(r.price),
+        basePrice: Number(r.base_price),
         stock: Number(r.stock),
       })),
     );
@@ -80,14 +80,20 @@ export async function insertProductCategories(
   fail('Asignar categorías', error);
 }
 
-/** Solo precio y stock: nunca visibilidad, nombre, categorías, etiquetas ni foto. */
+/**
+ * Solo precio sin IVA y stock: nunca la tarifa (v2.15), la visibilidad, el nombre, las categorías,
+ * las etiquetas ni la foto. El precio final lo recalcula la base.
+ */
 export async function updatePriceAndStock(
   client: AdminClient,
   id: string,
-  values: { price: number; stock: number },
+  values: BasePriceStock,
 ): Promise<void> {
-  const { error } = await client.from('products').update(values).eq('id', id);
-  fail('Actualizar precio y stock', error);
+  const { error } = await client
+    .from('products')
+    .update({ base_price: values.basePrice, stock: values.stock })
+    .eq('id', id);
+  fail('Actualizar precio sin IVA y stock', error);
 }
 
 /**

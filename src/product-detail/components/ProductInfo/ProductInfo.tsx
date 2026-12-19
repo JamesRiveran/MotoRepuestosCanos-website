@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { catalogHref, type CategoryNode } from '@/catalog';
-import { formatColones } from '@/shared/format';
+import { formatColones, taxLabel } from '@/shared/format';
 import type { ProductDetail } from '../../model';
 import styles from './ProductInfo.module.css';
 
@@ -25,7 +25,7 @@ export function ProductInfo({ product, description, category, otherCategories }:
       <p className={styles.sku}>SKU {product.sku}</p>
       <p className={styles.priceRow}>
         <span className={styles.price}>{formatColones(product.price)}</span>
-        <span className={styles.tax}>IVA incluido</span>
+        <span className={styles.tax}>{taxLabel(product.taxRate)}</span>
       </p>
       {description && <p className={styles.description}>{description}</p>}
 

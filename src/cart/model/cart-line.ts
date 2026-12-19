@@ -6,8 +6,10 @@ export type CartLine = {
   productId: string;
   sku: string;
   name: string;
-  /** Precio final en colones al momento de agregarlo, IVA incluido. */
+  /** Precio final en colones al momento de agregarlo (lo calcula la base, v2.15). */
   price: number;
+  /** Tarifa de IVA en % al momento de agregarlo (0 = exento). Solo para la indicación. */
+  taxRate: number;
   imageUrl: string | null;
   quantity: number;
 };

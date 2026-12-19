@@ -136,9 +136,9 @@ describe('IVA por producto: migraciones con PGlite', () => {
     await expect(insert(100, 100.01)).rejects.toThrow(/products_tax_rate_check/);
     await expect(insert(0, 13)).rejects.toThrow(/products_base_price_check/);
     await expect(insert(0.4, 0)).rejects.toThrow(/products_price_check/);
-    await expect(
-      db.exec(`update public.products set price = 1 where sku = 'S1'`),
-    ).rejects.toThrow(/can only be updated to DEFAULT|generated|generada/i);
+    await expect(db.exec(`update public.products set price = 1 where sku = 'S1'`)).rejects.toThrow(
+      /can only be updated to DEFAULT|generated|generada/i,
+    );
   });
 
   it('el visitante lee el precio final y la tarifa, nunca el precio sin IVA ni el stock', async () => {
@@ -164,16 +164,26 @@ describe('IVA por producto: migraciones con PGlite', () => {
       'admin',
       `select base_price, tax_rate, price, stock from public.admin_products() where sku = 'S2500'`,
     );
-    expect([row?.base_price, Number(row?.tax_rate), Number(row?.price), Number(row?.stock)]).toEqual(
-      ['2212.3894', 13, 2500, 1],
-    );
+    expect([
+      row?.base_price,
+      Number(row?.tax_rate),
+      Number(row?.price),
+      Number(row?.stock),
+    ]).toEqual(['2212.3894', 13, 2500, 1]);
   });
 
   it('puente de la migración 1: la firma anterior convierte el precio final', async () => {
     const id = '40000000-0000-4000-8000-000000000001';
     await saveNew(db, id, 0, 0, 2500);
-    const row = await one(db, `select base_price, tax_rate, price from public.products where id = '${id}'`);
-    expect([row.base_price, Number(row.tax_rate), Number(row.price)]).toEqual(['2212.3894', 13, 2500]);
+    const row = await one(
+      db,
+      `select base_price, tax_rate, price from public.products where id = '${id}'`,
+    );
+    expect([row.base_price, Number(row.tax_rate), Number(row.price)]).toEqual([
+      '2212.3894',
+      13,
+      2500,
+    ]);
   });
 
   it('migración 2: quita el puente y conserva el respaldo', async () => {
@@ -213,7 +223,11 @@ describe('IVA por producto: migraciones con PGlite', () => {
       ),
     ).toBe(0);
     // Todo vuelve a funcionar como antes: búsqueda, listado del panel y guardar con precio final.
-    const found = await as(db, 'anon', `select * from public.search_products('Producto 2600') where sku = 'S2600'`);
+    const found = await as(
+      db,
+      'anon',
+      `select * from public.search_products('Producto 2600') where sku = 'S2600'`,
+    );
     expect(Object.keys(found[0] ?? {})).not.toContain('tax_rate');
     const [row] = await as(
       db,

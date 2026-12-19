@@ -24,6 +24,11 @@ export function QuoteChanges({ changes, total, isEmpty }: QuoteChangesProps) {
                 Antes {formatColones(change.before)} → ahora{' '}
                 <strong>{formatColones(change.after)}</strong>
               </span>
+            ) : change.type === 'tax' ? (
+              <span className={styles.changeDetail}>
+                {change.exempt ? 'Ahora es exento de IVA' : 'Ahora incluye IVA'}; el precio sigue en{' '}
+                <strong>{formatColones(change.price)}</strong>
+              </span>
             ) : (
               <span className={styles.changeDetail}>
                 Ya no está en el catálogo; lo quitamos de tu carrito.

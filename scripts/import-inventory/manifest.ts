@@ -4,12 +4,11 @@
  * Vive en data/reportes/ (ignorado por Git).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { LoadPlan } from './load.ts';
-
-type PriceStock = { price: number; stock: number };
+import type { BasePriceStock, LoadPlan } from './load.ts';
 
 export type Manifest = {
-  version: 1;
+  /** 2 desde la v2.15 (precio sin IVA). La 1 guardaba precios finales: ya no sirve para revertir. */
+  version: 2;
   file: string;
   startedAt: string;
   finishedAt: string | null;
@@ -18,14 +17,14 @@ export type Manifest = {
   /** Productos creados por esta carga (los que borra la reversión). */
   inserted: { id: string; sku: string }[];
   /** Productos existentes: valores antes y después (la reversión restaura `before`). */
-  updated: { id: string; sku: string; before: PriceStock; after: PriceStock }[];
+  updated: { id: string; sku: string; before: BasePriceStock; after: BasePriceStock }[];
   /** Filas no cargadas por SKU repetido en el Excel o en la base. */
   excluded: { sku: string; row: number; name: string; reason: string }[];
 };
 
 export function createManifest(file: string, plan: LoadPlan, now: Date): Manifest {
   return {
-    version: 1,
+    version: 2,
     file,
     startedAt: now.toISOString(),
     finishedAt: null,
@@ -60,9 +59,16 @@ export function writeManifest(path: string, manifest: Manifest): void {
 }
 
 export function readManifest(path: string): Manifest {
-  const data = JSON.parse(readFileSync(path, 'utf8')) as Manifest;
-  if (data.version !== 1 || !Array.isArray(data.inserted) || !Array.isArray(data.updated)) {
+  const data = JSON.parse(readFileSync(path, 'utf8')) as Omit<Manifest, 'version'> & {
+    version: number;
+  };
+  if (data.version === 1) {
+    throw new Error(
+      `${path} es una lista anterior a la v2.15: guarda precios finales y la base ahora guarda el precio sin IVA. Ya no sirve para revertir esa carga (ver README).`,
+    );
+  }
+  if (data.version !== 2 || !Array.isArray(data.inserted) || !Array.isArray(data.updated)) {
     throw new Error(`${path} no es una lista de carga válida.`);
   }
-  return data;
+  return data as Manifest;
 }

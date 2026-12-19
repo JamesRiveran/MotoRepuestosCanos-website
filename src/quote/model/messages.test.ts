@@ -8,6 +8,7 @@ const lines: CartLine[] = [
     sku: 'NGK-C7HSA',
     name: 'Bujía NGK C7HSA',
     price: 2500,
+    taxRate: 13,
     imageUrl: null,
     quantity: 2,
   },
@@ -16,13 +17,14 @@ const lines: CartLine[] = [
     sku: 'FIL-001',
     name: 'Filtro de aire',
     price: 3500,
+    taxRate: 0,
     imageUrl: null,
     quantity: 1,
   },
 ];
 
 describe('mensajes de WhatsApp (sección 9)', () => {
-  it('desde el carrito: productos, SKU, cantidades, precios, subtotales y total (9.1)', () => {
+  it('desde el carrito: productos, SKU, cantidades, precios con su indicación de IVA, subtotales y total (9.1, v2.15)', () => {
     expect(buildCartMessage(lines)).toBe(
       [
         '¡Hola, Motorepuestos Canos!',
@@ -31,16 +33,16 @@ describe('mensajes de WhatsApp (sección 9)', () => {
         '1. Bujía NGK C7HSA',
         '   SKU: NGK-C7HSA',
         '   Cantidad: 2',
-        '   Precio unitario: ₡2.500',
+        '   Precio unitario: ₡2.500 (IVA incluido)',
         '   Subtotal: ₡5.000',
         '',
         '2. Filtro de aire',
         '   SKU: FIL-001',
         '   Cantidad: 1',
-        '   Precio unitario: ₡3.500',
+        '   Precio unitario: ₡3.500 (exento de IVA)',
         '   Subtotal: ₡3.500',
         '',
-        'Total estimado (IVA incluido): ₡8.500',
+        'Total estimado: ₡8.500',
         '',
         '¿Podrían confirmarme la disponibilidad de estos productos?',
         'Muchas gracias.',

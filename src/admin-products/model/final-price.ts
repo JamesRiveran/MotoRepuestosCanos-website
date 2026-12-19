@@ -20,6 +20,11 @@ const RATE_SCALE = 100n; // 10^TAX_RATE_DECIMALS
 const HUNDRED_PERCENT = 100n * RATE_SCALE;
 const DIVISOR = BASE_SCALE * HUNDRED_PERCENT;
 
+/** Tarifa en el listado del panel: «13 %», «0,5 %» o «Exento». */
+export function formatTaxRate(taxRate: number): string {
+  return taxRate === 0 ? 'Exento' : `${String(taxRate).replace('.', ',')}\u00a0%`;
+}
+
 /** Precio final en colones enteros, o null si los datos no son válidos (negativos o tarifa > 100). */
 export function finalPrice(basePrice: number, taxRate: number): number | null {
   if (!Number.isFinite(basePrice) || !Number.isFinite(taxRate)) return null;

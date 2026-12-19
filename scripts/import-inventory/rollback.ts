@@ -1,6 +1,7 @@
 /**
  * Reversión de una carga a partir de su lista (manifest): borra los productos que creó —solo si siguen
- * ocultos y sin foto— y devuelve a los existentes el precio y el stock que tenían antes.
+ * ocultos y sin foto— y devuelve a los existentes el precio sin IVA y el stock que tenían antes.
+ * Solo listas de la versión 2 (v2.15); las anteriores guardan precios finales y no sirven.
  */
 import { countByIds } from './apply.ts';
 import { deleteUntouchedProducts, updatePriceAndStock, type AdminClient } from './database.ts';
@@ -17,7 +18,7 @@ export async function rollbackLoad(
   const ids = manifest.inserted.map((i) => i.id);
   const present = await countByIds(client, ids);
   const changed = manifest.updated.filter(
-    (u) => u.before.price !== u.after.price || u.before.stock !== u.after.stock,
+    (u) => u.before.basePrice !== u.after.basePrice || u.before.stock !== u.after.stock,
   );
   if (dryRun) return { deleted: present, kept: 0, restored: changed.length };
 

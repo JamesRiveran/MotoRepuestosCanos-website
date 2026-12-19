@@ -43,8 +43,7 @@ export const migrationFiles = () =>
     .filter((f) => f.endsWith('.sql'))
     .sort();
 
-export const readSql = (dir: string, file: string) =>
-  fs.readFileSync(path.join(dir, file), 'utf8');
+export const readSql = (dir: string, file: string) => fs.readFileSync(path.join(dir, file), 'utf8');
 
 /** Base nueva con el preludio y las migraciones indicadas (por omisión, todas). */
 export async function createDatabase(files: readonly string[] = migrationFiles()): Promise<PGlite> {

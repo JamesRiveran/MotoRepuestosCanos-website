@@ -3,8 +3,10 @@ export type ProductDetail = {
   id: string;
   sku: string;
   name: string;
-  /** Precio final en colones, IVA incluido (todos los precios publicados lo incluyen). */
+  /** Precio final en colones; lo calcula la base con la tarifa del producto (v2.15). */
   price: number;
+  /** Tarifa de IVA en % (0 = exento). Solo para la indicación: el sitio nunca calcula IVA. */
+  taxRate: number;
   /** Solo la escribe el administrador (RN-17); null si no la ha registrado. */
   description: string | null;
   imageUrl: string | null;

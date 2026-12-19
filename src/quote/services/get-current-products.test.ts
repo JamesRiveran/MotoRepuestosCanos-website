@@ -22,15 +22,18 @@ vi.mock('@/shared/supabase', () => {
 describe('getCurrentProducts', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    calls.result = { data: [{ id: 'a', sku: '1', name: 'A', price: '2150' }], error: null };
+    calls.result = {
+      data: [{ id: 'a', sku: '1', name: 'A', price: '2150', tax_rate: '0.00' }],
+      error: null,
+    };
   });
 
   it('consulta por id solo productos visibles, sin nada de stock (v2.4)', async () => {
     expect(await getCurrentProducts(['a', 'b'])).toEqual([
-      { id: 'a', sku: '1', name: 'A', price: 2150 },
+      { id: 'a', sku: '1', name: 'A', price: 2150, taxRate: 0 },
     ]);
     expect(calls.from).toHaveBeenCalledWith('products');
-    expect(calls.select).toHaveBeenCalledWith('id, sku, name, price');
+    expect(calls.select).toHaveBeenCalledWith('id, sku, name, price, tax_rate');
     expect(calls.in).toHaveBeenCalledWith('id', ['a', 'b']);
     expect(calls.eq).toHaveBeenCalledWith('is_active', true);
   });

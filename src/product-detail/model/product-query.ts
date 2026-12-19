@@ -4,7 +4,7 @@
  * muestran al cliente de ninguna forma (y el visitante no tiene permiso sobre ellas).
  */
 export const PRODUCT_DETAIL_COLUMNS =
-  'id, sku, name, price, description, image_path, size, colors, product_categories(categories(slug)), product_tags(tags(name))';
+  'id, sku, name, price, tax_rate, description, image_path, size, colors, product_categories(categories(slug)), product_tags(tags(name))';
 
 /**
  * Parámetros PostgREST equivalentes a la consulta del cliente de Supabase: la ficha de un

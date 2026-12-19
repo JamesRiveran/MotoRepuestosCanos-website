@@ -3,9 +3,12 @@ import { FINAL_PRICE_CASES } from './final-price-cases';
 import { finalPrice } from './final-price';
 
 describe('finalPrice (vista previa del panel, misma fórmula que la base)', () => {
-  it.each(FINAL_PRICE_CASES)('$base con tarifa $rate → ₡$final ($note)', ({ base, rate, final }) => {
-    expect(finalPrice(base, rate)).toBe(final);
-  });
+  it.each(FINAL_PRICE_CASES)(
+    '$base con tarifa $rate → ₡$final ($note)',
+    ({ base, rate, final }) => {
+      expect(finalPrice(base, rate)).toBe(final);
+    },
+  );
 
   it('no se equivoca en los .5 donde la coma flotante falla', () => {
     expect(Math.round(50 * 1.13)).toBe(56);

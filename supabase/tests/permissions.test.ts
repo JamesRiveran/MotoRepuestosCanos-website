@@ -256,7 +256,9 @@ describe('permisos del panel en la base (migraciones con PGlite)', () => {
     ok();
     await denied(as(E(1), `update public.products set stock = 9 where id = '${HID}'`));
     ok();
-    await denied(as(E(1), `insert into public.products (sku, name, base_price) values ('N', 'N', 1)`));
+    await denied(
+      as(E(1), `insert into public.products (sku, name, base_price) values ('N', 'N', 1)`),
+    );
     ok();
     // v2.15: el precio sin IVA y la tarifa exigen «productos.editar»
     await denied(as(E(1), `update public.products set tax_rate = 10 where id = '${HID}'`));

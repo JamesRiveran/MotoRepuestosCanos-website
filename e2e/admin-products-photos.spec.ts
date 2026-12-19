@@ -70,7 +70,7 @@ test('panel: subir guarda foto y miniatura; reemplazar y eliminar borran las ant
   await page.goto('/admin/productos/nuevo');
   await page.getByLabel('SKU').fill(sku);
   await page.getByLabel('Nombre').fill(name);
-  await page.getByLabel('Precio final (₡, IVA incluido)').fill('1234');
+  await page.getByLabel('Precio sin IVA (₡)').fill('1234');
   await page.getByLabel('Stock').fill('1');
   await page.getByPlaceholder(/Buscar categoría para agregar/).fill('frenos');
   await page

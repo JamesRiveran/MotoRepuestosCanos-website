@@ -38,6 +38,7 @@ export function cartLines(page: Page) {
       sku: string;
       name: string;
       price: number;
+      taxRate: number;
       quantity: number;
     }[];
   });

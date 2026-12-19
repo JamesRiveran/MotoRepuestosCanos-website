@@ -7,13 +7,17 @@ import { extractColors, extractSize } from './helmets.ts';
 import type { InventoryItem } from './inventory.ts';
 import { cleanName, normalizeText } from './normalize.ts';
 
-export const VAT_FACTOR = 1.13;
+/** Tarifa de IVA de los productos nuevos (v2.15). Los existentes conservan la suya. */
+export const DEFAULT_TAX_RATE = 13;
 
 export type ProductToImport = {
   sku: string;
   name: string;
-  /** Colones con IVA incluido, sin decimales (requerimientos v2.6: precio de venta 1 × 1,13). */
-  price: number;
+  /**
+   * Precio sin IVA = «Precio Venta 1» del Excel, con 4 decimales como la columna `base_price`
+   * (requerimientos v2.15). El precio final lo calcula la base con la tarifa del producto.
+   */
+  basePrice: number;
   /** Tal cual el inventario (decimal o negativo), con 3 decimales como la columna `numeric(12,3)`. */
   stock: number;
   categorySlug: string;
@@ -24,7 +28,7 @@ export type ProductToImport = {
 
 export type PlannedItem = { item: InventoryItem; product: ProductToImport };
 
-export const finalPrice = (salePrice: number) => Math.round(salePrice * VAT_FACTOR);
+export const roundBasePrice = (salePrice: number) => Math.round(salePrice * 10_000) / 10_000;
 
 export const roundStock = (stock: number) => Math.round(stock * 1000) / 1000;
 
@@ -38,7 +42,7 @@ export function planProduct(item: InventoryItem): ProductToImport {
   return {
     sku: item.sku,
     name: cleanName(item.name),
-    price: finalPrice(item.salePrice),
+    basePrice: roundBasePrice(item.salePrice),
     stock: roundStock(item.stock),
     categorySlug,
     size: helmet ? extractSize(text) : null,

@@ -39,7 +39,9 @@ test('panel: crear (nace oculto) → publicar → catálogo → ocultar → reti
   await expect(page.getByRole('switch', { name: 'Publicar en el catálogo' })).not.toBeChecked();
   await page.getByLabel('SKU').fill(sku);
   await page.getByLabel('Nombre').fill(name);
-  await page.getByLabel('Precio final (₡, IVA incluido)').fill('4321');
+  // Precio sin IVA con la tarifa por omisión (13 %): 3824 × 1,13 = 4321,12 → ₡4.321 (v2.15)
+  await page.getByLabel('Precio sin IVA (₡)').fill('3824');
+  await expect(page.getByText('El cliente verá: ₡4.321 · IVA incluido')).toBeVisible();
   await page.getByLabel('Stock').fill('3');
   await page.getByPlaceholder(/Buscar categoría para agregar/).fill('frenos');
   await page

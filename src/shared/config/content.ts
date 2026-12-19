@@ -123,7 +123,7 @@ export const content: SiteContent = {
       id: 'precios',
       icon: 'price',
       title: 'Precios en colones',
-      text: 'IVA incluido',
+      text: 'Precio final en cada producto',
     },
     {
       id: 'sin-registro',

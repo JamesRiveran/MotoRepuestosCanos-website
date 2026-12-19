@@ -57,6 +57,8 @@ const product: AdminProduct = {
   name: 'Escape deportivo',
   description: null,
   price: 85000,
+  basePrice: 75221.2389,
+  taxRate: 13,
   stock: 2,
   isActive: true,
   imagePath: 'products/p1/vieja.jpg',
