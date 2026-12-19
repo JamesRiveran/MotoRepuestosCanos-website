@@ -259,7 +259,7 @@ Se hace a mano en el dashboard (no hay migración para esto). Estado al 5 de dic
 - **Site URL:** `https://motorepuestoscanos.com` (fase 10b, cambiada por el usuario el 15-dic; antes la demo `https://motorepuestoscanos.vercel.app` y al principio `http://localhost:5173`).
 - **Redirect URLs:** el dominio con y sin `www` (agregadas por el usuario el 15-dic), además de `http://localhost:5173/**` y la demo de Vercel. _Revisar en el dashboard si se conserva la de la demo._
 - **Correo:** **SMTP propio con Resend desde el 18 de diciembre de 2026** (configurado por el usuario): `smtp.resend.com:465`, remitente `no-responder@motorepuestoscanos.com`. La clave de API de Resend vive **solo** en Supabase (_Authentication → Emails → SMTP Settings_): nunca en el repositorio ni en `.env`. Prueba del usuario el 18-dic: el correo de recuperación de contraseña llegó. Detalle y límites en «SMTP propio (Resend)» abajo.
-- **Email OTP Expiration:** 24 horas (vigencia de los enlaces de invitación y recuperación).
+- **Email OTP Expiration:** **86400 s (24 horas) desde el 19-dic**, vigencia de los enlaces de invitación y recuperación. Hasta ese día estaba en **3600 s (1 hora)**, aunque este archivo decía 24 horas (lo detectó el usuario al revisar el dashboard y lo cambió). Las plantillas de correo dicen «vence en 24 horas»: si cambia, se cambian con él (`supabase/templates/README.md`).
 - **Cuentas:** james.rivera.nunez@gmail.com (admin), creada el 5 de diciembre con «Add user» (ya confirmada; se usó porque se agotó el límite de envío de correos de Supabase) y el disparador le asignó el rol al crearla. Falta invitar a picadof202@gmail.com. El flujo completo de invitación por correo con el disparador corregido no se ha vuelto a probar: comprobar el rol al invitar a picadof202.
 - Los enlaces de los correos vuelven a la Site URL o a `/admin/definir-clave`; el sitio lleva a esa página en ambos casos (`AuthCallbackRedirect`).
 
@@ -295,28 +295,8 @@ Guía original (propuesta del 15-dic; **las cuentas y los registros los crea el 
 
 ### Plantillas de correo (Authentication → Email Templates)
 
-**Invite user.** Asunto: `Invitación al panel de Motorepuestos Canos`
+**Desde el 19-dic las plantillas viven en `supabase/templates/`** (`recovery.html` → Reset password, `invite.html` → Invite user; diseño y textos aprobados por el usuario el 19-dic): HTML para correo con tablas y estilos en línea, logo PNG del dominio (`public/correo/`), botón rojo, enlace en texto, plazo, aviso de seguridad, pie y modo oscuro. Asuntos, variables (`ConfirmationURL`, `Email`, `Data.display_name`) y pasos para pegarlas: `supabase/templates/README.md`. Supabase no admite versión de texto plano. Las demás plantillas no se usan y quedan como están.
 
-```html
-<h2>Te invitamos al panel de administración</h2>
-<p>
-  Hola. Te invitaron a administrar el catálogo de Motorepuestos Canos con la cuenta {{ .Email }}.
-</p>
-<p><a href="{{ .ConfirmationURL }}">Aceptar la invitación y crear mi contraseña</a></p>
-<p>El enlace funciona una sola vez y vence pronto. Si no esperabas este correo, ignóralo.</p>
-```
+**Estado:** _pendiente de pegar en el dashboard_ (después de publicar los logos en el dominio) y de la prueba real: invitar desde Accesos a un empleado «Prueba correo» con el alias `+prueba` del administrador (retirarlo al terminar) y pedir la recuperación de la cuenta de administrador; revisar en Gmail web y app, claro y oscuro, que el logo cargue, que el botón abra `/admin/definir-clave` y que «Mostrar original» diga SPF, DKIM y DMARC: PASS.
 
-**Reset password.** Asunto: `Restablece tu contraseña · Motorepuestos Canos`
-
-```html
-<h2>Restablece tu contraseña</h2>
-<p>
-  Recibimos una solicitud para cambiar la contraseña de {{ .Email }} en el panel de Motorepuestos
-  Canos.
-</p>
-<p><a href="{{ .ConfirmationURL }}">Definir una contraseña nueva</a></p>
-<p>
-  El enlace funciona una sola vez y vence pronto. Si no lo pediste, ignora este correo: tu
-  contraseña no cambia.
-</p>
-```
+Plantillas anteriores (hasta el 19-dic), por si hay que volver: asuntos `Invitación al panel de Motorepuestos Canos` y `Restablece tu contraseña · Motorepuestos Canos`, HTML sin estilos con `{{ .Email }}` y un enlace a `{{ .ConfirmationURL }}` (están en el historial de Git de este archivo).

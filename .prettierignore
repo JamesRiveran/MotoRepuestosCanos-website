@@ -4,3 +4,4 @@ node_modules
 docs/referencia-diseno
 supabase/migrations
 src/shared/supabase/database.types.ts
+supabase/templates/*.html
