@@ -1,0 +1,10 @@
+.search {
+  margin-bottom: var(--space-2);
+}
+
+/* Siempre presente (región viva): vacía no ocupa espacio. */
+.empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
