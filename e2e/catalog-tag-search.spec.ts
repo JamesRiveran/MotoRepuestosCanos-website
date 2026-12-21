@@ -6,8 +6,8 @@ import { expect, test } from './support/test';
  * Campo «Busca una marca o modelo» del filtro del catálogo (requerimientos v2.16, RF-47), contra la
  * base real y solo leyendo. Las etiquetas cambian: se leen de la respuesta de `catalog_facets` (que
  * desde la v2.16 trae todas, de la más usada a la menos) y se busca una de las que no se muestran
- * con el campo vacío. En escritorio usa la barra lateral; en el proyecto «movil», el panel de
- * filtros. axe revisa el filtro con texto y con el aviso sin coincidencias, en los dos temas.
+ * con el campo vacío. En escritorio usa la barra lateral; en los proyectos de teléfono («movil» y
+ * «webkit»), el panel de filtros. axe revisa el filtro con texto y con el aviso sin coincidencias, en los dos temas.
  */
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -38,7 +38,20 @@ async function brandFilter(page: Page, mobile: boolean): Promise<Locator> {
   });
 }
 
+/**
+ * Al cambiar un filtro, la grilla se atenúa (`aria-busy`, opacidad 0,55) mientras recarga: axe
+ * mediría ese texto atenuado. Se espera a que termine y vuelva a opacidad completa.
+ */
+async function waitForResults(page: Page) {
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+  const grid = page.getByRole('main').locator('ul:has(article)').first();
+  if ((await grid.count()) > 0) {
+    await expect.poll(() => grid.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  }
+}
+
 async function expectNoAxeViolations(page: Page, label: string) {
+  await waitForResults(page);
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   const summary = violations.map(
     (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
@@ -52,8 +65,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     test('busca entre todas las etiquetas de la sección, sin tildes ni mayúsculas', async ({
       page,
-    }, testInfo) => {
-      const mobile = testInfo.project.name === 'movil';
+      isMobile,
+    }) => {
+      // «movil» (Pixel 7) y «webkit» (iPhone 13) no tienen barra lateral: usan el panel de filtros.
+      const mobile = isMobile;
       // La sección con más etiquetas visibles hoy; si cambia, la prueba elige la que tenga más.
       let slug = 'motor';
       let tags = await openSection(page, slug);
@@ -75,7 +90,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(box).toBeVisible();
       await expectNoAxeViolations(page, `${slug} con «${target}»`);
 
-      await box.check();
+      // La casilla sigue a la URL: se marca un instante después del clic (por eso no `check()`).
+      await box.click();
+      await expect(box).toBeChecked();
       await expect.poll(() => new URL(page.url()).searchParams.getAll('marca')).toContain(target);
 
       await field.fill(NO_MATCH);

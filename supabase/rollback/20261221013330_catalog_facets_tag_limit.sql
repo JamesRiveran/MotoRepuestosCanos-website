@@ -1,4 +1,4 @@
--- Reversa de 20261221004239_catalog_facets_tag_limit.sql: vuelve a catalog_facets(category_slug)
+-- Reversa de 20261221013330_catalog_facets_tag_limit.sql: vuelve a catalog_facets(category_slug)
 -- con las 30 etiquetas más usadas. Publicar antes el sitio que no pasa tag_limit (el catálogo de
 -- la v2.16 lo pasa y fallaría con esta versión).
 

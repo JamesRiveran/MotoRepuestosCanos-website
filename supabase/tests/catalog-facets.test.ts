@@ -10,7 +10,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase, MIGRATIONS, migrationFiles, readSql, ROLLBACK } from './support/pglite.ts';
 
-const MIGRATION = '20261221004239_catalog_facets_tag_limit.sql';
+const MIGRATION = '20261221013330_catalog_facets_tag_limit.sql';
 const SECTION = '10000000-0000-4000-8000-000000000001';
 const CHILD = '10000000-0000-4000-8000-000000000002';
 const OTHER = '10000000-0000-4000-8000-000000000003';

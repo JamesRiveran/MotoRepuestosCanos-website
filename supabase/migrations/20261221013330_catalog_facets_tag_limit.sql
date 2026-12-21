@@ -5,7 +5,7 @@
 -- Con tag_limit null devuelve todas las etiquetas de la categoría (el catálogo nuevo las pide todas
 -- para que el campo busque entre ellas; muestra las 30 primeras con el campo vacío). Un valor
 -- negativo cuenta como 0. Tallas y colores no cambian.
--- Reversa: supabase/rollback/20261221004239_catalog_facets_tag_limit.sql
+-- Reversa: supabase/rollback/20261221013330_catalog_facets_tag_limit.sql
 
 drop function public.catalog_facets(text);
 
