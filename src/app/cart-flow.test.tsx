@@ -38,7 +38,12 @@ describe('flujo del carrito en el sitio', () => {
       </AppProviders>,
     );
 
-    const add = await screen.findByRole('button', { name: 'Agregar Bujía NGK CR7HSA al carrito' });
+    // Se espera la tarjeta por su texto y el botón se busca después, sin plazo. Un `findByRole`
+    // con nombre sondea toda la página calculando nombres accesibles, y la primera consulta por
+    // rol de cada proceso cuesta 140–190 ms (jsdom arranca en frío); sumado al render de toda la
+    // app, con la suite completa en paralelo pasaba del plazo de 1 s y la prueba fallaba a veces.
+    await screen.findByText('Bujía NGK CR7HSA');
+    const add = screen.getByRole('button', { name: 'Agregar Bujía NGK CR7HSA al carrito' });
     await userEvent.click(add);
     await userEvent.click(add);
 
