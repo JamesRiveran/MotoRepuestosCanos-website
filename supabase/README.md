@@ -11,7 +11,7 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 | Árbol de categorías                                                                   | Secciones Motor, Eléctrico y Chasis + Cascos (Cross, Pisteros, Modulares, Abiertos, Niños, Visores) + grupos complementarios (Equipo del motociclista, Accesorios, Herramientas, Otros repuestos); hasta 3 niveles                                                                                                                                                                                                                                                                                                                                            |
 | Productos                                                                             | 14.657: los 20 de muestra (visibles) y 14.637 del inventario `Inventario_20261204_1250.xlsx`, cargados el 5 de diciembre de 2026 por `scripts/import-inventory` (todos **ocultos**, con categoría; talla y colores solo en cascos; sin descripción, foto ni etiquetas). A los 20 de muestra la carga solo les actualizó precio y stock. Quedan fuera 18 filas (9 SKU repetidos en el Excel) hasta que el cliente entregue los códigos corregidos                                                                                                              |
 | Etiquetas                                                                             | 56 etiquetas, 67 asignaciones (5-dic; ninguna sin uso). La carga del inventario no crea etiquetas                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Bucket `product-images`                                                               | **Respaldo desde el 18-dic:** las fotos están en Cloudflare R2 (misma ruta; ver abajo) y el panel ya no escribe aquí. Público, 2 MB, JPEG/PNG/WebP; escritura, borrado y listado solo admin. Se retira con aprobación después de unos días con R2 funcionando.                                                                                                                                                                                                                                                                                                |
+| Bucket `product-images`                                                               | **Respaldo desde el 18-dic:** las fotos están en Cloudflare R2 (misma ruta; ver abajo) y el panel ya no escribe aquí. **Privado desde el 20-dic** (migración 25; antes público), 2 MB, JPEG/PNG/WebP; lectura, escritura, borrado y listado solo admin. Su borrado se decide el 28-dic.                                                                                                                                                                                                                                                                       |
 | Función `search_products(q, category_slug, filter_sizes, filter_colors, filter_tags)` | Sin tildes; nombre, SKU, descripción y etiquetas; incluye subcategorías a cualquier profundidad; filtro por marca o modelo (`filter_tags`, basta una coincidencia, sin distinguir mayúsculas); no devuelve `stock` ni `stock_status` (v2.4)                                                                                                                                                                                                                                                                                                                   |
 | Función `catalog_facets(category_slug, tag_limit)`                                    | Tallas, colores y las etiquetas de la categoría de la más usada a la menos: 30 por omisión, todas con `tag_limit` null (v2.16; el catálogo pide todas para el campo de «Marca o modelo»; filtros del catálogo y sugerencias de la lupa)                                                                                                                                                                                                                                                                                                                       |
 | Vista `admin_duplicate_skus`                                                          | Alerta de SKU duplicados (no corrige nada). Sin filas para quien no es administrador; el visitante no tiene permiso                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -47,7 +47,8 @@ URL: https://uqcqafnyiguwrgykbqxx.supabase.co
 23. `20261219052957_iva_por_producto_limpieza.sql` — **aplicada el 18-dic con aprobación**, después de publicar el sitio nuevo. Quita el puente (la firma anterior de `admin_save_product`).
 24. `20261221013330_catalog_facets_tag_limit.sql` — requerimientos v2.16: `catalog_facets` recibe `tag_limit` (por omisión 30, como antes; null = todas; negativo = 0). El sitio anterior sigue funcionando con ella, así que **se aplica antes de publicar** el catálogo que pasa `tag_limit`. **Aplicada el 20-dic con aprobación** (la base le asignó esta versión; archivo y reversa renombrados). Comprobado: Motor devuelve 30 por omisión y 53 con `null`; el catálogo completo, 87; una sola firma. Tipos regenerados: solo cambió `catalog_facets` (`tag_limit?: number`). Reversa en `rollback/` (publicar antes un sitio que no pase `tag_limit`). Pruebas sin conexión: `supabase/tests/catalog-facets.test.ts`.
 
-Reversas de las migraciones 19 a 24: `supabase/rollback/` (mismo nombre). Las 22 y 23 tienen la versión que les asignó la base (archivos y reversas renombrados). En los tipos generados `price` aparece como `number | null` porque es generada (nunca llega nula).
+25. `20261221020842_bucket_product_images_privado.sql` — **aplicada el 20-dic con aprobación**: el bucket de respaldo `product-images` de Supabase Storage pasa a **privado** (`public = false`). Motivo: _Cached Egress_ 5,71 / 5 GB del plan gratis en diciembre (casi todo el 15-dic, ver la bitácora) y un rastreador que seguía pidiendo direcciones viejas. Las políticas de `storage.objects` no cambian (el administrador lee, sube y borra con su sesión; la clave secreta no pasa por RLS). Probada sin conexión en `supabase/tests/storage-bucket.test.ts`.
+    Reversas de las migraciones 19 a 25: `supabase/rollback/` (mismo nombre). Las 22 y 23 tienen la versión que les asignó la base (archivos y reversas renombrados). En los tipos generados `price` aparece como `number | null` porque es generada (nunca llega nula).
 
 **Reversa del IVA por producto** (con aprobación, en orden): `rollback/20261219052957_iva_por_producto_limpieza.sql` (devuelve el puente) y luego `rollback/20261219044757_iva_por_producto.sql`: `price` vuelve a ser una columna normal con el **precio final del momento** (el cliente no ve cambios), se borran `base_price` y `tax_rate` (se pierden las tarifas marcadas a mano: los exentos vuelven a «IVA incluido» con el mismo precio) y se restauran `search_products`, `admin_products`, el disparador y `admin_save_product(p_price, …)`; el respaldo no se toca. Volver a aplicar la migración 1 después exige quitar antes el respaldo (con aprobación). Verificado sin conexión en `supabase/tests/tax-rate.test.ts`.
 
@@ -162,6 +163,36 @@ proyecto (`/auth/v1/.well-known/jwks.json`, ES256) y `app_metadata.role = 'admin
 también acepta `employee` y pregunta `has_permission()` a la base con su token (subir: «Fotos»;
 borrar: «Fotos» o «Eliminar»; si no puede preguntar, 503). La clave publicable va en las `vars` de
 `wrangler.jsonc` (es pública). Copia inicial y vuelta atrás: `scripts/migrate-images-r2/`.
+
+**Bucket de respaldo en Supabase, privado desde el 20-dic.** Antes de cerrarlo se comprobó que nada
+del sitio lo usa: `getProductImageUrl`, la consulta adelantada de la ficha, `ProductThumb` y el
+panel arman la dirección con `VITE_IMAGES_BASE_URL` (R2); `/api/fotos` sube y borra en R2
+(binding `PRODUCT_IMAGES`); el JSON-LD y la `og:image` usan `/og-image.png` del sitio; ningún
+`image_path` guarda una dirección completa; las 68 fotos y sus miniaturas responden en R2. Solo dos
+lugares nombran la dirección vieja: `cart/model/persisted-cart.ts` (la **reescribe** a R2 en un
+carrito guardado antes del 18-dic, no la descarga) y `scripts/migrate-images-r2/` (uso único, con
+la clave secreta: `--dry-run` y `--apply` leen por la dirección pública, así que con el bucket
+privado ya no sirven sin cambiarlos; `--rollback` sube con la clave secreta y sí funciona).
+Verificado después: con un parámetro único la dirección pública responde 400 `Bucket not found`;
+catálogo, ficha y panel cargan todas sus fotos de `img.motorepuestoscanos.com` sin pedir nada a
+Supabase Storage; `e2e/admin-products-photos.spec.ts` contra el dominio (subir, reemplazar y
+borrar) pasó; 0 productos `E2E-…`.
+
+**Límite conocido: la caché del CDN de Supabase.** Las copias que el CDN ya tenía (`max-age=31536000`,
+`CF-Cache-Status: HIT`) **se siguen entregando** a quien pida la dirección exacta: Smart CDN solo
+las invalida cuando el archivo cambia o se borra, y la purga manual es del plan Pro. Cada una cuenta
+como _Cached Egress_. El riesgo es bajo (42 WebP, 2,3 MB en total: haría falta bajar todo el
+respaldo unas 2.200 veces en un mes para llegar a 5 GB), pero solo **borrar los archivos** lo corta
+del todo (decisión del 28-dic).
+
+**Revertir** (solo con aprobación; vuelve a servir las direcciones viejas y a gastar egress):
+
+```sql
+update storage.buckets set public = true where id = 'product-images';
+```
+
+Es `supabase/rollback/20261221020842_bucket_product_images_privado.sql`; también se puede en el
+dashboard: _Storage → product-images → Edit bucket → Public bucket_.
 
 ## Empleados y permisos por sección (v2.14, migraciones aplicadas el 18-dic)
 
