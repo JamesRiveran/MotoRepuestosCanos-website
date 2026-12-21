@@ -1,6 +1,7 @@
 import type { CatalogFacets, CatalogFilters, CategoryNode, MultiFilterKey } from '../../model';
 import { CategoryNav } from '../CategoryNav/CategoryNav';
 import { FacetGroup } from '../FacetGroup/FacetGroup';
+import { TagFacet } from '../TagFacet/TagFacet';
 import styles from './FilterPanel.module.css';
 
 export type FilterPanelProps = {
@@ -13,7 +14,10 @@ export type FilterPanelProps = {
   onToggle: (key: MultiFilterKey, value: string) => void;
 };
 
-/** Filtros del catálogo (RF-47): categoría, marca o modelo y, en cascos, talla y color. */
+/**
+ * Filtros del catálogo (RF-47): categoría, marca o modelo (con campo para buscar, v2.16) y, en
+ * cascos, talla y color.
+ */
 export function FilterPanel({
   tree,
   path,
@@ -41,10 +45,10 @@ export function FilterPanel({
           />
         </>
       )}
-      <FacetGroup
-        title="Marca o modelo"
-        options={facets.tags}
+      <TagFacet
+        tags={facets.tags}
         selected={filters.tags}
+        inSection={path.length > 0}
         onToggle={(value) => onToggle('tags', value)}
       />
     </div>

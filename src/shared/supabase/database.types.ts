@@ -319,7 +319,7 @@ export type Database = {
         Returns: Database["public"]["Enums"]["panel_module"][]
       }
       catalog_facets: {
-        Args: { category_slug?: string }
+        Args: { category_slug?: string; tag_limit?: number }
         Returns: {
           colors: string[]
           sizes: string[]
