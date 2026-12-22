@@ -54,6 +54,7 @@
 
 .primary:hover:not(:disabled) {
   background: var(--button-primary-bg-hover, var(--action-primary-hover));
+  box-shadow: var(--button-primary-shadow-hover, var(--button-primary-shadow, none));
 }
 
 .secondary {

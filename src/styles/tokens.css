@@ -75,13 +75,13 @@
   --focus-ring: var(--color-kenyan-copper);
   /* Marcos y rótulo de categoría (v2.22); ver la nota de --color-bronze sobre dónde va como texto */
   --accent-gold: var(--color-bronze);
-  /* Acción primaria del sitio público (v2.22): degradado del Rojo Canos a su hover, con brillo */
+  /*
+   * Acción primaria del sitio público (v2.22): en reposo, rojo liso sin sombra (en píldora); el
+   * degradado y el brillo solo con el mouse encima. Pintados desde el primer cuadro bajaban
+   * Lighthouse móvil del inicio (mediana 97): el degradado a 77, el brillo difuso a ~94 y aun una
+   * sombra corta de 2-4 px a 95 (22-dic).
+   */
   --gradient-primary: linear-gradient(180deg, var(--color-canos-red), var(--color-canos-red-hover));
-  --gradient-primary-hover: linear-gradient(
-    180deg,
-    var(--color-canos-red-hover),
-    var(--color-canos-red-hover)
-  );
   --glow-primary: 0 4px 12px rgb(214 17 24 / 0.22);
   /* Relieve de filas y paneles (v2.22): en claro no lleva */
   --shadow-inset-row: none;
@@ -265,9 +265,10 @@
  */
 :root[data-area='public'] {
   --button-radius: var(--radius-full);
-  --button-primary-bg: var(--gradient-primary);
-  --button-primary-bg-hover: var(--gradient-primary-hover);
-  --button-primary-shadow: var(--glow-primary);
+  --button-primary-bg: var(--action-primary);
+  --button-primary-bg-hover: var(--gradient-primary);
+  --button-primary-shadow: none;
+  --button-primary-shadow-hover: var(--glow-primary);
   --field-radius: var(--radius-full);
 }
 
