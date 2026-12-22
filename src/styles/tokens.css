@@ -27,7 +27,7 @@
   --color-warning-bg: #fff4db;
   --color-error: #a4161a;
   --color-error-bg: #fdecec;
-  /* Acero del anillo plateado de las redes (v2.18): Walrus oscurecido, ≥ 3:1 sobre la franja clara */
+  /* Acero de los íconos plateados de las redes (v2.18): tonos de Walrus oscurecido, ≥ 3:1 en claro */
   --color-steel: #6b7570;
   --color-steel-dark: #3a4240;
 
@@ -76,12 +76,14 @@
   --bg-chrome-strong: var(--color-drifting-cloud);
   --hover-chrome: rgb(4 3 2 / 0.06);
   /*
-   * Anillo plateado y destello de las redes sociales (franja superior y menú móvil, v2.18).
-   * Degradado metálico entre «sombra» y «brillo»; la parte más clara cumple 3:1 sobre la franja
-   * (#6B7570 sobre #D9E0DF: 3,56:1). El destello lleva un contorno para que se note en el tema claro.
+   * Íconos de redes en plateado con destello (franja superior y menú móvil, v2.18).
+   * Degradado metálico en las líneas del ícono; en claro, su parte más clara cumple 3:1 sobre la
+   * franja (#6B7570 sobre #D9E0DF: 3,56:1; sobre el menú #FDFDFD: 4,69:1). El destello blanco
+   * lleva un contorno oscuro para que se note en el tema claro.
    */
-  --social-ring-shade: var(--color-steel-dark);
-  --social-ring-highlight: var(--color-steel);
+  --social-metal-shade: var(--color-steel-dark);
+  --social-metal-highlight: var(--color-steel);
+  --social-metal-bright: var(--color-steel);
   --social-shine: var(--color-brilliance);
   --social-shine-edge: rgb(4 3 2 / 0.75);
   /* Bordes y realces sobre las bandas oscuras */
@@ -198,9 +200,11 @@
   --border-chrome: rgb(253 253 253 / 0.12);
   --bg-chrome-strong: var(--color-ravens-coat);
   --hover-chrome: rgb(253 253 253 / 0.12);
-  /* Anillo plateado: Walrus (6,64:1 sobre la franja oscura) a Drifting Cloud; destello con halo */
-  --social-ring-shade: var(--color-walrus);
-  --social-ring-highlight: var(--color-drifting-cloud);
+  /* Íconos plateados: Walrus (su parte más oscura, 6,64:1 sobre la franja oscura), Drifting Cloud
+     y Brilliance; destello con halo blanco */
+  --social-metal-shade: var(--color-walrus);
+  --social-metal-highlight: var(--color-drifting-cloud);
+  --social-metal-bright: var(--color-brilliance);
   --social-shine: var(--color-brilliance);
   --social-shine-edge: rgb(253 253 253 / 0.8);
   --overlay-backdrop: rgb(0 0 0 / 0.7);

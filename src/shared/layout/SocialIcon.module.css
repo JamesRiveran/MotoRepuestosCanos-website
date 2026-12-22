@@ -1,0 +1,105 @@
+/*
+ * Íconos de redes en plateado con destello (requerimientos v2.18): franja superior y menú móvil.
+ * Solo CSS. El destello es una copia de las líneas del ícono con un tramo corto
+ * (stroke-dasharray 16/84 sobre pathLength 100) que recorre la forma (stroke-dashoffset) y se
+ * enciende con opacity. En TikTok, que es una figura rellena, recorre su contorno.
+ * Tiempos (los fija SocialLinks.module.css): --shine-duration, --shine-passes, --shine-delay.
+ * WCAG 2.2.2: todo termina antes de 5 s; después, una pasada con el mouse o el foco del teclado.
+ * Con movimiento reducido no hay destello: solo el ícono plateado.
+ */
+.box {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.box > svg {
+  display: block;
+}
+
+.stopShade {
+  stop-color: var(--social-metal-shade);
+}
+
+.stopHighlight {
+  stop-color: var(--social-metal-highlight);
+}
+
+.stopBright {
+  stop-color: var(--social-metal-bright);
+}
+
+.shine {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--social-shine);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Contorno oscuro en el tema claro (para que el blanco se note sobre la franja clara), halo en el oscuro */
+  filter: drop-shadow(0 0 0.75px var(--social-shine-edge))
+    drop-shadow(0 0 1.5px var(--social-shine-edge));
+}
+
+.shine > * {
+  stroke-dasharray: 16 84;
+  stroke-dashoffset: 100;
+}
+
+/* Un poco más grueso que el ícono, para que el tramo de luz cubra la línea */
+.stroke {
+  stroke-width: 2.75;
+}
+
+.fill {
+  stroke-width: 1.75;
+}
+
+.intro {
+  animation: social-shine-fade calc(var(--shine-duration) * var(--shine-passes)) linear
+    var(--shine-delay) 1 both;
+}
+
+.intro > * {
+  animation: social-shine-run var(--shine-duration) linear var(--shine-delay) var(--shine-passes)
+    both;
+}
+
+a:is(:hover, :focus-visible) .hover {
+  animation: social-shine-fade var(--shine-duration) linear 0ms 1 both;
+}
+
+a:is(:hover, :focus-visible) .hover > * {
+  animation: social-shine-run var(--shine-duration) linear 0ms 1 both;
+}
+
+@keyframes social-shine-run {
+  from {
+    stroke-dashoffset: 100;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes social-shine-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  6%,
+  94% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine {
+    display: none;
+  }
+}
