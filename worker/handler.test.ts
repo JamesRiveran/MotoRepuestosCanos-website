@@ -83,7 +83,7 @@ function setup(
   permissions: Partial<Record<string, 'yes' | 'no' | 'error'>> = {},
 ) {
   const { bucket, objects } = fakeBucket();
-  const assets = { fetch: vi.fn(async () => new Response('sitio')) };
+  const assets = { fetch: vi.fn(async (_request: Request) => new Response('sitio')) };
   const env: Env = {
     ASSETS: assets,
     PRODUCT_IMAGES: bucket,
@@ -142,10 +142,46 @@ const PATH = `products/${PRODUCT}/${PHOTO_ID}.webp`;
 const THUMB = `products/${PRODUCT}/${PHOTO_ID}-400.webp`;
 
 describe('Worker: rutas que no son /api', () => {
-  it('pasan a los archivos estáticos (SPA y _headers como siempre)', async () => {
+  it('un archivo que existe pasa tal cual', async () => {
     const { call, assets } = setup();
-    const response = await call(new Request('https://motorepuestoscanos.com/productos/x'));
+    const response = await call(
+      new Request('https://motorepuestoscanos.com/logo-canos-claro.webp'),
+    );
     expect(await response.text()).toBe('sitio');
+    expect(assets.fetch).toHaveBeenCalledOnce();
+  });
+
+  it('una página de la SPA que no es un archivo recibe la página de la aplicación', async () => {
+    const { call, assets } = setup();
+    assets.fetch.mockImplementation(async (request: Request) =>
+      new URL(request.url).pathname === '/'
+        ? new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } })
+        : new Response('Not Found', { status: 404 }),
+    );
+    const response = await call(new Request('https://motorepuestoscanos.com/productos/x?q=casco'));
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('<!doctype html>');
+    expect(new URL(assets.fetch.mock.calls[1]![0].url).pathname).toBe('/');
+  });
+
+  it('un archivo inexistente de /assets/ da 404 sin caché (nunca la página)', async () => {
+    const { call, assets } = setup();
+    assets.fetch.mockImplementation(async () => new Response('Not Found', { status: 404 }));
+    const response = await call(
+      new Request('https://motorepuestoscanos.com/assets/index-viejo.css'),
+    );
+    expect(response.status).toBe(404);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(assets.fetch).toHaveBeenCalledOnce();
+  });
+
+  it('un POST a una ruta que no existe no recibe la página', async () => {
+    const { call, assets } = setup();
+    assets.fetch.mockImplementation(async () => new Response('Not Found', { status: 404 }));
+    const response = await call(
+      new Request('https://motorepuestoscanos.com/productos', { method: 'POST' }),
+    );
+    expect(response.status).toBe(404);
     expect(assets.fetch).toHaveBeenCalledOnce();
   });
 
