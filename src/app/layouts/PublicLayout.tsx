@@ -8,6 +8,7 @@ import {
   Footer,
   Header,
   LocalBusinessData,
+  usePublicArea,
   type BackFallback,
 } from '@/shared/layout';
 import { DialogHistoryCleanup } from '@/shared/ui';
@@ -28,6 +29,7 @@ function useRouteBackFallback(): BackFallback | null {
 
 /** Estructura del sitio público: la lupa abre la búsqueda del catálogo y el carrito muestra sus unidades. */
 export function PublicLayout() {
+  usePublicArea();
   const [searchOpen, setSearchOpen] = useState(false);
   const cartCount = useCartCount();
   const routeBack = useRouteBackFallback();

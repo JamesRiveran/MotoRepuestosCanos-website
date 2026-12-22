@@ -4,7 +4,8 @@
   justify-content: center;
   gap: var(--space-2);
   border: 2px solid transparent;
-  border-radius: var(--radius-md);
+  /* Variables de componente: en el sitio público, píldora con degradado y brillo (v2.22) */
+  border-radius: var(--button-radius, var(--radius-md));
   font-family: var(--font-heading);
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -13,7 +14,8 @@
   transition:
     background-color var(--duration-fast) var(--easing),
     border-color var(--duration-fast) var(--easing),
-    color var(--duration-fast) var(--easing);
+    color var(--duration-fast) var(--easing),
+    box-shadow var(--duration-fast) var(--easing);
   white-space: nowrap;
 }
 
@@ -45,12 +47,13 @@
 }
 
 .primary {
-  background: var(--action-primary);
+  background: var(--button-primary-bg, var(--action-primary));
+  box-shadow: var(--button-primary-shadow, none);
   color: var(--action-on-primary);
 }
 
 .primary:hover:not(:disabled) {
-  background: var(--action-primary-hover);
+  background: var(--button-primary-bg-hover, var(--action-primary-hover));
 }
 
 .secondary {
