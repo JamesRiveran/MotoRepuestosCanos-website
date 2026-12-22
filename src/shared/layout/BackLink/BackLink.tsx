@@ -25,6 +25,8 @@ export function BackLink({ fallback, className }: BackLinkProps) {
   useLocation();
   const navigate = useNavigate();
   const action = resolveBack(hasInAppHistory(window.history.state), fallback);
+  // Sin historial y sin destino todavía: guarda su lugar, invisible (no se enfoca ni se toca)
+  const waiting = fallback.pending === true && action.kind === 'fallback';
 
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (action.kind !== 'history' || opensElsewhere(event)) return;
@@ -39,7 +41,7 @@ export function BackLink({ fallback, className }: BackLinkProps) {
       leftIcon={<ArrowLeft size={20} aria-hidden="true" />}
       aria-label={action.ariaLabel}
       onClick={onClick}
-      className={cx(styles.link, className)}
+      className={cx(styles.link, waiting && styles.waiting, className)}
     >
       {action.text}
     </ButtonLink>

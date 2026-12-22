@@ -11,4 +11,5 @@ export {
   resolveBack,
   type BackAction,
   type BackFallback,
+  type PageBackFallback,
 } from './back-target';

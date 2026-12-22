@@ -1,22 +1,29 @@
 import { createContext, useContext, useEffect } from 'react';
-import type { BackFallback } from './back-target';
+import type { PageBackFallback } from './back-target';
 
 /** La página actual cambia el destino de respaldo que declaró su ruta (ficha y catálogo). */
-export const BackFallbackContext = createContext<((fallback: BackFallback | null) => void) | null>(
+export const BackFallbackContext = createContext<((fallback: PageBackFallback) => void) | null>(
   null,
 );
 
 /**
- * Declara el destino de respaldo de la página según sus datos (p. ej. la categoría de la ficha).
- * Fuera de un diseño con botón «Volver» no hace nada.
+ * Declara el destino de respaldo de la página según sus datos (p. ej. la categoría de la ficha);
+ * `'pending'` mientras esos datos cargan. Fuera de un diseño con botón «Volver» no hace nada.
  */
-export function useBackFallback(fallback: BackFallback | null): void {
+export function useBackFallback(fallback: PageBackFallback): void {
   const setFallback = useContext(BackFallbackContext);
-  const to = fallback?.to;
-  const label = fallback?.label;
+  const pending = fallback === 'pending';
+  const to = pending ? undefined : fallback?.to;
+  const label = pending ? undefined : fallback?.label;
   useEffect(() => {
-    if (!setFallback || to === undefined || label === undefined) return;
-    setFallback({ to, label });
+    if (!setFallback) return;
+    if (pending) {
+      setFallback('pending');
+    } else if (to !== undefined && label !== undefined) {
+      setFallback({ to, label });
+    } else {
+      return;
+    }
     return () => setFallback(null);
-  }, [setFallback, to, label]);
+  }, [setFallback, pending, to, label]);
 }

@@ -69,6 +69,15 @@ export function CloseOnBack({ onClose }: { onClose: () => void }) {
     // Solo al abrir y al cerrar: el resto lo sigue el efecto de abajo
   }, [id, router]);
 
+  // La última URL del diálogo se toma del router en cuanto cambia, sin esperar a que React la
+  // dibuje: en WebKit un «atrás» justo después de elegir llegaba antes y se perdía lo elegido
+  useEffect(() => {
+    if (!router) return;
+    return router.subscribe((state) => {
+      if (dialogMark(state.location.state) === id) lastMarkedUrl.current = urlOf(state.location);
+    });
+  }, [id, router]);
+
   useEffect(() => {
     if (marked) {
       seenMarked.current = true;

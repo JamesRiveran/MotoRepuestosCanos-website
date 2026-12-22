@@ -92,6 +92,24 @@ describe('diálogos que se cierran con el «atrás» (RF-52)', () => {
     expect(dialogMark(router.state.location.state)).toBeUndefined();
   });
 
+  it('si el «atrás» llega antes de que se dibuje lo elegido, lo conserva igual (WebKit, 22-dic)', async () => {
+    const { router } = setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir panel' }));
+    await waitFor(() => expect(dialogMark(router.state.location.state)).toBeDefined());
+
+    // La URL cambia y el «atrás» llega sin que React alcance a dibujar entre los dos
+    await act(async () => {
+      await router.navigate('/?marca=ngk', {
+        ...dialogAwareNavigation(router.state.location.state),
+      });
+      await router.navigate(-1);
+    });
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(router.state.location.search).toBe('?marca=ngk'));
+    expect(dialogMark(router.state.location.state)).toBeUndefined();
+  });
+
   it('un enlace del panel lleva a otra página; al volver se salta la entrada del panel', async () => {
     const { router, firstKey, back } = setup();
     await userEvent.click(screen.getByRole('button', { name: 'Abrir panel' }));

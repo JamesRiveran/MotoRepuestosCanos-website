@@ -45,9 +45,16 @@ export function useCatalogPage() {
     }
   }, [total, pageCount, filters, setFilters, search.isPlaceholderData]);
 
-  // «Volver» de quien entró directo (RF-52): un nivel más arriba
+  // «Volver» de quien entró directo (RF-52): un nivel más arriba. Con una categoría en la URL, el
+  // nivel de arriba se sabe cuando llega el árbol: mientras tanto el botón guarda su lugar
   const back = catalogBackDestination(filters, path);
-  useBackFallback(back ? backTo(back.name, back.to) : HOME_BACK);
+  useBackFallback(
+    categories.isLoading && filters.cat !== ''
+      ? 'pending'
+      : back
+        ? backTo(back.name, back.to)
+        : HOME_BACK,
+  );
 
   return {
     filters,
