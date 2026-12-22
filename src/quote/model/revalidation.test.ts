@@ -57,20 +57,17 @@ describe('revalidateLines (RF-33, v2.4)', () => {
     expect(result.lines[0]).toMatchObject({ sku: 'NUEVO', name: 'Nombre nuevo', quantity: 4 });
   });
 
-  describe('tarifa de IVA (v2.15)', () => {
-    it('pasa a exento con el mismo precio: se actualiza y se avisa', () => {
+  describe('tarifa de IVA (v2.15 y v2.21)', () => {
+    it('pasa a exento con el mismo precio: se actualiza sin aviso (v2.21)', () => {
       const result = revalidateLines([line('a', 1000)], [{ ...current('a', 1000), taxRate: 0 }]);
       expect(result.lines[0]?.taxRate).toBe(0);
-      expect(result.changes).toEqual([
-        { type: 'tax', productId: 'a', name: 'Producto a', exempt: true, price: 1000 },
-      ]);
+      expect(result.changes).toEqual([]);
     });
 
-    it('deja de ser exento con el mismo precio: se avisa', () => {
+    it('deja de ser exento con el mismo precio: se actualiza sin aviso (v2.21)', () => {
       const result = revalidateLines([{ ...line('a', 1000), taxRate: 0 }], [current('a', 1000)]);
-      expect(result.changes).toEqual([
-        { type: 'tax', productId: 'a', name: 'Producto a', exempt: false, price: 1000 },
-      ]);
+      expect(result.lines[0]?.taxRate).toBe(13);
+      expect(result.changes).toEqual([]);
     });
 
     it('cambian la tarifa y el precio: un solo aviso, el del precio', () => {

@@ -55,11 +55,19 @@ describe('ProductDetailPage', () => {
     window.localStorage.clear();
   });
 
-  it('un producto exento dice «Exento de IVA» (v2.15)', async () => {
+  it('un producto exento no lleva nota de IVA (v2.21)', async () => {
     vi.mocked(getProduct).mockResolvedValue({ ...bujia, taxRate: 0 });
     renderAt();
-    expect(await screen.findByText('Exento de IVA')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: bujia.name })).toBeInTheDocument();
+    expect(screen.getByText('₡2.475')).toBeInTheDocument();
+    expect(screen.queryByText(/exento/i)).not.toBeInTheDocument();
     expect(screen.queryByText('IVA incluido')).not.toBeInTheDocument();
+  });
+
+  it('un producto con IVA dice «IVA incluido»', async () => {
+    vi.mocked(getProduct).mockResolvedValue(bujia);
+    renderAt();
+    expect(await screen.findByText('IVA incluido')).toBeInTheDocument();
   });
 
   it('muestra los datos del producto, sus categorías y etiquetas', async () => {

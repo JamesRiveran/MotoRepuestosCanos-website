@@ -75,10 +75,10 @@ describe('CatalogPage', () => {
     expect(screen.getAllByText('Foto próximamente')).toHaveLength(3);
   });
 
-  it('la tarjeta indica solo los exentos; los demás muestran solo el precio (v2.15)', async () => {
+  it('las tarjetas muestran solo el precio, sin nota de IVA ni «Exento» (v2.21)', async () => {
     renderAt('/productos');
     await screen.findByRole('link', { name: 'Kit negativo' });
-    expect(screen.getAllByText('Exento de IVA')).toHaveLength(1);
+    expect(screen.queryByText(/exento/i)).not.toBeInTheDocument();
     expect(screen.queryByText('IVA incluido')).not.toBeInTheDocument();
   });
 

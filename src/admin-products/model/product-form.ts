@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { customerTaxNote, formatColones } from '@/shared/format';
 import type { AdminProduct } from './admin-product';
 import { parseDecimal } from './decimal';
 import {
@@ -150,4 +151,15 @@ export function toSaveInput(
     categoryIds: values.categoryIds,
     tags: values.tags,
   };
+}
+
+/**
+ * Texto de la vista previa del precio en el formulario (v2.21, aprobado el 22-dic): con IVA,
+ * «El cliente verá: ₡X · IVA incluido»; exento, «El cliente verá: ₡X (sin nota de IVA por ser
+ * exento)», porque al cliente ya no se le indica que un producto es exento.
+ */
+export function finalPricePreviewText(finalPrice: number, taxRate: number): string {
+  const price = `El cliente verá: ${formatColones(finalPrice)}`;
+  const note = customerTaxNote(taxRate);
+  return note === null ? `${price} (sin nota de IVA por ser exento)` : `${price} · ${note}`;
 }

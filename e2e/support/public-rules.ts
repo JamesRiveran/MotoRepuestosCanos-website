@@ -13,6 +13,23 @@ export async function expectNoStockText(page: Page) {
   expect(text, 'el cliente no debe ver existencias').not.toMatch(STOCK_WORDS);
 }
 
+/**
+ * Al cliente nunca se le dice que un producto es exento de IVA (requerimientos v2.21): ni en la
+ * página ni en el mensaje de WhatsApp. Los exentos no llevan ninguna nota de impuestos.
+ */
+export const EXEMPT_WORDS = /\bexent[oa]s?\b/i;
+
+/** El texto visible de la página no dice «exento». */
+export async function expectNoExemptText(page: Page) {
+  const text = await page.locator('body').innerText();
+  expect(text, 'el cliente no debe ver «Exento de IVA»').not.toMatch(EXEMPT_WORDS);
+}
+
+/** El mensaje de WhatsApp no dice «exento». */
+export function expectNoExemptInMessage(text: string) {
+  expect(text, 'el mensaje de WhatsApp no debe decir «exento»').not.toMatch(EXEMPT_WORDS);
+}
+
 /** Nunca se dice «solicitud enviada»: el cliente envía el mensaje desde WhatsApp (sección 9). */
 export async function expectNoSentClaim(page: Page) {
   const text = await page.locator('body').innerText();

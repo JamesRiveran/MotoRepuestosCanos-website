@@ -296,7 +296,9 @@ describe('AdminProductFormPage', () => {
     expect(screen.getByText('El cliente verá: ₡57 · IVA incluido')).toBeInTheDocument();
     await userEvent.clear(rate);
     await userEvent.type(rate, '0');
-    expect(screen.getByText('El cliente verá: ₡50 · Exento de IVA')).toBeInTheDocument();
+    expect(
+      screen.getByText('El cliente verá: ₡50 (sin nota de IVA por ser exento)'),
+    ).toBeInTheDocument();
     await userEvent.clear(rate);
     await userEvent.type(rate, '10');
     expect(screen.getByText('El cliente verá: ₡55 · IVA incluido')).toBeInTheDocument();

@@ -2,6 +2,8 @@ import { expect, test } from './support/test';
 import { cartLines, firstCatalogProduct, productLinks } from './support/catalog';
 import {
   blockWhatsApp,
+  expectNoExemptInMessage,
+  expectNoExemptText,
   expectNoSentClaim,
   expectNoStockText,
   watchStockRequests,
@@ -32,6 +34,7 @@ test('buscar → agregar → modificar → revalidar → WhatsApp', async ({ pag
   await expect(page).toHaveURL(/\/productos\?.*q=/);
   await expect(productLinks(page).filter({ hasText: product.name }).first()).toBeVisible();
   await expectNoStockText(page);
+  await expectNoExemptText(page);
 
   // Agregar desde la tarjeta
   await page
@@ -50,6 +53,7 @@ test('buscar → agregar → modificar → revalidar → WhatsApp', async ({ pag
   const [line] = await cartLines(page);
   expect(line?.name).toBe(product.name);
   await expectNoStockText(page);
+  await expectNoExemptText(page);
 
   // Revalidar: un producto que ya no está y un precio viejo en el carrito guardado
   await page.evaluate(
@@ -71,6 +75,7 @@ test('buscar → agregar → modificar → revalidar → WhatsApp', async ({ pag
   await expect(changes).toContainText(product.name);
   await expect(changes).toContainText(/Antes ₡[\d.]+ → ahora ₡[\d.]+/);
   await expectNoStockText(page);
+  await expectNoExemptText(page);
   await changes.getByRole('button', { name: 'Continuar' }).click();
 
   // Aviso de condiciones (RF-21) y enlace con el mensaje de la sección 9.1
@@ -85,7 +90,9 @@ test('buscar → agregar → modificar → revalidar → WhatsApp', async ({ pag
   expect(text).toContain(`1. ${product.name}`);
   expect(text).toContain(`SKU: ${line!.sku}`);
   expect(text).toContain('Cantidad: 2');
-  expect(text).toMatch(/Precio unitario: ₡[\d.]+ \((IVA incluido|exento de IVA)\)/);
+  // v2.21: «(IVA incluido)» o, en los exentos, ninguna nota
+  expect(text).toMatch(/Precio unitario: ₡[\d.]+( \(IVA incluido\))?\n/);
+  expectNoExemptInMessage(text);
   expect(text).toContain('Total estimado: ₡');
   expect(text).toContain('¿Podrían confirmarme la disponibilidad de estos productos?');
   expect(text).not.toContain(GHOST.name);
@@ -111,6 +118,7 @@ test('consulta individual por WhatsApp desde la ficha, sin tocar el carrito', as
   await page.goto(product.href);
   await expect(page.getByRole('heading', { level: 1, name: product.name })).toBeVisible();
   await expectNoStockText(page);
+  await expectNoExemptText(page);
 
   await page
     .getByRole('button', { name: /WhatsApp/ })
@@ -141,7 +149,7 @@ test('consulta individual por WhatsApp desde la ficha, sin tocar el carrito', as
   expect(stockRequests).toEqual([]);
 });
 
-test('el cliente no ve existencias en ninguna pantalla pública', async ({ page }) => {
+test('el cliente no ve existencias ni «exento» en ninguna pantalla pública', async ({ page }) => {
   // Recorre seis páginas esperando a que la red quede quieta: con varios navegadores a la vez tarda
   test.slow();
   const stockRequests = watchStockRequests(page);
@@ -151,6 +159,7 @@ test('el cliente no ve existencias en ninguna pantalla pública', async ({ page 
     await expect(page.getByRole('main')).toBeVisible();
     await page.waitForLoadState('networkidle');
     await expectNoStockText(page);
+    await expectNoExemptText(page);
   }
   // Ficha con el producto en el carrito
   await page.goto(product.href);
@@ -161,5 +170,6 @@ test('el cliente no ve existencias en ninguna pantalla pública', async ({ page 
   await page.goto('/carrito');
   await expect(page.getByRole('heading', { name: 'Tu lista de repuestos' })).toBeVisible();
   await expectNoStockText(page);
+  await expectNoExemptText(page);
   expect(stockRequests).toEqual([]);
 });

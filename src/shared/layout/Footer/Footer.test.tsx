@@ -74,6 +74,16 @@ describe('barra superior y pie de página', () => {
     ).toBeInTheDocument();
   });
 
+  it('la nota legal dice «Precios finales en colones» y no menciona a los exentos (v2.21)', () => {
+    site.business = fullBusiness;
+    renderLayout();
+    const footer = screen.getByRole('contentinfo');
+    expect(footer).toHaveTextContent(
+      'Precios finales en colones. La disponibilidad se confirma por WhatsApp.',
+    );
+    expect(footer).not.toHaveTextContent(/exento/i);
+  });
+
   it('el destello plateado va en la franja superior y no en el pie (v2.18)', () => {
     site.business = fullBusiness;
     renderLayout();

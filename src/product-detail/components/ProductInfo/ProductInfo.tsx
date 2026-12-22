@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { catalogHref, type CategoryNode } from '@/catalog';
-import { formatColones, taxLabel } from '@/shared/format';
+import { customerTaxNote, formatColones } from '@/shared/format';
 import type { ProductDetail } from '../../model';
 import styles from './ProductInfo.module.css';
 
@@ -14,6 +14,8 @@ export type ProductInfoProps = {
 
 /** Datos del producto (RF-02): nombre, SKU, precio final, descripción, categorías y etiquetas. */
 export function ProductInfo({ product, description, category, otherCategories }: ProductInfoProps) {
+  // v2.21: «IVA incluido» en los que lo llevan; los exentos, sin nota
+  const taxNote = customerTaxNote(product.taxRate);
   return (
     <div className={styles.info}>
       {category && (
@@ -25,7 +27,7 @@ export function ProductInfo({ product, description, category, otherCategories }:
       <p className={styles.sku}>SKU {product.sku}</p>
       <p className={styles.priceRow}>
         <span className={styles.price}>{formatColones(product.price)}</span>
-        <span className={styles.tax}>{taxLabel(product.taxRate)}</span>
+        {taxNote && <span className={styles.tax}>{taxNote}</span>}
       </p>
       {description && <p className={styles.description}>{description}</p>}
 
