@@ -68,7 +68,8 @@ test('panel: subir guarda foto y miniatura; reemplazar y eliminar borran las ant
 
   // Crear con foto: se guardan la grande y la miniatura
   await page.goto('/admin/productos/nuevo');
-  await page.getByLabel('SKU').fill(sku);
+  // Exacto: el buscador del listado («Buscar por nombre o SKU») sigue en pantalla un instante
+  await page.getByRole('textbox', { name: 'SKU', exact: true }).fill(sku);
   await page.getByLabel('Nombre').fill(name);
   await page.getByLabel('Precio sin IVA (₡)').fill('1234');
   await page.getByLabel('Stock').fill('1');

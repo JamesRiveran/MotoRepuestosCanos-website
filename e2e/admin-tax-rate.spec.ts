@@ -36,7 +36,8 @@ test('panel: tarifa 0 (exento) → catálogo, ficha, carrito y WhatsApp → tari
   // Panel: precio sin IVA 1000 y tarifa 0, con la vista previa del precio final
   await signIn(page, credentials!);
   await page.getByRole('link', { name: 'Nuevo producto' }).click();
-  await page.getByLabel('SKU').fill(sku);
+  // Exacto: el buscador del listado («Buscar por nombre o SKU») sigue en pantalla un instante
+  await page.getByRole('textbox', { name: 'SKU', exact: true }).fill(sku);
   await page.getByLabel('Nombre').fill(name);
   await page.getByLabel('Precio sin IVA (₡)').fill('1000');
   await expect(page.getByLabel('Tarifa de IVA (%)')).toHaveValue('13');
