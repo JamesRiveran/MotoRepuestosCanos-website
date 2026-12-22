@@ -3,3 +3,8 @@
   line-height: var(--leading-normal, 1.5);
   resize: vertical;
 }
+
+/* Más específico que .control: el área de texto nunca toma la píldora del sitio público (v2.22) */
+.textarea.textarea {
+  border-radius: var(--radius-md);
+}

@@ -41,12 +41,14 @@
 }
 
 .primary {
-  background: var(--action-primary);
+  background: var(--button-primary-bg, var(--action-primary));
+  box-shadow: var(--button-primary-shadow, none);
   color: var(--action-on-primary);
 }
 
 .primary:hover {
-  background: var(--action-primary-hover);
+  background: var(--button-primary-bg-hover, var(--action-primary-hover));
+  box-shadow: var(--button-primary-shadow-hover, var(--button-primary-shadow, none));
 }
 
 .badge {
