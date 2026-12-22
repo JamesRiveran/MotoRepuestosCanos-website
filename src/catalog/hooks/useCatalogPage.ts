@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
+import { backTo, HOME_BACK, useBackFallback } from '@/shared/layout';
 import {
   activeFilters,
   applicableFilters,
+  catalogBackDestination,
   catalogHeading,
   clearFilters,
   formatProductCount,
@@ -42,6 +44,10 @@ export function useCatalogPage() {
       setFilters({ ...filters, page: pageCount }, { replace: true });
     }
   }, [total, pageCount, filters, setFilters, search.isPlaceholderData]);
+
+  // «Volver» de quien entró directo (RF-52): un nivel más arriba
+  const back = catalogBackDestination(filters, path);
+  useBackFallback(back ? backTo(back.name, back.to) : HOME_BACK);
 
   return {
     filters,

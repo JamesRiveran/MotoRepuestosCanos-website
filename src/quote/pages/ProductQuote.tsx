@@ -42,6 +42,7 @@ export function ProductQuote({ product, variant = 'full' }: ProductQuoteProps) {
         title={quote.step === 'opened' ? 'Abrimos WhatsApp con tu mensaje' : 'Antes de continuar'}
         size="sm"
         focusKey={quote.step}
+        closeOnBack
         footer={
           <QuoteActions>
             <Button variant="secondary" onClick={quote.close}>

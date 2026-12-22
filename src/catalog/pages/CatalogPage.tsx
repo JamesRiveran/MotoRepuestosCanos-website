@@ -95,6 +95,7 @@ export function CatalogPage({ renderProductActions }: CatalogPageProps) {
         onClose={() => setFiltersOpen(false)}
         title="Filtros"
         side="bottom"
+        closeOnBack
         footer={
           <Button fullWidth onClick={() => setFiltersOpen(false)}>
             {page.countLabel ? `Ver ${page.countLabel}` : 'Ver productos'}

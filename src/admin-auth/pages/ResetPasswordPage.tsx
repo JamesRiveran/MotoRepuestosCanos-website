@@ -1,10 +1,13 @@
-import { Link } from 'react-router';
 import { routes } from '@/shared/config';
+import { BackLink, BACK_TEXTS } from '@/shared/layout';
 import { AuthCard } from '../components/AuthCard/AuthCard';
 import { FormAlert } from '../components/FormAlert/FormAlert';
 import { ResetRequestForm } from '../components/ResetRequestForm/ResetRequestForm';
 import { useRequestPasswordReset } from '../hooks';
 import { authErrorMessage } from '../model';
+
+/** «Volver» de quien entró directo (RF-52): el ingreso al panel. */
+const BACK_TO_LOGIN = { to: routes.adminLogin, label: `${BACK_TEXTS.back} al ingreso` };
 
 /** /admin/recuperar-clave: envía el enlace para definir una contraseña nueva. */
 export function ResetPasswordPage() {
@@ -16,7 +19,7 @@ export function ResetPasswordPage() {
       <AuthCard
         title="Recuperar contraseña"
         lead="Te enviaremos un enlace para definir una contraseña nueva."
-        footer={<Link to={routes.adminLogin}>Volver al ingreso</Link>}
+        footer={<BackLink fallback={BACK_TO_LOGIN} />}
       >
         {request.isSuccess ? (
           <FormAlert tone="success">

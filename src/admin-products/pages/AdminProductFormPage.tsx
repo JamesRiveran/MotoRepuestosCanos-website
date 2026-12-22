@@ -1,13 +1,16 @@
-import { ArrowLeft, SearchX } from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { SearchX } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
 import { usePanelAccess } from '@/admin-auth';
 import { getProductImageUrl } from '@/catalog';
 import { routes } from '@/shared/config';
+import { backTo, BackLink } from '@/shared/layout';
 import { Button, ButtonLink, EmptyState, Spinner } from '@/shared/ui';
 import { BackgroundRemover } from '../components/BackgroundRemover/BackgroundRemover';
 import { ImageCropper } from '../components/ImageCropper/ImageCropper';
 import { ImageField } from '../components/ImageField/ImageField';
 import { ProductForm, type FormPermissions } from '../components/ProductForm/ProductForm';
+import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog/UnsavedChangesDialog';
 import {
   useAdminCategories,
   useAdminProduct,
@@ -15,9 +18,13 @@ import {
   useImageCropper,
   useNewProductId,
   useProductEditorState,
+  useUnsavedChangesGuard,
 } from '../hooks';
 import { adminErrorMessage, EMPTY_PRODUCT_FORM, toFormValues, type AdminProduct } from '../model';
 import styles from './AdminProductFormPage.module.css';
+
+/** «Volver» de quien entró directo (RF-52): el listado del panel. */
+const BACK_TO_LIST = backTo('productos', routes.admin);
 
 function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
   const navigate = useNavigate();
@@ -31,12 +38,19 @@ function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
   };
   can.save = can.edit || can.photo || can.publish;
   const categories = useAdminCategories();
+  const [formDirty, setFormDirty] = useState(false);
+  // Con cambios sin guardar se avisa antes de salir (v2.17), salvo al volver al listado tras guardar
+  const saved = useRef(false);
   const state = useProductEditorState(
     id,
     product,
     getProductImageUrl(product?.imagePath),
     can.photo,
+    () => {
+      saved.current = true;
+    },
   );
+  const guard = useUnsavedChangesGuard(formDirty || state.image.changed, saved);
   const remover = useBackgroundRemover(state.image.original);
   const cropper = useImageCropper(state.image.source);
   const isNew = product === null;
@@ -45,9 +59,7 @@ function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
     <>
       <title>{`${isNew ? 'Nuevo producto' : 'Editar producto'} · Motorepuestos Canos`}</title>
       <div className={`container ${styles.page}`}>
-        <Link to={routes.admin} className={styles.back}>
-          <ArrowLeft size={16} aria-hidden="true" /> Productos
-        </Link>
+        <BackLink fallback={BACK_TO_LIST} className={styles.back} />
         <header>
           <h1 className={styles.title}>
             {isNew ? 'Nuevo producto' : can.save ? 'Editar producto' : 'Producto'}
@@ -90,6 +102,7 @@ function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
           submitting={state.saving}
           onSubmit={state.submit}
           onCancel={() => navigate(routes.admin)}
+          onDirtyChange={setFormDirty}
           permissions={can}
         />
         <BackgroundRemover
@@ -108,6 +121,7 @@ function Editor({ id, product }: { id: string; product: AdminProduct | null }) {
           onConfirm={() => cropper.crop && state.image.confirmCrop(cropper.crop)}
           onCancel={state.image.cancelCrop}
         />
+        <UnsavedChangesDialog open={guard.asking} onStay={guard.stay} onLeave={guard.leave} />
       </div>
     </>
   );

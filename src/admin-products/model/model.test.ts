@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CategoryNode } from '@/catalog';
 import {
+  blocksLeaving,
   checkImage,
   EMPTY_PRODUCT_FORM,
   flattenCategories,
@@ -202,5 +203,13 @@ describe('mensaje al guardar', () => {
     expect(savedMessage({ isNew: false, isActive: false, oldImageRemoved: false })).toMatch(
       /^Cambios guardados\. El producto está oculto: no aparece en el catálogo\. La foto anterior no se pudo borrar/,
     );
+  });
+});
+
+describe('blocksLeaving (v2.17)', () => {
+  it('pregunta solo con cambios sin guardar y al ir a otra página', () => {
+    expect(blocksLeaving(true, '/admin/productos/p1', '/admin')).toBe(true);
+    expect(blocksLeaving(false, '/admin/productos/p1', '/admin')).toBe(false);
+    expect(blocksLeaving(true, '/admin/productos/p1', '/admin/productos/p1')).toBe(false);
   });
 });

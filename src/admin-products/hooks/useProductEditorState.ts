@@ -16,13 +16,15 @@ import { useSkuMatches } from './useSkuMatches';
 
 /**
  * Estado del formulario de producto: foto, SKU repetido, sugerencias y guardado. `canPhoto`
- * false (empleado sin «Subir y editar fotos»): la foto no se puede cambiar.
+ * false (empleado sin «Subir y editar fotos»): la foto no se puede cambiar. `beforeLeaving` corre
+ * justo antes de volver al listado después de guardar (deja pasar el aviso de cambios sin guardar).
  */
 export function useProductEditorState(
   id: string,
   product: AdminProduct | null,
   currentImageUrl: string | null,
   canPhoto = true,
+  beforeLeaving?: () => void,
 ) {
   const navigate = useNavigate();
   const { showToast } = useToast();
@@ -58,6 +60,7 @@ export function useProductEditorState(
               oldImageRemoved,
             }),
           });
+          beforeLeaving?.();
           navigate(routes.admin);
         },
       },
@@ -82,6 +85,8 @@ export function useProductEditorState(
         void image.confirmCrop(crop);
       },
       cancelCrop: image.cancelCrop,
+      /** Se eligió o se quitó una foto y aún no se guardó. */
+      changed: image.picked !== null || removed,
       remove: () => {
         image.clear();
         setRemoved(true);

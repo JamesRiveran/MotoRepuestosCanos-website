@@ -37,7 +37,8 @@ test('panel: crear (nace oculto) → publicar → catálogo → ocultar → reti
   await page.getByRole('link', { name: 'Nuevo producto' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Nuevo producto' })).toBeVisible();
   await expect(page.getByRole('switch', { name: 'Publicar en el catálogo' })).not.toBeChecked();
-  await page.getByLabel('SKU').fill(sku);
+  // Exacto: el buscador del listado («Buscar por nombre o SKU») sigue en pantalla un instante
+  await page.getByRole('textbox', { name: 'SKU', exact: true }).fill(sku);
   await page.getByLabel('Nombre').fill(name);
   // Precio sin IVA con la tarifa por omisión (13 %): 3824 × 1,13 = 4321,12 → ₡4.321 (v2.15)
   await page.getByLabel('Precio sin IVA (₡)').fill('3824');

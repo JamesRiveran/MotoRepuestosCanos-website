@@ -9,8 +9,9 @@ import { HomePage } from '@/home';
 import { ProductDetailPage } from '@/product-detail';
 import { CartQuote, ProductQuote } from '@/quote';
 import { routes } from '@/shared/config';
+import { backTo, HOME_BACK } from '@/shared/layout';
 import { AdminLayout } from './layouts/AdminLayout';
-import { PublicLayout } from './layouts/PublicLayout';
+import { PublicLayout, type PublicRouteHandle } from './layouts/PublicLayout';
 import { RootLayout } from './layouts/RootLayout';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -28,6 +29,10 @@ const needs = (panelSection: PanelRouteHandle['panelSection']): PanelRouteHandle
 const adminScreen =
   (pick: (m: Awaited<ReturnType<typeof loadAdminScreens>>) => ComponentType) => () =>
     loadAdminScreens().then((m) => ({ Component: pick(m) }));
+
+/** Destino de «Volver» si se entró directo (RF-52); la ficha y el catálogo lo precisan con sus datos. */
+const back = (fallback: PublicRouteHandle['back']): PublicRouteHandle => ({ back: fallback });
+const TO_CATALOG = backTo('Productos', routes.catalog);
 
 /** Botones de cada tarjeta de producto: consulta por WhatsApp y «Agregar» al carrito. */
 function productActions(product: CatalogProduct) {
@@ -49,13 +54,18 @@ export const appRoutes: RouteObject[] = [
           { path: routes.home, element: <HomePage renderProductActions={productActions} /> },
           {
             path: routes.catalog,
+            handle: back(HOME_BACK),
             element: <CatalogPage renderProductActions={productActions} />,
           },
-          { path: routes.productPattern, element: <ProductDetailPage /> },
-          { path: routes.cart, element: <CartPage quoteAction={<CartQuote />} /> },
-          { path: routes.about, element: <AboutPage /> },
-          { path: routes.contact, element: <ContactPage /> },
-          { path: '*', element: <NotFoundPage /> },
+          { path: routes.productPattern, handle: back(TO_CATALOG), element: <ProductDetailPage /> },
+          {
+            path: routes.cart,
+            handle: back(TO_CATALOG),
+            element: <CartPage quoteAction={<CartQuote />} />,
+          },
+          { path: routes.about, handle: back(HOME_BACK), element: <AboutPage /> },
+          { path: routes.contact, handle: back(HOME_BACK), element: <ContactPage /> },
+          { path: '*', handle: back(HOME_BACK), element: <NotFoundPage /> },
         ],
       },
       {

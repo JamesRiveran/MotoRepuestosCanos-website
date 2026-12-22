@@ -1,14 +1,48 @@
-import { useState } from 'react';
-import { Outlet, ScrollRestoration } from 'react-router';
+import { useCallback, useState } from 'react';
+import { Outlet, ScrollRestoration, useLocation, useMatches } from 'react-router';
 import { useCartCount } from '@/cart';
 import { CatalogSectionLinks, HeaderSearch } from '@/catalog';
-import { Footer, Header, LocalBusinessData } from '@/shared/layout';
+import {
+  BackBar,
+  BackFallbackContext,
+  Footer,
+  Header,
+  LocalBusinessData,
+  type BackFallback,
+} from '@/shared/layout';
+import { DialogHistoryCleanup } from '@/shared/ui';
 import styles from './PublicLayout.module.css';
+
+/** `handle` de una ruta pública: a dónde lleva «Volver» si se entró directo (RF-52). */
+export type PublicRouteHandle = { back?: BackFallback };
+
+/** Destino de respaldo que declara la ruta actual; sin él (el inicio) no hay botón «Volver». */
+function useRouteBackFallback(): BackFallback | null {
+  const matches = useMatches();
+  for (let i = matches.length - 1; i >= 0; i -= 1) {
+    const back = (matches[i]?.handle as PublicRouteHandle | undefined)?.back;
+    if (back) return back;
+  }
+  return null;
+}
 
 /** Estructura del sitio público: la lupa abre la búsqueda del catálogo y el carrito muestra sus unidades. */
 export function PublicLayout() {
   const [searchOpen, setSearchOpen] = useState(false);
   const cartCount = useCartCount();
+  const routeBack = useRouteBackFallback();
+  // La ficha y el catálogo lo precisan con sus datos (categoría del producto, sección elegida);
+  // se guarda con su ruta para que, al cambiar de página, nunca se vea el de la anterior
+  const { pathname } = useLocation();
+  const [pageBack, setPageBack] = useState<{ pathname: string; fallback: BackFallback } | null>(
+    null,
+  );
+  const declarePageBack = useCallback(
+    (fallback: BackFallback | null) => setPageBack(fallback && { pathname, fallback }),
+    [pathname],
+  );
+  const pageFallback = pageBack?.pathname === pathname ? pageBack.fallback : null;
+  const back = routeBack && (pageFallback ?? routeBack);
 
   return (
     <div className={styles.layout}>
@@ -18,11 +52,15 @@ export function PublicLayout() {
       <Header cartCount={cartCount} onSearchClick={() => setSearchOpen(true)} />
       <HeaderSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
       <main id="contenido" className={styles.main} tabIndex={-1}>
-        <Outlet />
+        {back && <BackBar fallback={back} />}
+        <BackFallbackContext.Provider value={declarePageBack}>
+          <Outlet />
+        </BackFallbackContext.Provider>
       </main>
       <Footer sections={<CatalogSectionLinks />} />
       <LocalBusinessData />
       <ScrollRestoration />
+      <DialogHistoryCleanup />
     </div>
   );
 }

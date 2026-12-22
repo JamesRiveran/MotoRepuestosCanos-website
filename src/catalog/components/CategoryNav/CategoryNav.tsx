@@ -1,7 +1,7 @@
 import { useId } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { routes } from '@/shared/config';
-import { cx } from '@/shared/ui';
+import { cx, dialogAwareNavigation } from '@/shared/ui';
 import { catalogSearch, withCategory, type CatalogFilters, type CategoryNode } from '../../model';
 import styles from './CategoryNav.module.css';
 
@@ -16,6 +16,8 @@ export type CategoryNavProps = {
 export function CategoryNav({ tree, path, filters }: CategoryNavProps) {
   const titleId = useId();
   const openIds = new Set(path.map((node) => node.id));
+  // En el panel de filtros del móvil, el «atrás» cierra el panel y conserva la categoría (RF-52)
+  const inDialog = dialogAwareNavigation(useLocation().state);
 
   const linkFor = (slug: string) => ({
     pathname: routes.catalog,
@@ -31,6 +33,7 @@ export function CategoryNav({ tree, path, filters }: CategoryNavProps) {
             <Link
               to={linkFor(node.slug)}
               preventScrollReset
+              {...inDialog}
               aria-current={current ? 'page' : undefined}
               className={cx(styles.link, current && styles.current)}
             >
@@ -55,6 +58,7 @@ export function CategoryNav({ tree, path, filters }: CategoryNavProps) {
           <Link
             to={linkFor('')}
             preventScrollReset
+            {...inDialog}
             aria-current={filters.cat ? undefined : 'page'}
             className={cx(styles.link, !filters.cat && styles.current)}
           >

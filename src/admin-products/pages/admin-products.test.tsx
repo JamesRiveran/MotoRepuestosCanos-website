@@ -532,3 +532,78 @@ describe('roles del panel: lo que ve un empleado según sus módulos (v2.14)', (
     );
   });
 });
+
+describe('AdminProductFormPage: cambios sin guardar (v2.17)', () => {
+  const renderEdit = async () => {
+    services.getAdminProduct.mockResolvedValue(product({ imagePath: 'products/p1/a.webp' }));
+    renderWithProviders(<AdminProductFormPage />, {
+      route: '/admin/productos/p1',
+      path: '/admin/productos/:id',
+    });
+    await screen.findByRole('heading', { name: 'Editar producto' });
+  };
+  const back = () => screen.getByRole('link', { name: 'Volver a productos' });
+
+  it('sin cambios, «Volver» va directo al listado', async () => {
+    await renderEdit();
+    await userEvent.click(back());
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/admin$/);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('con cambios pregunta; «Seguir editando» conserva lo escrito', async () => {
+    await renderEdit();
+    await userEvent.type(screen.getByLabelText(/^Nombre/), ' nueva');
+    await userEvent.click(back());
+
+    const dialog = await screen.findByRole('dialog', { name: '¿Salir sin guardar?' });
+    expect(
+      within(dialog).getByText(
+        'Tienes cambios sin guardar en este producto. Si sales, se pierden.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Seguir editando' })).toHaveFocus();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Seguir editando' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/admin/productos/p1');
+    expect(screen.getByLabelText(/^Nombre/)).toHaveValue('Bujía NGK CR7HSA nueva');
+  });
+
+  it('«Salir sin guardar» sale; «Cancelar» también pregunta', async () => {
+    await renderEdit();
+    await userEvent.type(screen.getByLabelText(/^Nombre/), ' nueva');
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    const dialog = await screen.findByRole('dialog', { name: '¿Salir sin guardar?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salir sin guardar' }));
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/admin$/);
+    expect(services.saveProduct).not.toHaveBeenCalled();
+  });
+
+  it('quitar la foto sin guardar también cuenta como cambio', async () => {
+    await renderEdit();
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar' }));
+    await userEvent.click(back());
+    expect(await screen.findByRole('dialog', { name: '¿Salir sin guardar?' })).toBeInTheDocument();
+  });
+
+  it('después de guardar bien vuelve al listado sin preguntar', async () => {
+    await renderEdit();
+    await userEvent.type(screen.getByLabelText(/^Nombre/), ' nueva');
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/admin$/));
+    expect(screen.queryByRole('dialog', { name: '¿Salir sin guardar?' })).not.toBeInTheDocument();
+  });
+
+  it('con cambios, recargar o cerrar la pestaña pide confirmación al navegador', async () => {
+    await renderEdit();
+    const clean = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(clean);
+    expect(clean.defaultPrevented).toBe(false);
+
+    await userEvent.type(screen.getByLabelText(/^Nombre/), ' nueva');
+    const dirty = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(dirty);
+    expect(dirty.defaultPrevented).toBe(true);
+  });
+});

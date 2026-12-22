@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router';
+import { Outlet, ScrollRestoration } from 'react-router';
 import styles from './AdminLayout.module.css';
 
 /**
@@ -9,6 +9,8 @@ export function AdminLayout() {
   return (
     <div className={styles.layout}>
       <Outlet />
+      {/* Al volver con «Volver» o el «atrás» del navegador se recupera la posición (RF-52) */}
+      <ScrollRestoration />
     </div>
   );
 }

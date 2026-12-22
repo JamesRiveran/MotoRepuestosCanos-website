@@ -8,3 +8,13 @@ export { ThemeToggle, useTheme } from './theme';
 export type { Theme, ThemeToggleProps } from './theme';
 export { OpeningHours } from './OpeningHours/OpeningHours';
 export { LocalBusinessData } from './LocalBusinessData';
+export {
+  BackBar,
+  BackFallbackContext,
+  BackLink,
+  BACK_TEXTS,
+  backTo,
+  HOME_BACK,
+  useBackFallback,
+} from './BackLink';
+export type { BackFallback, BackLinkProps } from './BackLink';

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { toCartProduct, useAddToCart } from '@/cart';
-import { findCategoryPath, useCategoryTree } from '@/catalog';
+import { catalogHref, findCategoryPath, useCategoryTree } from '@/catalog';
+import { backTo, useBackFallback } from '@/shared/layout';
 import { displayDescription, isProductId, otherCategories, primaryCategoryPath } from '../model';
 import { useProduct } from './useProduct';
 
@@ -24,6 +25,11 @@ export function useProductPage() {
     const primary = primaryCategoryPath(paths);
     return { primaryPath: primary, others: otherCategories(paths, primary) };
   }, [product, tree.data]);
+
+  // «Volver» de quien entró directo (RF-52): la categoría principal, la misma de las migas de pan;
+  // sin categoría (o mientras carga), la ruta ya declara Productos
+  const leaf = primaryPath.at(-1);
+  useBackFallback(leaf ? backTo(leaf.name, catalogHref({ cat: leaf.slug })) : null);
 
   const notFound = !isProductId(id) || (query.isSuccess && product === null);
 

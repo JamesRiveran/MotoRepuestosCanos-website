@@ -53,7 +53,8 @@ test('panel: quitar el fondo verde deja las esquinas transparentes y el producto
   await signIn(page, credentials!);
   await page.goto('/admin/productos/nuevo');
   await expect(page.getByRole('heading', { level: 1, name: 'Nuevo producto' })).toBeVisible();
-  await page.getByLabel('SKU').fill(sku);
+  // Exacto: el buscador del listado («Buscar por nombre o SKU») sigue en pantalla un instante
+  await page.getByRole('textbox', { name: 'SKU', exact: true }).fill(sku);
   await page.getByLabel('Nombre').fill(`Producto de prueba E2E fondo ${sku}`);
   await page.getByLabel('Precio sin IVA (₡)').fill('1234');
   await page.getByLabel('Stock').fill('1');

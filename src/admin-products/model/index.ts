@@ -10,3 +10,4 @@ export * from './stock';
 export * from './request-error';
 export * from './saved-message';
 export * from './final-price';
+export * from './unsaved-changes';
