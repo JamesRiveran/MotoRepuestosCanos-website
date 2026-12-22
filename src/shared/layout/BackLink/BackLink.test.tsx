@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BackLink } from './BackLink';
-import { backTo } from './back-target';
+import { backTo, type BackFallback } from './back-target';
 
 function Where() {
   const location = useLocation();
@@ -13,11 +13,19 @@ function Where() {
 const motor = backTo('Motor', '/productos?cat=motor');
 
 /** `entries` simula el historial de la pestaña; `idx` es lo que React Router guarda en el navegador. */
-function renderBack({ entries, idx }: { entries: string[]; idx: number }) {
+function renderBack({
+  entries,
+  idx,
+  fallback = motor,
+}: {
+  entries: string[];
+  idx: number;
+  fallback?: BackFallback;
+}) {
   window.history.replaceState({ usr: null, key: 'k', idx }, '');
   const page = (
     <>
-      <BackLink fallback={motor} />
+      <BackLink fallback={fallback} />
       <Where />
     </>
   );
@@ -51,6 +59,23 @@ describe('BackLink', () => {
 
     await userEvent.click(link);
     expect(screen.getByTestId('location')).toHaveTextContent('/productos?cat=bujias&marca=ngk');
+  });
+
+  it('entrada directa con el destino pendiente: guarda su lugar sin verse (WebKit, 22-dic)', () => {
+    renderBack({ entries: ['/productos/p1'], idx: 0, fallback: { ...motor, pending: true } });
+    // visibility: hidden lo saca del árbol de accesibilidad y del foco; la clase lo aplica
+    const link = screen.getByText('Volver a Motor').closest('a');
+    expect(link?.className).toMatch(/waiting/);
+  });
+
+  it('con historial del sitio, un destino pendiente no importa: dice «Volver» y se ve', () => {
+    renderBack({
+      entries: ['/productos?cat=motor', '/productos/p1'],
+      idx: 1,
+      fallback: { ...motor, pending: true },
+    });
+    const link = screen.getByRole('link', { name: 'Volver a la página anterior' });
+    expect(link.className).not.toMatch(/waiting/);
   });
 
   it('con Ctrl (abrir en otra pestaña) no navega dentro de la pestaña actual', async () => {

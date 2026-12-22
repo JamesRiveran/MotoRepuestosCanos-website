@@ -10,6 +10,7 @@ import {
   LocalBusinessData,
   usePublicArea,
   type BackFallback,
+  type PageBackFallback,
 } from '@/shared/layout';
 import { DialogHistoryCleanup } from '@/shared/ui';
 import styles from './PublicLayout.module.css';
@@ -36,15 +37,18 @@ export function PublicLayout() {
   // La ficha y el catálogo lo precisan con sus datos (categoría del producto, sección elegida);
   // se guarda con su ruta para que, al cambiar de página, nunca se vea el de la anterior
   const { pathname } = useLocation();
-  const [pageBack, setPageBack] = useState<{ pathname: string; fallback: BackFallback } | null>(
-    null,
-  );
+  const [pageBack, setPageBack] = useState<{
+    pathname: string;
+    fallback: Exclude<PageBackFallback, null>;
+  } | null>(null);
   const declarePageBack = useCallback(
-    (fallback: BackFallback | null) => setPageBack(fallback && { pathname, fallback }),
+    (fallback: PageBackFallback) => setPageBack(fallback && { pathname, fallback }),
     [pathname],
   );
   const pageFallback = pageBack?.pathname === pathname ? pageBack.fallback : null;
-  const back = routeBack && (pageFallback ?? routeBack);
+  const back =
+    routeBack &&
+    (pageFallback === 'pending' ? { ...routeBack, pending: true } : (pageFallback ?? routeBack));
 
   return (
     <div className={styles.layout}>

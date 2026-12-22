@@ -27,9 +27,17 @@ export function useProductPage() {
   }, [product, tree.data]);
 
   // «Volver» de quien entró directo (RF-52): la categoría principal, la misma de las migas de pan;
-  // sin categoría (o mientras carga), la ruta ya declara Productos
+  // sin categoría, la ruta ya declara Productos. Mientras el producto o sus categorías cargan, el
+  // destino todavía no se sabe (`isLoading`: con un id inválido no se consulta y no espera): antes decía «Volver a Productos» y luego cambiaba (WebKit, 22-dic)
   const leaf = primaryPath.at(-1);
-  useBackFallback(leaf ? backTo(leaf.name, catalogHref({ cat: leaf.slug })) : null);
+  const categoryPending = tree.isPending && (product?.categorySlugs.length ?? 0) > 0;
+  useBackFallback(
+    query.isLoading || categoryPending
+      ? 'pending'
+      : leaf
+        ? backTo(leaf.name, catalogHref({ cat: leaf.slug }))
+        : null,
+  );
 
   const notFound = !isProductId(id) || (query.isSuccess && product === null);
 
@@ -40,7 +48,7 @@ export function useProductPage() {
     otherCategories: others,
     // Las categorías llegan después del producto: mientras tanto la ficha guarda el lugar del
     // antetítulo para que nada se mueva (un toque en «Consultar por WhatsApp» se perdía)
-    categoryPending: tree.isPending && (product?.categorySlugs.length ?? 0) > 0,
+    categoryPending,
     status: notFound
       ? ('not-found' as const)
       : query.isPending

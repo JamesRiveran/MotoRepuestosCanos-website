@@ -18,4 +18,4 @@ export {
   HOME_BACK,
   useBackFallback,
 } from './BackLink';
-export type { BackFallback, BackLinkProps } from './BackLink';
+export type { BackFallback, BackLinkProps, PageBackFallback } from './BackLink';

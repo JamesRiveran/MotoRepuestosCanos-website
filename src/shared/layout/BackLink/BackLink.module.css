@@ -6,6 +6,11 @@
   text-align: left;
 }
 
+/* Mientras la página no sabe a dónde lleva: ocupa su lugar sin verse ni recibir el foco */
+.waiting {
+  visibility: hidden;
+}
+
 .bar {
   /* Fija debajo del encabezado al bajar (elegida el 21-dic). Relleno mínimo: el alto lo da el
      botón (44 px, área táctil). --header-offset lo publica el encabezado con su alto real. */

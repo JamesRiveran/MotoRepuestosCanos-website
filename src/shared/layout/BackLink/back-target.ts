@@ -12,7 +12,14 @@ export const BACK_TEXTS = {
 } as const;
 
 /** Destino de respaldo: a dónde va quien entró directo, y su texto visible («Volver a Motor»). */
-export type BackFallback = { to: string; label: string };
+/**
+ * `pending`: la página todavía no sabe a dónde lleva (la ficha espera su categoría). El botón
+ * guarda su lugar sin mostrar un destino que después cambiaría (WebKit, 22-dic).
+ */
+export type BackFallback = { to: string; label: string; pending?: boolean };
+
+/** Lo que una página declara con `useBackFallback`: un destino, «todavía no se sabe» o nada. */
+export type PageBackFallback = BackFallback | 'pending' | null;
 
 export const backTo = (name: string, to: string): BackFallback => ({
   to,
