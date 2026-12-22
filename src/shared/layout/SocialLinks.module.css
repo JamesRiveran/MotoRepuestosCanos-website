@@ -36,3 +36,180 @@
   background: var(--text-chrome);
   color: var(--bg-chrome);
 }
+
+/*
+ * Anillo plateado con destello (requerimientos v2.18): franja superior y menú móvil.
+ * Solo CSS. El anillo es un degradado metálico recortado con una máscara radial; el destello es un
+ * arco (conic-gradient) que gira con `transform` y se enciende con `opacity`: las dos propiedades
+ * las anima el compositor, sin repintar ni mover nada (CLS 0).
+ * WCAG 2.2.2: al aparecer da 2 o 3 pasadas (menos de 5 s en total); después, una pasada al pasar
+ * el mouse o con el foco del teclado. Con movimiento reducido no hay destello, solo el anillo.
+ */
+.highlight {
+  /* Variante sutil */
+  --ring-width: 2px;
+  --shine-spill: 1px;
+  --shine-arc: 80deg;
+  --shine-peak: 0.95;
+  --shine-duration: 900ms;
+  --shine-passes: 2;
+  --shine-filter: drop-shadow(0 0 1px var(--social-shine-edge));
+  --shine-delay: 800ms;
+}
+
+/* Variante llamativa (temporal: la elige el usuario con capturas) */
+:global(:root[data-social-shine='bold']) .highlight {
+  --ring-width: 2.5px;
+  --shine-spill: 2px;
+  --shine-arc: 110deg;
+  --shine-peak: 1;
+  --shine-duration: 700ms;
+  --shine-passes: 3;
+  --shine-filter: drop-shadow(0 0 1px var(--social-shine-edge))
+    drop-shadow(0 0 3px var(--social-shine-edge));
+}
+
+/* Los íconos encienden uno tras otro */
+.highlight li:nth-child(2) {
+  --shine-delay: 920ms;
+}
+
+.highlight li:nth-child(3) {
+  --shine-delay: 1040ms;
+}
+
+.highlight a {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-full);
+}
+
+.compact.highlight {
+  --ring-size: 30px;
+
+  gap: 0;
+}
+
+/* Área táctil de 44 px sin agrandar la franja de 36 px: sobresale 4 px arriba y abajo */
+.compact.highlight a {
+  margin-block: -4px;
+}
+
+.circle.highlight {
+  --ring-size: 40px;
+}
+
+.circle.highlight a:hover {
+  background: none;
+  color: var(--text-chrome);
+}
+
+.ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ring::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* Metal: dos reflejos anchos y dos finos, con transiciones cortas */
+  background: conic-gradient(
+    from 120deg,
+    var(--social-ring-highlight) 0%,
+    var(--social-ring-highlight) 8%,
+    var(--social-ring-shade) 20%,
+    var(--social-ring-highlight) 30%,
+    var(--social-ring-shade) 38%,
+    var(--social-ring-shade) 45%,
+    var(--social-ring-highlight) 55%,
+    var(--social-ring-highlight) 62%,
+    var(--social-ring-shade) 72%,
+    var(--social-ring-highlight) 82%,
+    var(--social-ring-shade) 90%,
+    var(--social-ring-highlight) 100%
+  );
+  content: '';
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--ring-width) - 0.5px),
+    #000 calc(100% - var(--ring-width))
+  );
+}
+
+.shine {
+  position: absolute;
+  inset: calc(var(--shine-spill) * -1);
+  opacity: 0;
+  filter: var(--shine-filter);
+}
+
+.shine::before {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  background: conic-gradient(
+    transparent 0deg,
+    transparent calc(360deg - var(--shine-arc)),
+    var(--social-shine) 350deg,
+    transparent 360deg
+  );
+  content: '';
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--ring-width) - var(--shine-spill) * 2),
+    #000 calc(100% - var(--ring-width) - var(--shine-spill)),
+    #000 calc(100% - var(--shine-spill)),
+    transparent 100%
+  );
+}
+
+.shineIntro {
+  animation:
+    social-shine-turn var(--shine-duration) linear var(--shine-delay) var(--shine-passes) both,
+    social-shine-fade calc(var(--shine-duration) * var(--shine-passes)) linear var(--shine-delay) 1
+      both;
+}
+
+.highlight a:hover .shineHover,
+.highlight a:focus-visible .shineHover {
+  animation:
+    social-shine-turn var(--shine-duration) linear 0ms 1 both,
+    social-shine-fade var(--shine-duration) linear 0ms 1 both;
+}
+
+@keyframes social-shine-turn {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes social-shine-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  8%,
+  92% {
+    opacity: var(--shine-peak);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring .shine {
+    display: none;
+  }
+}

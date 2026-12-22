@@ -27,6 +27,9 @@
   --color-warning-bg: #fff4db;
   --color-error: #a4161a;
   --color-error-bg: #fdecec;
+  /* Acero del anillo plateado de las redes (v2.18): Walrus oscurecido, ≥ 3:1 sobre la franja clara */
+  --color-steel: #6b7570;
+  --color-steel-dark: #3a4240;
 
   /* Colores de apoyo del tema oscuro (derivados de Scandinavian Liquorice) */
   --color-dark-section: #261617;
@@ -72,6 +75,15 @@
   --border-chrome: var(--color-drifting-cloud);
   --bg-chrome-strong: var(--color-drifting-cloud);
   --hover-chrome: rgb(4 3 2 / 0.06);
+  /*
+   * Anillo plateado y destello de las redes sociales (franja superior y menú móvil, v2.18).
+   * Degradado metálico entre «sombra» y «brillo»; la parte más clara cumple 3:1 sobre la franja
+   * (#6B7570 sobre #D9E0DF: 3,56:1). El destello lleva un contorno para que se note en el tema claro.
+   */
+  --social-ring-shade: var(--color-steel-dark);
+  --social-ring-highlight: var(--color-steel);
+  --social-shine: var(--color-brilliance);
+  --social-shine-edge: rgb(4 3 2 / 0.75);
   /* Bordes y realces sobre las bandas oscuras */
   --border-on-inverse: rgb(253 253 253 / 0.12);
   --hover-on-inverse: rgb(253 253 253 / 0.12);
@@ -186,6 +198,11 @@
   --border-chrome: rgb(253 253 253 / 0.12);
   --bg-chrome-strong: var(--color-ravens-coat);
   --hover-chrome: rgb(253 253 253 / 0.12);
+  /* Anillo plateado: Walrus (6,64:1 sobre la franja oscura) a Drifting Cloud; destello con halo */
+  --social-ring-shade: var(--color-walrus);
+  --social-ring-highlight: var(--color-drifting-cloud);
+  --social-shine: var(--color-brilliance);
+  --social-shine-edge: rgb(253 253 253 / 0.8);
   --overlay-backdrop: rgb(0 0 0 / 0.7);
   --crop-mask: rgb(0 0 0 / 0.65);
   --bg-product-photo: var(--bg-product-photo-dark);

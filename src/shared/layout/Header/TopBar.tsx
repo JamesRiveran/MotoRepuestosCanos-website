@@ -31,7 +31,7 @@ export function TopBar() {
             </li>
           )}
         </ul>
-        <SocialLinks variant="compact" />
+        <SocialLinks variant="compact" highlight />
       </div>
     </div>
   );

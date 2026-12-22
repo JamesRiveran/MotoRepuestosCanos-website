@@ -39,7 +39,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           WhatsApp {business.whatsapp.display}
         </a>
         <ThemeToggle variant="full" />
-        <SocialLinks />
+        <SocialLinks highlight />
       </div>
     </Drawer>
   );
