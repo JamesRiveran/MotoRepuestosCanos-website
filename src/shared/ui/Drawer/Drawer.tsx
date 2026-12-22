@@ -15,6 +15,8 @@ export type DrawerProps = {
   /** left: menú móvil · right: carrito · bottom: filtros en móvil · top: búsqueda */
   side?: 'left' | 'right' | 'bottom' | 'top';
   variant?: 'light' | 'chrome';
+  /** Línea roja bajo el encabezado (panel de filtros del móvil, rediseño v2.22). */
+  accent?: boolean;
   /**
    * El «atrás» del teléfono o del navegador lo cierra en vez de cambiar de página (RF-52). Solo
    * dentro de un router con datos; el diseño debe montar `DialogHistoryCleanup`.
@@ -30,6 +32,7 @@ export function Drawer({
   footer,
   side = 'right',
   variant = 'light',
+  accent = false,
   closeOnBack = false,
 }: DrawerProps) {
   const titleId = useId();
@@ -46,7 +49,7 @@ export function Drawer({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={cx(styles.panel, styles[side], styles[variant])}
+        className={cx(styles.panel, styles[side], styles[variant], accent && styles.accent)}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <header className={styles.header}>

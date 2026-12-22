@@ -95,6 +95,7 @@ export function CatalogPage({ renderProductActions }: CatalogPageProps) {
         onClose={() => setFiltersOpen(false)}
         title="Filtros"
         side="bottom"
+        accent
         closeOnBack
         footer={
           <Button fullWidth onClick={() => setFiltersOpen(false)}>

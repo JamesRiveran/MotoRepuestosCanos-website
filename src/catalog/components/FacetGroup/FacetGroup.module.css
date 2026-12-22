@@ -5,13 +5,27 @@
   min-width: 0;
 }
 
+/* Mismo rótulo que «Categoría» (CategoryNav): marca roja a la izquierda */
 .title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0 0 var(--space-2);
   padding: 0;
-  font-size: var(--text-sm);
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.title::before {
+  content: '';
+  flex: none;
+  width: 4px;
+  height: 1.1em;
+  border-radius: 2px;
+  background: var(--action-primary);
 }
 
 .options {
