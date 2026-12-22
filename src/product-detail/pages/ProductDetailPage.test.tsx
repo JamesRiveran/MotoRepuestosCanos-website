@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/render';
@@ -7,29 +7,31 @@ import { getProduct } from '../services';
 import { ProductDetailPage } from './ProductDetailPage';
 
 vi.mock('../services', () => ({ getProduct: vi.fn() }));
+const { getCategoryTree } = vi.hoisted(() => ({ getCategoryTree: vi.fn() }));
 vi.mock('@/catalog/services', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  getCategoryTree: vi.fn(async () => [
-    {
-      id: 'e',
-      slug: 'electrico',
-      name: 'Eléctrico',
-      parentId: null,
-      sortOrder: 1,
-      children: [
-        {
-          id: 'en',
-          slug: 'encendido',
-          name: 'Encendido',
-          parentId: 'e',
-          sortOrder: 1,
-          children: [],
-        },
-      ],
-    },
-    { id: 'm', slug: 'motor', name: 'Motor', parentId: null, sortOrder: 0, children: [] },
-  ]),
+  getCategoryTree,
 }));
+const CATEGORY_TREE = [
+  {
+    id: 'e',
+    slug: 'electrico',
+    name: 'Eléctrico',
+    parentId: null,
+    sortOrder: 1,
+    children: [
+      {
+        id: 'en',
+        slug: 'encendido',
+        name: 'Encendido',
+        parentId: 'e',
+        sortOrder: 1,
+        children: [],
+      },
+    ],
+  },
+  { id: 'm', slug: 'motor', name: 'Motor', parentId: null, sortOrder: 0, children: [] },
+];
 
 const ID = '3f1c2a4e-9b7d-4c1e-8a2b-1234567890ab';
 const bujia: ProductDetail = {
@@ -52,6 +54,7 @@ const renderAt = (id = ID) =>
 describe('ProductDetailPage', () => {
   beforeEach(() => {
     vi.mocked(getProduct).mockReset();
+    getCategoryTree.mockReset().mockImplementation(async () => CATEGORY_TREE);
     window.localStorage.clear();
   });
 
@@ -94,6 +97,35 @@ describe('ProductDetailPage', () => {
     expect(
       within(screen.getByRole('list', { name: 'Etiquetas' })).getByRole('link', { name: 'NGK' }),
     ).toHaveAttribute('href', '/productos?marca=NGK');
+  });
+
+  it('mientras cargan las categorías guarda la línea del antetítulo (nada se mueve al llegar)', async () => {
+    vi.mocked(getProduct).mockResolvedValue(bujia);
+    let release: () => void = () => undefined;
+    getCategoryTree.mockImplementationOnce(
+      () => new Promise((resolve) => (release = () => resolve(CATEGORY_TREE))),
+    );
+    renderAt();
+
+    expect(await screen.findByRole('heading', { level: 1, name: bujia.name })).toBeInTheDocument();
+    const placeholder = screen.getByTestId('eyebrow-placeholder');
+    expect(placeholder).toHaveAttribute('aria-hidden', 'true');
+    expect(placeholder.textContent).toBe('\u00a0');
+
+    release();
+    await waitFor(() =>
+      expect(screen.queryByTestId('eyebrow-placeholder')).not.toBeInTheDocument(),
+    );
+    expect(screen.getAllByRole('link', { name: 'Encendido' })).toHaveLength(2);
+  });
+
+  it('un producto sin categorías no reserva la línea del antetítulo', async () => {
+    vi.mocked(getProduct).mockResolvedValue({ ...bujia, categorySlugs: [] });
+    getCategoryTree.mockImplementationOnce(() => new Promise(() => undefined));
+    renderAt();
+
+    expect(await screen.findByRole('heading', { level: 1, name: bujia.name })).toBeInTheDocument();
+    expect(screen.queryByTestId('eyebrow-placeholder')).not.toBeInTheDocument();
   });
 
   it('sin descripción no muestra nada en su lugar ni ningún dato de stock', async () => {

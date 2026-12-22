@@ -9,19 +9,33 @@ export type ProductInfoProps = {
   description: string | null;
   /** Categoría principal (la más específica), para el antetítulo. */
   category: CategoryNode | undefined;
+  /** Las categorías aún cargan: se reserva la línea del antetítulo (sin saltos al llegar). */
+  categoryPending?: boolean;
   otherCategories: CategoryNode[];
 };
 
 /** Datos del producto (RF-02): nombre, SKU, precio final, descripción, categorías y etiquetas. */
-export function ProductInfo({ product, description, category, otherCategories }: ProductInfoProps) {
+export function ProductInfo({
+  product,
+  description,
+  category,
+  categoryPending = false,
+  otherCategories,
+}: ProductInfoProps) {
   // v2.21: «IVA incluido» en los que lo llevan; los exentos, sin nota
   const taxNote = customerTaxNote(product.taxRate);
   return (
     <div className={styles.info}>
-      {category && (
+      {category ? (
         <Link to={catalogHref({ cat: category.slug })} className={styles.eyebrow}>
           {category.name}
         </Link>
+      ) : (
+        categoryPending && (
+          <span className={styles.eyebrow} data-testid="eyebrow-placeholder" aria-hidden="true">
+            {'\u00a0'}
+          </span>
+        )
       )}
       <h1 className={styles.name}>{product.name}</h1>
       <p className={styles.sku}>SKU {product.sku}</p>

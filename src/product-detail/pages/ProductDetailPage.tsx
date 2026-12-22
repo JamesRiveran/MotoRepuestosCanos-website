@@ -41,6 +41,7 @@ export function ProductDetailPage() {
                 product={product}
                 description={page.description}
                 category={page.primaryPath.at(-1)}
+                categoryPending={page.categoryPending}
                 otherCategories={page.otherCategories}
               />
               <ProductPurchase
