@@ -5,7 +5,8 @@ import { expect, test } from './support/test';
 /**
  * Íconos de redes en plateado con destello (requerimientos v2.18): franja superior y menú móvil.
  * El destello corre en un ciclo sin fin (excepción a WCAG 2.2.2 aprobada por el negocio), se
- * pausa con la pestaña oculta y no existe con movimiento reducido. El pie no lo lleva.
+ * pausa con la pestaña oculta y no existe con movimiento reducido. El pie no lo lleva. Llega 4 s
+ * después de la carga (antes, el ícono normal): las pruebas esperan a que aparezca.
  */
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -25,6 +26,11 @@ const cycleAnimations = (list: Locator) =>
       })),
   );
 
+/** El plateado y el destello llegan 4 s después de `load` (más la espera a que el navegador quede libre). */
+const SHINE_TIMEOUT = 12_000;
+const waitForShine = (list: Locator) =>
+  expect(list.getByTestId('social-shine-loop')).toHaveCount(3, { timeout: SHINE_TIMEOUT });
+
 async function setVisibility(page: Page, state: 'hidden' | 'visible') {
   await page.evaluate((next) => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => next });
@@ -32,12 +38,38 @@ async function setVisibility(page: Page, state: 'hidden' | 'visible') {
   }, state);
 }
 
+test('al cargar, el ícono normal; el destello llega después sin mover nada', async ({ page }) => {
+  await page.goto('/');
+  const list = topBarSocial(page);
+  await expect(list).toBeVisible();
+  await expect(list.getByTestId(/social-shine/)).toHaveCount(0);
+  const before = await list.getByRole('link', { name: 'Facebook' }).boundingBox();
+  expect(before?.width).toBe(44);
+
+  await waitForShine(list);
+  expect(await list.getByRole('link', { name: 'Facebook' }).boundingBox()).toEqual(before);
+  const layoutShift = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let total = 0;
+        new PerformanceObserver((entries) => {
+          for (const entry of entries.getEntries() as Array<PerformanceEntry & { value: number }>) {
+            total += entry.value;
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+        setTimeout(() => resolve(total), 100);
+      }),
+  );
+  expect(layoutShift).toBeLessThan(0.01);
+});
+
 test('la franja sigue de 36 px y cada red tiene 44 × 44 px, nombre y destello en ciclo', async ({
   page,
 }) => {
   await page.goto('/');
   const list = topBarSocial(page);
   await expect(list).toBeVisible();
+  await waitForShine(list);
 
   const topBar = await page.getByRole('banner').locator('> div').first().boundingBox();
   expect(topBar?.height).toBe(36);
@@ -60,7 +92,7 @@ test('la franja sigue de 36 px y cada red tiene 44 × 44 px, nombre y destello e
 test('se pausa mientras la pestaña no se ve y sigue al volver', async ({ page }) => {
   await page.goto('/');
   const list = topBarSocial(page);
-  await expect(list).toBeVisible();
+  await waitForShine(list);
 
   await setVisibility(page, 'hidden');
   await expect
@@ -79,7 +111,7 @@ test.describe('con movimiento reducido', () => {
   test('no hay destello: solo el ícono plateado', async ({ page }) => {
     await page.goto('/');
     const list = topBarSocial(page);
-    await expect(list).toBeVisible();
+    await waitForShine(list);
     expect(await cycleAnimations(list)).toEqual([]);
     for (const shine of await list.getByTestId(/social-shine/).all()) {
       await expect(shine).toBeHidden();
@@ -100,7 +132,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
     test('axe sin violaciones en la franja y en el menú móvil', async ({ page, isMobile }) => {
       await page.goto('/');
-      await expect(topBarSocial(page)).toBeVisible();
+      await waitForShine(topBarSocial(page));
       if (isMobile) {
         await page.getByRole('button', { name: 'Abrir menú' }).click();
         const menuSocial = page.getByRole('dialog').getByRole('list', { name: 'Redes sociales' });

@@ -13,6 +13,7 @@ beforeEach(() => {
 afterEach(() => {
   setReadyState('complete');
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -60,6 +61,36 @@ describe('useAfterLoad', () => {
     });
     expect(result.current).toBe(false);
     act(() => idle?.());
+    expect(result.current).toBe(true);
+  });
+
+  it('cuenta desde el fin de la carga: lo que se monta después espera solo lo que falta', () => {
+    setReadyState('complete');
+    vi.spyOn(performance, 'now').mockReturnValue(10_000);
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+      { loadEventEnd: 7000 } as unknown as PerformanceEntry,
+    ]);
+    const { result } = renderHook(() => useAfterLoad(4000));
+    act(() => {
+      vi.advanceTimersByTime(999);
+    });
+    expect(result.current).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(result.current).toBe(true);
+  });
+
+  it('montado mucho después de la carga, se activa enseguida', () => {
+    setReadyState('complete');
+    vi.spyOn(performance, 'now').mockReturnValue(70_000);
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+      { loadEventEnd: 10_000 } as unknown as PerformanceEntry,
+    ]);
+    const { result } = renderHook(() => useAfterLoad(4000));
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
     expect(result.current).toBe(true);
   });
 
