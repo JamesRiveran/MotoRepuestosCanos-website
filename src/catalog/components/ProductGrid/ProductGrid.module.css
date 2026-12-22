@@ -34,7 +34,7 @@
 
 .skeletonImage {
   aspect-ratio: 1 / 1;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 
 .skeletonLine {
