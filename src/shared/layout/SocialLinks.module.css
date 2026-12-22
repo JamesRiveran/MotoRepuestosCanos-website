@@ -39,21 +39,28 @@
 
 /*
  * Íconos en plateado con destello (requerimientos v2.18; dibujo y animación en SocialIcon).
- * Sin borde alrededor del ícono. Tiempos: 3 pasadas rápidas al cargar, escalonadas
- * Facebook → Instagram → TikTok (termina a los ~3,1 s); en el menú móvil, una sola al abrirlo.
+ * Sin borde alrededor del ícono. Ciclo sin fin de 6 s: la luz recorre cada ícono en 2 s,
+ * escalonada Facebook → Instagram → TikTok cada 0,6 s; los tres terminan a los 3,2 s del ciclo y
+ * quedan 2,8 s quietos. La primera pasada empieza 1 s después de que aparece la franja (en el menú
+ * móvil, 0,3 s después de abrirlo). Excepción a WCAG 2.2.2 aprobada por el negocio.
  */
 .highlight {
-  --shine-duration: 700ms;
-  --shine-passes: 3;
-  --shine-delay: 800ms;
+  --shine-cycle: 6s;
+  --shine-pass: 2s;
+  --shine-delay: 1s;
 }
 
 .highlight li:nth-child(2) {
-  --shine-delay: 920ms;
+  --shine-delay: 1.6s;
 }
 
 .highlight li:nth-child(3) {
-  --shine-delay: 1040ms;
+  --shine-delay: 2.2s;
+}
+
+/* Pestaña oculta: la animación se detiene donde iba */
+.paused {
+  --shine-play-state: paused;
 }
 
 .highlight a {
@@ -72,18 +79,17 @@
   margin-block: -4px;
 }
 
-/* Menú móvil: una pasada al abrirlo (el menú se monta al abrirse) */
+/* Menú móvil (se monta al abrirse): el primer destello sale enseguida */
 .circle.highlight {
-  --shine-passes: 1;
-  --shine-delay: 250ms;
+  --shine-delay: 0.3s;
 }
 
 .circle.highlight li:nth-child(2) {
-  --shine-delay: 370ms;
+  --shine-delay: 0.9s;
 }
 
 .circle.highlight li:nth-child(3) {
-  --shine-delay: 490ms;
+  --shine-delay: 1.5s;
 }
 
 .circle.highlight a:hover {

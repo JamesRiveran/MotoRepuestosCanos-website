@@ -1,6 +1,7 @@
 import { business, type BusinessSocial } from '@/shared/config';
 import { cx } from '@/shared/ui';
 import { SocialIcon } from './SocialIcon';
+import { usePageVisible } from './usePageVisible';
 import styles from './SocialLinks.module.css';
 
 const NETWORKS: ReadonlyArray<{ key: keyof BusinessSocial; label: string }> = [
@@ -13,9 +14,10 @@ export type SocialLinksProps = {
   /** compact: íconos pequeños (barra superior) · circle: íconos con borde (pie y menú). */
   variant?: 'compact' | 'circle';
   /**
-   * Íconos en plateado con destello (v2.18): franja superior y menú móvil. Solo CSS: el destello
-   * recorre las líneas del ícono unas pasadas al aparecer y una más con el mouse o el foco; sin
-   * movimiento si el sistema lo pide. Sin borde alrededor; el área de cada enlace es de 44 × 44 px.
+   * Íconos en plateado con destello (v2.18): franja superior y menú móvil. Animación en CSS: el
+   * destello recorre las líneas del ícono en un ciclo sin fin con descanso (excepción a WCAG 2.2.2
+   * aprobada por el negocio), más una pasada con el mouse o el foco; se pausa con la pestaña oculta
+   * y no existe si el sistema pide menos movimiento. Sin borde; enlaces de 44 × 44 px.
    */
   highlight?: boolean;
   className?: string;
@@ -27,6 +29,7 @@ export function SocialLinks({
   highlight = false,
   className,
 }: SocialLinksProps) {
+  const visible = usePageVisible();
   const entries = NETWORKS.flatMap((network) => {
     const url = business.social[network.key];
     return url ? [{ ...network, url }] : [];
@@ -36,7 +39,13 @@ export function SocialLinks({
 
   return (
     <ul
-      className={cx(styles.list, styles[variant], highlight && styles.highlight, className)}
+      className={cx(
+        styles.list,
+        styles[variant],
+        highlight && styles.highlight,
+        highlight && !visible && styles.paused,
+        className,
+      )}
       aria-label="Redes sociales"
     >
       {entries.map(({ key, label, url }) => (

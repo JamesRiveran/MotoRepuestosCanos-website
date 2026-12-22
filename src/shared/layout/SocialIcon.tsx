@@ -18,7 +18,7 @@ function Shape({ shape }: { shape: SocialIconShape }) {
 
 /**
  * Ícono de una red social. Con `highlight`, el ícono va en plateado (degradado de los roles
- * `--social-metal-*`) y encima lleva dos copias de sus líneas para el destello: la de la carga y
+ * `--social-metal-*`) y encima lleva dos copias de sus líneas para el destello: la del ciclo y
  * la del mouse/foco, separadas para que una no reinicie a la otra. Decorativo: el nombre lo da el
  * enlace.
  */
@@ -68,22 +68,35 @@ export function SocialIcon({ network, size = 16, highlight = false }: SocialIcon
 
   if (!highlight) return base;
 
-  const shine = (phase: 'intro' | 'hover') => (
+  // En la figura rellena (TikTok) el destello se recorta a la figura: va por dentro, como reflejo
+  const clipId = `${gradientId}-clip`;
+  const shine = (phase: 'loop' | 'hover') => (
     <svg
       {...svgProps}
       className={cx(styles.shine, styles[paint], styles[phase])}
       data-testid={`social-shine-${phase}`}
     >
-      {shapes.map((shape, index) => (
-        <Shape key={index} shape={shape} />
-      ))}
+      {paint === 'fill' && phase === 'loop' && (
+        <defs>
+          <clipPath id={clipId}>
+            {shapes.map((shape, index) => (
+              <Shape key={index} shape={shape} />
+            ))}
+          </clipPath>
+        </defs>
+      )}
+      <g clipPath={paint === 'fill' ? `url(#${clipId})` : undefined}>
+        {shapes.map((shape, index) => (
+          <Shape key={index} shape={shape} />
+        ))}
+      </g>
     </svg>
   );
 
   return (
     <span className={styles.box} style={{ width: size, height: size }}>
       {base}
-      {shine('intro')}
+      {shine('loop')}
       {shine('hover')}
     </span>
   );
