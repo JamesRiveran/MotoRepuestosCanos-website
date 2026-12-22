@@ -1,5 +1,5 @@
 import { Menu, MessageCircle, Search, ShoppingCart } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { business, mainNavigation, routes, whatsappUrl } from '@/shared/config';
 import { cx, IconButton } from '@/shared/ui';
@@ -8,6 +8,7 @@ import { MobileMenu } from '../MobileMenu/MobileMenu';
 import { ThemeToggle } from '../theme';
 import { TopBar } from './TopBar';
 import styles from './Header.module.css';
+import { useHeaderOffset } from './useHeaderOffset';
 
 export type HeaderProps = {
   /** Unidades en el carrito (las conecta la app desde el módulo cart). */
@@ -18,9 +19,11 @@ export type HeaderProps = {
 
 export function Header({ cartCount = 0, onSearchClick }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  useHeaderOffset(headerRef);
 
   return (
-    <header className={styles.header}>
+    <header ref={headerRef} className={styles.header}>
       <TopBar />
       <div className={cx('container', styles.bar)}>
         <IconButton

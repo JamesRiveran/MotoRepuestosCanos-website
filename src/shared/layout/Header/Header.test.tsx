@@ -13,6 +13,15 @@ function renderHeader(props: Parameters<typeof Header>[0] = {}) {
 }
 
 describe('Header', () => {
+  it('publica su alto para lo que se fija debajo (franja del botón «Volver») y lo quita al salir', () => {
+    const { unmount } = renderHeader();
+    expect(document.documentElement.style.getPropertyValue('--header-offset')).toMatch(
+      /^\d+(\.\d+)?px$/,
+    );
+    unmount();
+    expect(document.documentElement.style.getPropertyValue('--header-offset')).toBe('');
+  });
+
   it('muestra la navegación principal y marca la página actual', () => {
     renderHeader();
     const nav = screen.getByRole('navigation', { name: 'Principal' });

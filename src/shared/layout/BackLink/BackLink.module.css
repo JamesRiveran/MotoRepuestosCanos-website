@@ -7,14 +7,12 @@
 }
 
 .bar {
-  padding: var(--space-3) 0;
-  background: var(--bg-page);
-}
-
-/* Variante en evaluación (21-dic): fija debajo del encabezado al bajar */
-.bar[data-sticky='true'] {
+  /* Fija debajo del encabezado al bajar (elegida el 21-dic). Relleno mínimo: el alto lo da el
+     botón (44 px, área táctil). --header-offset lo publica el encabezado con su alto real. */
   position: sticky;
-  top: var(--back-bar-top, 0);
+  top: var(--header-offset, 0);
   z-index: calc(var(--z-header) - 1);
+  padding: var(--space-1) 0;
   border-bottom: 1px solid var(--border-default);
+  background: var(--bg-page);
 }

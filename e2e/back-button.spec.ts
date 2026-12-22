@@ -97,6 +97,29 @@ test.describe('entrando directo (enlace de WhatsApp o Google)', () => {
   });
 });
 
+test('al bajar, la franja del botón queda fija justo debajo del encabezado', async ({ page }) => {
+  await page.goto('/productos');
+  const bar = page.locator('[data-back-bar]');
+  await expect(bar.getByRole('link')).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 1200));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  // Se mide todo en el mismo cuadro: la página puede seguir acomodándose mientras carga
+  const gap = () =>
+    page.evaluate(() => {
+      const header = document.querySelector('header')!.getBoundingClientRect();
+      return Math.abs(
+        document.querySelector('[data-back-bar]')!.getBoundingClientRect().top - header.bottom,
+      );
+    });
+  // Pegada al encabezado, sin hueco ni encima
+  await expect.poll(gap).toBeLessThanOrEqual(1);
+  // Compacta: el botón conserva sus 44 px y la franja solo suma el relleno mínimo
+  const box = await bar.boundingBox();
+  const button = await bar.getByRole('link').boundingBox();
+  expect(button!.height).toBeGreaterThanOrEqual(44);
+  expect(box!.height).toBeLessThanOrEqual(button!.height + 12);
+});
+
 test.describe('navegando por el sitio', () => {
   test('desde la ficha vuelve al catálogo con sus filtros y su posición', async ({ page }) => {
     await page.goto('/productos?orden=precio-asc');
