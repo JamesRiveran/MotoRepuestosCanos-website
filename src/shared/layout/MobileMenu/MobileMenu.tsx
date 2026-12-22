@@ -12,7 +12,7 @@ export type MobileMenuProps = {
 
 export function MobileMenu({ open, onClose }: MobileMenuProps) {
   return (
-    <Drawer open={open} onClose={onClose} title="Menú" side="left" variant="chrome">
+    <Drawer open={open} onClose={onClose} title="Menú" side="left" variant="chrome" closeOnBack>
       <nav aria-label="Menú móvil">
         <ul className={styles.list}>
           {mainNavigation.map((item) => (

@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { CloseOnBack } from '../internal/CloseOnBack';
 import { cx } from '../internal/cx';
 import { useDialog } from '../internal/useDialog';
 import styles from './Modal.module.css';
@@ -18,6 +19,11 @@ export type ModalProps = {
   focusKey?: string;
   /** En pantallas angostas ocupa toda la pantalla (p. ej. el encuadre de una foto). */
   fullScreenOnMobile?: boolean;
+  /**
+   * El «atrás» del teléfono o del navegador lo cierra en vez de cambiar de página (RF-52). Solo
+   * dentro de un router con datos; el diseño debe montar `DialogHistoryCleanup`.
+   */
+  closeOnBack?: boolean;
 };
 
 export function Modal({
@@ -30,6 +36,7 @@ export function Modal({
   dismissible = true,
   focusKey,
   fullScreenOnMobile = false,
+  closeOnBack = false,
 }: ModalProps) {
   const titleId = useId();
   const close = dismissible ? onClose : () => undefined;
@@ -43,6 +50,7 @@ export function Modal({
       onMouseDown={close}
       data-testid="modal-overlay"
     >
+      {closeOnBack && <CloseOnBack onClose={close} />}
       <div
         ref={panelRef}
         role="dialog"

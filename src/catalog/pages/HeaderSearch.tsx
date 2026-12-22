@@ -36,7 +36,7 @@ function HeaderSearchDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Drawer open onClose={onClose} title="Buscar productos" side="top">
+    <Drawer open onClose={onClose} title="Buscar productos" side="top" closeOnBack>
       <div className="container">
         <HeaderSearchForm
           sections={search.sections}

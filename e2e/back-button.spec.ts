@@ -16,6 +16,19 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const backButton = (page: Page, name: string | RegExp) =>
   page.getByRole('main').getByRole('link', { name });
 
+/**
+ * El diálogo agrega su entrada al historial justo después de abrirse; una persona no alcanza a
+ * presionar «atrás» antes, la prueba sí.
+ */
+const dialogEntryReady = (page: Page) =>
+  expect
+    .poll(() =>
+      page.evaluate(
+        () => (history.state as { usr?: { canosDialog?: string } } | null)?.usr?.canosDialog,
+      ),
+    )
+    .toBeTruthy();
+
 const sameOrigin = (page: Page, baseURL: string | undefined) =>
   expect(new URL(page.url()).origin).toBe(new URL(baseURL!).origin);
 
@@ -134,7 +147,7 @@ test.describe('panel: cambios sin guardar', () => {
     test.skip(!credentials, MISSING_CREDENTIALS);
     await signIn(page, credentials!);
     await page.getByRole('link', { name: 'Nuevo producto' }).click();
-    await page.getByLabel(/^SKU/).fill('E2E-VOLVER-SIN-GUARDAR');
+    await page.getByRole('textbox', { name: 'SKU', exact: true }).fill('E2E-VOLVER-SIN-GUARDAR');
 
     const back = backButton(page, 'Volver a la página anterior');
     await back.click();
@@ -143,11 +156,103 @@ test.describe('panel: cambios sin guardar', () => {
     await expect(dialog.getByRole('button', { name: 'Seguir editando' })).toBeFocused();
     await dialog.getByRole('button', { name: 'Seguir editando' }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByLabel(/^SKU/)).toHaveValue('E2E-VOLVER-SIN-GUARDAR');
+    await expect(page.getByRole('textbox', { name: 'SKU', exact: true })).toHaveValue(
+      'E2E-VOLVER-SIN-GUARDAR',
+    );
 
     await back.click();
     await dialog.getByRole('button', { name: 'Salir sin guardar' }).click();
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Productos' })).toBeVisible();
+  });
+});
+
+test.describe('el «atrás» del teléfono cierra los diálogos del sitio', () => {
+  test('la búsqueda del encabezado', async ({ page }) => {
+    await page.goto('/nosotros');
+    await page.getByRole('banner').getByRole('button', { name: 'Buscar productos' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Buscar productos' });
+    await expect(dialog).toBeVisible();
+    await dialogEntryReady(page);
+    await page.goBack();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL('/nosotros');
+    // El botón «Volver» sigue llevando al inicio (la entrada del diálogo ya no está)
+    await backButton(page, 'Volver al inicio').click();
+    await expect(page).toHaveURL('/');
+  });
+
+  test('el aviso «Antes de continuar» de la consulta de un producto', async ({ page }) => {
+    const product = await firstCatalogProduct(page);
+    await page.goto(product.href);
+    await page.getByRole('button', { name: 'Consultar este repuesto por WhatsApp' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Antes de continuar' });
+    await expect(dialog).toBeVisible();
+    await dialogEntryReady(page);
+    await page.goBack();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(product.href);
+  });
+
+  test('cerrar con la X no deja una entrada de más en el historial', async ({ page }) => {
+    await page.goto('/contacto');
+    await page.getByRole('banner').getByRole('button', { name: 'Buscar productos' }).click();
+    await page
+      .getByRole('dialog', { name: 'Buscar productos' })
+      .getByRole('button', { name: 'Cerrar' })
+      .click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(backButton(page, 'Volver al inicio')).toBeVisible();
+  });
+
+  test.describe('en el celular', () => {
+    test.skip(({ isMobile }) => !isMobile, 'El menú y el panel de filtros son del móvil');
+
+    test('el menú', async ({ page }) => {
+      await page.goto('/contacto');
+      await page.getByRole('button', { name: 'Abrir menú' }).click();
+      const menu = page.getByRole('dialog', { name: 'Menú' });
+      await expect(menu).toBeVisible();
+      await dialogEntryReady(page);
+      await page.goBack();
+      await expect(menu).toBeHidden();
+      await expect(page).toHaveURL('/contacto');
+    });
+
+    test('un enlace del menú lleva a otra página; al volver no reaparece ni queda un paso vacío', async ({
+      page,
+    }) => {
+      await page.goto('/contacto');
+      await page.getByRole('button', { name: 'Abrir menú' }).click();
+      await page
+        .getByRole('dialog', { name: 'Menú' })
+        .getByRole('link', { name: 'Nosotros' })
+        .click();
+      await expect(page).toHaveURL('/nosotros');
+      await backButton(page, 'Volver a la página anterior').click();
+      await expect(page).toHaveURL('/contacto');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      // Contacto se abrió directo: ya no hay historial del sitio antes
+      await expect(backButton(page, 'Volver al inicio')).toBeVisible();
+    });
+
+    test('los filtros: el «atrás» cierra el panel y conserva lo que se eligió', async ({
+      page,
+    }) => {
+      await page.goto('/productos');
+      await page.getByRole('button', { name: /^Filtros/ }).click();
+      const panel = page.getByRole('dialog', { name: 'Filtros' });
+      await expect(panel).toBeVisible();
+      // El primer enlace es «Todos los productos», ya elegido: se toma la primera sección
+      await panel.getByRole('link').nth(1).click();
+      await expect(page).toHaveURL(/\/productos\?.+/);
+      const chosen = page.url();
+      await expect(panel).toBeVisible();
+
+      await dialogEntryReady(page);
+      await page.goBack();
+      await expect(panel).toBeHidden();
+      await expect(page).toHaveURL(chosen);
+    });
   });
 });

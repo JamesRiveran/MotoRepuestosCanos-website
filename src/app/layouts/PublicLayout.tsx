@@ -10,6 +10,7 @@ import {
   LocalBusinessData,
   type BackFallback,
 } from '@/shared/layout';
+import { DialogHistoryCleanup } from '@/shared/ui';
 import styles from './PublicLayout.module.css';
 
 /** `handle` de una ruta pública: a dónde lleva «Volver» si se entró directo (RF-52). */
@@ -59,6 +60,7 @@ export function PublicLayout() {
       <Footer sections={<CatalogSectionLinks />} />
       <LocalBusinessData />
       <ScrollRestoration />
+      <DialogHistoryCleanup />
     </div>
   );
 }

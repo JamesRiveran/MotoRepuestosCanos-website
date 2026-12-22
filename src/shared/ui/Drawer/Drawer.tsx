@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { CloseOnBack } from '../internal/CloseOnBack';
 import { cx } from '../internal/cx';
 import { useDialog } from '../internal/useDialog';
 import styles from './Drawer.module.css';
@@ -14,6 +15,11 @@ export type DrawerProps = {
   /** left: menú móvil · right: carrito · bottom: filtros en móvil · top: búsqueda */
   side?: 'left' | 'right' | 'bottom' | 'top';
   variant?: 'light' | 'chrome';
+  /**
+   * El «atrás» del teléfono o del navegador lo cierra en vez de cambiar de página (RF-52). Solo
+   * dentro de un router con datos; el diseño debe montar `DialogHistoryCleanup`.
+   */
+  closeOnBack?: boolean;
 };
 
 export function Drawer({
@@ -24,6 +30,7 @@ export function Drawer({
   footer,
   side = 'right',
   variant = 'light',
+  closeOnBack = false,
 }: DrawerProps) {
   const titleId = useId();
   const panelRef = useDialog<HTMLDivElement>(open, onClose);
@@ -32,6 +39,7 @@ export function Drawer({
 
   return createPortal(
     <div className={styles.overlay} onMouseDown={onClose} data-testid="drawer-overlay">
+      {closeOnBack && <CloseOnBack onClose={onClose} />}
       <div
         ref={panelRef}
         role="dialog"

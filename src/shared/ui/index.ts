@@ -32,3 +32,5 @@ export type { ToastAction, ToastInput, ToastTone } from './Toast/toast-context';
 export { SectionHeader } from './SectionHeader/SectionHeader';
 export type { SectionHeaderProps } from './SectionHeader/SectionHeader';
 export { cx } from './internal/cx';
+export { DialogHistoryCleanup } from './internal/DialogHistoryCleanup';
+export { dialogAwareNavigation } from './internal/dialog-history';
