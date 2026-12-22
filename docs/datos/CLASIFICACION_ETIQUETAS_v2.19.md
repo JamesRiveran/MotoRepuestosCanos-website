@@ -1,10 +1,10 @@
-# Clasificación de las etiquetas para el filtro «Marca o modelo» (propuesta para la v2.17)
+# Clasificación de las etiquetas para el filtro «Marca o modelo» (propuesta para la v2.19)
 
 **Para que el negocio la confirme.** Preparada el 20 de diciembre de 2026 a partir de la base (consulta
 de solo lectura): las **87 etiquetas que están en productos visibles**. No se cambió nada.
 
-Qué significa cada tipo (v2.17, opción 1 aprobada por el usuario el 20-dic, se hará después de cerrar
-la v2.16):
+Qué significa cada tipo (v2.19, opción 1 aprobada por el usuario el 20-dic; prevista como v2.17,
+pasó a v2.19 porque la v2.17 fue el botón «Volver» y la v2.18 las redes con destello):
 
 - **marca_modelo:** aparece en el filtro «Marca o modelo» y en las sugerencias de la lupa.
 - **otra:** no aparece en el filtro ni en las sugerencias, pero **sigue sirviendo para buscar** (la

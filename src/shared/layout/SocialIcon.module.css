@@ -1,0 +1,152 @@
+/*
+ * Íconos de redes en plateado con destello (requerimientos v2.18): franja superior y menú móvil.
+ * El destello es una copia de las líneas del ícono con un tramo corto (stroke-dasharray 18/82
+ * sobre pathLength 100) que recorre la forma (stroke-dashoffset) y se enciende con opacity. En
+ * TikTok, que es una figura rellena, recorre su contorno por dentro (recortado a la figura).
+ *
+ * Ciclo sin fin (decisión del negocio, excepción a WCAG 2.2.2 aprobada; ver requerimientos v2.18):
+ * cada ciclo dura --shine-cycle (6 s) y la luz recorre el ícono en el primer tercio (2 s, curva
+ * suave); el resto es descanso. SocialLinks.module.css fija el ciclo y el escalonado
+ * (--shine-delay). Con el mouse o el foco del teclado hay además una pasada de 2 s.
+ * Se pausa con la pestaña oculta (--shine-play-state) y no existe con movimiento reducido.
+ */
+.box {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.box > svg {
+  display: block;
+}
+
+.stopShade {
+  stop-color: var(--social-metal-shade);
+}
+
+.stopHighlight {
+  stop-color: var(--social-metal-highlight);
+}
+
+.stopBright {
+  stop-color: var(--social-metal-bright);
+}
+
+.shine {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--social-shine);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Claro: sin filtro (reflejo dentro de la línea) · oscuro: halo blanco */
+  filter: var(--filter-social-shine);
+}
+
+.shine path,
+.shine rect,
+.shine line {
+  stroke-dasharray: 18 82;
+  stroke-dashoffset: 100;
+}
+
+/* Líneas (Facebook, Instagram): en claro, más angosto que la línea (1,1 de 2) */
+.stroke {
+  stroke-width: var(--social-shine-width);
+}
+
+/* Figura rellena (TikTok): la mitad exterior se recorta, así que el trazo va al 150 % */
+.fill {
+  stroke-width: calc(var(--social-shine-width) * 1.5);
+}
+
+.loop {
+  animation: social-shine-cycle-fade var(--shine-cycle) linear var(--shine-delay) infinite both;
+}
+
+.loop path,
+.loop rect,
+.loop line {
+  animation: social-shine-cycle-run var(--shine-cycle) linear var(--shine-delay) infinite both;
+}
+
+a:is(:hover, :focus-visible) .hover {
+  animation: social-shine-pass-fade var(--shine-pass) linear 0ms 1 both;
+}
+
+a:is(:hover, :focus-visible) .hover path,
+a:is(:hover, :focus-visible) .hover rect,
+a:is(:hover, :focus-visible) .hover line {
+  animation: social-shine-pass-run var(--shine-pass) cubic-bezier(0.45, 0, 0.55, 1) 0ms 1 both;
+}
+
+/* Pestaña oculta: se detiene donde iba (SocialLinks pone --shine-play-state: paused) */
+.loop,
+.loop path,
+.loop rect,
+.loop line {
+  animation-play-state: var(--shine-play-state, running);
+}
+
+/* Ciclo: la luz recorre el ícono en el primer tercio (2 de 6 s) y descansa el resto */
+@keyframes social-shine-cycle-run {
+  0% {
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    stroke-dashoffset: 100;
+  }
+
+  33.333%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes social-shine-cycle-fade {
+  0%,
+  33.333%,
+  100% {
+    opacity: 0;
+  }
+
+  4%,
+  29% {
+    opacity: 1;
+  }
+}
+
+@keyframes social-shine-pass-run {
+  from {
+    stroke-dashoffset: 100;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes social-shine-pass-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  12%,
+  88% {
+    opacity: 1;
+  }
+}
+
+/* Sin destello: ni se dibuja ni se anima (misma especificidad que .box > svg, va después) */
+@media (prefers-reduced-motion: reduce) {
+  .box > .shine {
+    display: none;
+    animation: none;
+  }
+
+  .box > .shine * {
+    animation: none;
+  }
+}

@@ -27,6 +27,9 @@
   --color-warning-bg: #fff4db;
   --color-error: #a4161a;
   --color-error-bg: #fdecec;
+  /* Acero de los íconos plateados de las redes (v2.18): tonos de Walrus oscurecido, ≥ 3:1 en claro */
+  --color-steel: #6b7570;
+  --color-steel-dark: #3a4240;
 
   /* Colores de apoyo del tema oscuro (derivados de Scandinavian Liquorice) */
   --color-dark-section: #261617;
@@ -72,6 +75,20 @@
   --border-chrome: var(--color-drifting-cloud);
   --bg-chrome-strong: var(--color-drifting-cloud);
   --hover-chrome: rgb(4 3 2 / 0.06);
+  /*
+   * Íconos de redes en plateado con destello (franja superior y menú móvil, v2.18).
+   * Degradado metálico en las líneas del ícono; en claro, su parte más clara cumple 3:1 sobre la
+   * franja (#6B7570 sobre #D9E0DF: 3,56:1; sobre el menú #FDFDFD: 4,69:1). En claro el destello
+   * es un reflejo más angosto que la línea (en unidades del viewBox 24: 1,1 de 2), dentro del
+   * trazo; en oscuro cubre la línea y lleva halo.
+   */
+  --social-metal-shade: var(--color-steel-dark);
+  --social-metal-highlight: var(--color-steel);
+  --social-metal-bright: var(--color-steel);
+  /* Claro: el brillo va por dentro de la línea, como reflejo metálico, sin contorno */
+  --social-shine: var(--color-brilliance);
+  --social-shine-width: 1.1;
+  --filter-social-shine: none;
   /* Bordes y realces sobre las bandas oscuras */
   --border-on-inverse: rgb(253 253 253 / 0.12);
   --hover-on-inverse: rgb(253 253 253 / 0.12);
@@ -186,6 +203,15 @@
   --border-chrome: rgb(253 253 253 / 0.12);
   --bg-chrome-strong: var(--color-ravens-coat);
   --hover-chrome: rgb(253 253 253 / 0.12);
+  /* Íconos plateados: Walrus (su parte más oscura, 6,64:1 sobre la franja oscura), Drifting Cloud
+     y Brilliance; destello con halo blanco */
+  --social-metal-shade: var(--color-walrus);
+  --social-metal-highlight: var(--color-drifting-cloud);
+  --social-metal-bright: var(--color-brilliance);
+  --social-shine: var(--color-brilliance);
+  --social-shine-width: 2.75;
+  --filter-social-shine: drop-shadow(0 0 0.75px rgb(253 253 253 / 0.8))
+    drop-shadow(0 0 1.5px rgb(253 253 253 / 0.8));
   --overlay-backdrop: rgb(0 0 0 / 0.7);
   --crop-mask: rgb(0 0 0 / 0.65);
   --bg-product-photo: var(--bg-product-photo-dark);

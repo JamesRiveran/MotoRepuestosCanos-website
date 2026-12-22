@@ -6,6 +6,9 @@ import { emptyBusiness, fullBusiness, PLACEHOLDER_TEXT } from '@/test/site-fixtu
 import { TopBar } from '../Header/TopBar';
 import { Footer } from './Footer';
 
+// El plateado de las redes llega 4 s después de la carga; aquí se ve desde el principio
+vi.mock('../useAfterLoad', () => ({ useAfterLoad: () => true }));
+
 const site = vi.hoisted(() => ({ business: undefined as unknown }));
 
 vi.mock('@/shared/config', async (importOriginal) => {
@@ -69,6 +72,17 @@ describe('barra superior y pie de página', () => {
     expect(
       within(footer).getByRole('navigation', { name: 'Secciones del catálogo' }),
     ).toBeInTheDocument();
+  });
+
+  it('el destello plateado va en la franja superior y no en el pie (v2.18)', () => {
+    site.business = fullBusiness;
+    renderLayout();
+    const footer = screen.getByRole('contentinfo');
+    const lists = screen.getAllByRole('list', { name: 'Redes sociales' });
+    const topBarSocial = lists.find((list) => !footer.contains(list))!;
+    const footerSocial = within(footer).getByRole('list', { name: 'Redes sociales' });
+    expect(within(topBarSocial).getAllByTestId('social-shine-loop')).toHaveLength(3);
+    expect(within(footerSocial).queryAllByTestId(/social-shine/)).toHaveLength(0);
   });
 
   it('con los datos en null muestran solo WhatsApp, sin redes ni relleno', () => {
