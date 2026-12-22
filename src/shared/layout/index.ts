@@ -16,6 +16,8 @@ export {
   BACK_TEXTS,
   backTo,
   HOME_BACK,
+  CATALOG_BACK,
+  untilPageDeclares,
   useBackFallback,
 } from './BackLink';
 export type { BackFallback, BackLinkProps, PageBackFallback } from './BackLink';

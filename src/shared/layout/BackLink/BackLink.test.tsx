@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BackLink } from './BackLink';
-import { backTo, type BackFallback } from './back-target';
+import { BACK_PENDING_TIMEOUT_MS, backTo, type BackFallback } from './back-target';
 
 function Where() {
   const location = useLocation();
@@ -66,6 +67,56 @@ describe('BackLink', () => {
     // visibility: hidden lo saca del árbol de accesibilidad y del foco; la clase lo aplica
     const link = screen.getByText('Volver a Motor').closest('a');
     expect(link?.className).toMatch(/waiting/);
+  });
+
+  it('con mala señal, a los 2 s aparece con el destino de respaldo en vez de seguir invisible', () => {
+    vi.useFakeTimers();
+    try {
+      const productos = { ...backTo('Productos', '/productos'), pending: true };
+      renderBack({ entries: ['/productos/p1'], idx: 0, fallback: productos });
+      const link = () => screen.getByText('Volver a Productos').closest('a');
+      expect(BACK_PENDING_TIMEOUT_MS).toBe(2000);
+      act(() => vi.advanceTimersByTime(BACK_PENDING_TIMEOUT_MS - 1));
+      expect(link()?.className).toMatch(/waiting/);
+      act(() => vi.advanceTimersByTime(1));
+      expect(link()?.className).not.toMatch(/waiting/);
+      expect(screen.getByRole('link', { name: 'Volver a Productos' })).toHaveAttribute(
+        'href',
+        '/productos',
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('ya visible tras la espera, no cambia de destino aunque llegue la categoría', () => {
+    vi.useFakeTimers();
+    try {
+      window.history.replaceState({ usr: null, key: 'k', idx: 0 }, '');
+      const productos = { ...backTo('Productos', '/productos'), pending: true };
+      function Page() {
+        const [fallback, setFallback] = useState<BackFallback>(productos);
+        return (
+          <>
+            <BackLink fallback={fallback} />
+            <button onClick={() => setFallback(motor)}>Llega la categoría</button>
+          </>
+        );
+      }
+      const router = createMemoryRouter([{ path: '*', element: <Page /> }], {
+        initialEntries: ['/productos/p1'],
+      });
+      render(<RouterProvider router={router} />);
+      act(() => vi.advanceTimersByTime(BACK_PENDING_TIMEOUT_MS));
+      act(() => screen.getByRole('button', { name: 'Llega la categoría' }).click());
+      expect(screen.getByRole('link', { name: 'Volver a Productos' })).toHaveAttribute(
+        'href',
+        '/productos',
+      );
+      expect(screen.queryByRole('link', { name: 'Volver a Motor' })).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('con historial del sitio, un destino pendiente no importa: dice «Volver» y se ve', () => {

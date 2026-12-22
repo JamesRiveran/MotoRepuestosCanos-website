@@ -1,8 +1,13 @@
 import { ArrowLeft } from 'lucide-react';
-import type { MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { ButtonLink, cx } from '@/shared/ui';
-import { hasInAppHistory, resolveBack, type BackFallback } from './back-target';
+import {
+  BACK_PENDING_TIMEOUT_MS,
+  hasInAppHistory,
+  resolveBack,
+  type BackFallback,
+} from './back-target';
 import styles from './BackLink.module.css';
 
 export type BackLinkProps = {
@@ -22,11 +27,25 @@ const opensElsewhere = (event: MouseEvent) =>
  */
 export function BackLink({ fallback, className }: BackLinkProps) {
   // Se vuelve a dibujar en cada navegación: el historial cambia con la ubicación
-  useLocation();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
-  const action = resolveBack(hasInAppHistory(window.history.state), fallback);
-  // Sin historial y sin destino todavía: guarda su lugar, invisible (no se enfoca ni se toca)
-  const waiting = fallback.pending === true && action.kind === 'fallback';
+  // Sin historial y sin destino todavía: guarda su lugar, invisible (no se enfoca ni se toca),
+  // como mucho BACK_PENDING_TIMEOUT_MS por página. Después se ve con el destino de respaldo y ya
+  // no cambia en esa visita: un destino que cambia bajo el dedo es justo lo que se evita
+  const pendingFor = fallback.pending === true ? pathname : null;
+  const { to, label } = fallback;
+  const [settled, setSettled] = useState<{ pathname: string; fallback: BackFallback } | null>(null);
+  useEffect(() => {
+    if (pendingFor === null) return;
+    const timer = setTimeout(
+      () => setSettled({ pathname: pendingFor, fallback: { to, label } }),
+      BACK_PENDING_TIMEOUT_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [pendingFor, to, label]);
+  const shown = settled?.pathname === pathname ? settled.fallback : fallback;
+  const action = resolveBack(hasInAppHistory(window.history.state), shown);
+  const waiting = shown.pending === true && action.kind === 'fallback';
 
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (action.kind !== 'history' || opensElsewhere(event)) return;

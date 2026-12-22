@@ -1,9 +1,25 @@
-import type { Route } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 import { expect, test } from './support/test';
 import { firstCatalogProduct } from './support/catalog';
 import { blockWhatsApp } from './support/public-rules';
 
 const CATEGORIES = /\/rest\/v1\/categories\b/;
+
+/** Anota cada destino con el que «Volver» se llegó a ver (un cuadro alcanza para un toque). */
+const recordVisibleBack = (page: Page) =>
+  page.addInitScript(() => {
+    const w = window as unknown as { visibleBack: string[] };
+    w.visibleBack = [];
+    new MutationObserver(() => {
+      const link = document.querySelector<HTMLElement>('[data-back-bar] a');
+      if (!link || getComputedStyle(link).visibility === 'hidden') return;
+      const href = link.getAttribute('href') ?? '';
+      if (w.visibleBack.at(-1) !== href) w.visibleBack.push(href);
+    }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+  });
+
+const visibleBack = (page: Page) =>
+  page.evaluate(() => (window as unknown as { visibleBack: string[] }).visibleBack);
 
 /*
  * La ficha recibe sus categorías después del producto. Antes, al llegar aparecía el antetítulo
@@ -53,6 +69,7 @@ test('la ficha no mueve sus botones cuando llegan las categorías', async ({ pag
 test('entrando directo, «Volver» de la ficha no cambia de destino', async ({ page }) => {
   const product = await firstCatalogProduct(page);
   await page.addInitScript(() => window.localStorage.removeItem('canos-query-public-v1'));
+  await recordVisibleBack(page);
 
   let release: () => void = () => undefined;
   const gate = new Promise<void>((resolve) => (release = resolve));
@@ -65,17 +82,59 @@ test('entrando directo, «Volver» de la ficha no cambia de destino', async ({ p
   await expect(page.getByRole('heading', { level: 1, name: product.name })).toBeVisible();
   const bar = page.locator('[data-back-bar]');
   const barBefore = await bar.boundingBox();
-  // Sin destino todavía: ningún «Volver a …» que se pueda tocar
-  await expect(page.getByRole('link', { name: /^Volver a / })).toHaveCount(0);
-
   release();
+  await expect(page.locator('main h1').locator('xpath=preceding-sibling::a')).toBeVisible();
   const back = page.getByRole('link', { name: /^Volver a / });
   await expect(back).toBeVisible();
-  // El destino es la categoría de las migas de pan, y la franja no cambió de alto
+
+  // El botón se vio con un solo destino, ni un cuadro con otro (antes parpadeaba «Productos»)
+  const seen = await visibleBack(page);
+  expect(seen).toHaveLength(1);
+  await expect(back).toHaveAttribute('href', seen[0]!);
+  // Ese destino es la categoría de las migas de pan; o, si la máquina cargada tardó más de 2 s
+  // (BACK_PENDING_TIMEOUT_MS), «Productos», que ya no cambia al llegar la categoría
   const crumb = page
     .getByRole('navigation', { name: /migas|ruta/i })
     .getByRole('link')
     .last();
-  await expect(back).toHaveAttribute('href', (await crumb.getAttribute('href'))!);
+  if (seen[0] !== '/productos') expect(seen[0]).toBe(await crumb.getAttribute('href'));
+  // La franja no cambió de alto
   expect((await bar.boundingBox())?.height).toBe(barBefore?.height);
 });
+
+/*
+ * Con mala señal el árbol de categorías puede tardar mucho o fallar: «Volver» no se queda
+ * invisible. A los 2 s (BACK_PENDING_TIMEOUT_MS) aparece con el respaldo de la ruta; si la consulta
+ * falla, aparece al fallar (a más tardar a los 2 s, con los reintentos).
+ */
+for (const [caso, slow] of [
+  ['las categorías tardan', true],
+  ['las categorías fallan', false],
+] as const) {
+  test(`entrando directo, si ${caso}, «Volver» aparece con «Volver a Productos»`, async ({
+    page,
+  }) => {
+    const product = await firstCatalogProduct(page);
+    await page.addInitScript(() => window.localStorage.removeItem('canos-query-public-v1'));
+    await recordVisibleBack(page);
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route(CATEGORIES, async (route: Route) => {
+      if (!slow) return route.abort();
+      await gate;
+      await route.continue();
+    });
+
+    await page.goto(product.href);
+    const back = page.getByRole('link', { name: 'Volver a Productos' });
+    await expect(back).toBeVisible({ timeout: 5_000 });
+    await expect(back).toHaveAttribute('href', '/productos');
+    if (slow) {
+      // Ya visible, no cambia aunque las categorías lleguen después
+      release();
+      await expect(page.locator('main h1').locator('xpath=preceding-sibling::a')).toBeVisible();
+      await expect(back).toHaveAttribute('href', '/productos');
+    }
+    expect(await visibleBack(page)).toEqual(['/productos']);
+  });
+}

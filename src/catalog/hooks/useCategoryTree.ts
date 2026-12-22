@@ -31,5 +31,12 @@ export function useCategoryContext(cat: string) {
     return (slug: string) => names.get(slug);
   }, [tree]);
 
-  return { tree, path, categoryName, isLoading: query.isLoading, isError: query.isError };
+  return {
+    tree,
+    path,
+    categoryName,
+    isLoading: query.isLoading,
+    isPending: query.isPending,
+    isError: query.isError,
+  };
 }
