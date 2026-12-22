@@ -107,7 +107,7 @@ describe('consulta por WhatsApp desde el carrito', () => {
     ).toContain('Precio unitario: ₡2.150');
   });
 
-  it('pasó a exento con el mismo precio: lo explica y el mensaje lo indica (v2.15)', async () => {
+  it('pasó a exento con el mismo precio: se actualiza sin aviso y el mensaje no lo menciona (v2.21)', async () => {
     vi.mocked(getCurrentProducts).mockResolvedValue([
       asCurrent(bujia),
       { ...asCurrent(cable), taxRate: 0 },
@@ -115,14 +115,15 @@ describe('consulta por WhatsApp desde el carrito', () => {
     await renderCart([bujia, cable]);
     await consult();
 
-    const dialog = await screen.findByRole('dialog', { name: 'Actualizamos tu carrito' });
-    expect(dialog).toHaveTextContent('Ahora es exento de IVA; el precio sigue en ₡1.975');
-    expect(savedLines()[1]?.taxRate).toBe(0);
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Continuar' }));
-    const conditions = screen.getByRole('dialog', { name: 'Antes de continuar' });
+    const conditions = await screen.findByRole('dialog', { name: 'Antes de continuar' });
     expect(
-      whatsappText(within(conditions).getByRole('link', { name: 'Abrir WhatsApp' })),
-    ).toContain('Precio unitario: ₡1.975 (exento de IVA)');
+      screen.queryByRole('dialog', { name: 'Actualizamos tu carrito' }),
+    ).not.toBeInTheDocument();
+    expect(savedLines()[1]?.taxRate).toBe(0);
+    const text = whatsappText(within(conditions).getByRole('link', { name: 'Abrir WhatsApp' }));
+    expect(text).toContain('Precio unitario: ₡1.975\n');
+    expect(text).not.toMatch(/exento/i);
+    expect(document.body).not.toHaveTextContent(/exento/i);
   });
 
   it('producto retirado por el administrador: se quita y se informa', async () => {

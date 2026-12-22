@@ -39,7 +39,7 @@ describe('mensajes de WhatsApp (sección 9)', () => {
         '2. Filtro de aire',
         '   SKU: FIL-001',
         '   Cantidad: 1',
-        '   Precio unitario: ₡3.500 (exento de IVA)',
+        '   Precio unitario: ₡3.500',
         '   Subtotal: ₡3.500',
         '',
         'Total estimado: ₡8.500',

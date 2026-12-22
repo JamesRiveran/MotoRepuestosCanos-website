@@ -63,12 +63,6 @@
   min-width: 0;
 }
 
-.tax {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
 .price {
   margin: 0;
   font-family: var(--font-heading);

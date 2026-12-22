@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { routes } from '@/shared/config';
-import { TAX_TEXTS, formatColones, isTaxExempt } from '@/shared/format';
+import { formatColones } from '@/shared/format';
 import type { CatalogProduct } from '../../model';
 import { ProductThumb } from '../ProductThumb/ProductThumb';
 import styles from './ProductCard.module.css';
@@ -30,8 +30,7 @@ export function ProductCard({ product, actions }: ProductCardProps) {
         <div className={styles.footer}>
           <div className={styles.priceBlock}>
             <p className={styles.price}>{formatColones(product.price)}</p>
-            {/* v2.15: en la tarjeta solo se indica cuando es exento; los demás, solo el precio */}
-            {isTaxExempt(product.taxRate) && <p className={styles.tax}>{TAX_TEXTS.exempt}</p>}
+            {/* v2.21: la tarjeta muestra solo el precio final, sin nota de IVA (ni «Exento») */}
           </div>
           {actions && <div className={styles.actions}>{actions}</div>}
         </div>

@@ -2,7 +2,7 @@ import { Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { ProductThumb } from '@/catalog';
 import { routes } from '@/shared/config';
-import { formatColones, taxLabel } from '@/shared/format';
+import { customerTaxNote, formatColones } from '@/shared/format';
 import { IconButton } from '@/shared/ui';
 import { subtotal, type CartLine } from '../../model';
 import { QuantityStepper } from '../QuantityStepper/QuantityStepper';
@@ -16,6 +16,8 @@ export type CartLineItemProps = {
 
 /** Línea del carrito: producto, precio unitario, cantidad editable y subtotal (RF-12 a RF-14). */
 export function CartLineItem({ line, onQuantityChange, onRemove }: CartLineItemProps) {
+  // v2.21: los exentos no llevan nota de IVA (ni el « · » que la separa)
+  const taxNote = customerTaxNote(line.taxRate);
   return (
     <article className={styles.line}>
       <ProductThumb imageUrl={line.imageUrl} alt={line.name} size="mini" className={styles.thumb} />
@@ -26,7 +28,7 @@ export function CartLineItem({ line, onQuantityChange, onRemove }: CartLineItemP
           </Link>
         </h2>
         <p className={styles.meta}>
-          SKU {line.sku} · {formatColones(line.price)} c/u · {taxLabel(line.taxRate)}
+          SKU {line.sku} · {formatColones(line.price)} c/u{taxNote && ` · ${taxNote}`}
         </p>
         <QuantityStepper
           value={line.quantity}

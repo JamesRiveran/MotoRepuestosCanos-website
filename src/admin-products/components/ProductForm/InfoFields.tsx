@@ -1,7 +1,7 @@
 import { type UseFormReturn } from 'react-hook-form';
 import { Input, Textarea } from '@/shared/ui';
-import { formatColones, taxLabel } from '@/shared/format';
 import {
+  finalPricePreviewText,
   parseDecimal,
   previewFinalPrice,
   STOCK_DECIMALS,
@@ -83,10 +83,10 @@ export function InfoFields({ form, skuMatches, showStock = true }: InfoFieldsPro
           {...register('taxRate')}
         />
       </div>
-      {/* Vista previa (v2.15, decisión A): lo que se guarda y ve el cliente lo calcula la base */}
+      {/* Vista previa (v2.15, decisión A; texto v2.21): lo que se guarda y ve el cliente lo calcula la base */}
       <p className={styles.finalPrice} role="status">
         {finalPrice !== null && finalPrice > 0 && taxRate !== null
-          ? `El cliente verá: ${formatColones(finalPrice)} · ${taxLabel(taxRate)}`
+          ? finalPricePreviewText(finalPrice, taxRate)
           : ''}
       </p>
       <div className={styles.row}>

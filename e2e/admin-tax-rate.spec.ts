@@ -7,12 +7,19 @@ import {
   signIn,
 } from './support/admin';
 import { cartLines } from './support/catalog';
-import { blockWhatsApp, watchStockRequests, whatsappText } from './support/public-rules';
+import {
+  blockWhatsApp,
+  expectNoExemptInMessage,
+  expectNoExemptText,
+  watchStockRequests,
+  whatsappText,
+} from './support/public-rules';
 
 /*
- * IVA por producto (requerimientos v2.15), solo en Chromium. Escribe en la base real con el
- * administrador de prueba: crea un producto exento y publicado con SKU «E2E-IVA-…», lo revisa en el
- * catálogo, la ficha, el carrito y el mensaje de WhatsApp; luego le cambia la tarifa en el panel y
+ * IVA por producto (requerimientos v2.15 y v2.21), solo en Chromium. Escribe en la base real con el
+ * administrador de prueba: crea un producto exento y publicado con SKU «E2E-IVA-…»; el panel lo
+ * marca «Exento», y el catálogo, la ficha, el carrito y el mensaje de WhatsApp no llevan ninguna
+ * nota de IVA (v2.21: el cliente nunca ve «exento»); luego le cambia la tarifa en el panel y
  * revisa que la revalidación antes de WhatsApp avise el precio nuevo. Al final lo borra.
  */
 const credentials = adminCredentials();
@@ -43,7 +50,9 @@ test('panel: tarifa 0 (exento) → catálogo, ficha, carrito y WhatsApp → tari
   await expect(page.getByLabel('Tarifa de IVA (%)')).toHaveValue('13');
   await expect(page.getByText('El cliente verá: ₡1.130 · IVA incluido')).toBeVisible();
   await page.getByLabel('Tarifa de IVA (%)').fill('0');
-  await expect(page.getByText('El cliente verá: ₡1.000 · Exento de IVA')).toBeVisible();
+  await expect(
+    page.getByText('El cliente verá: ₡1.000 (sin nota de IVA por ser exento)'),
+  ).toBeVisible();
   await page.getByLabel('Stock').fill('1');
   await page.getByPlaceholder(/Buscar categoría para agregar/).fill('frenos');
   await page
@@ -65,30 +74,39 @@ test('panel: tarifa 0 (exento) → catálogo, ficha, carrito y WhatsApp → tari
   await expect(row).toContainText('₡1.000');
   const editHref = await row.getByRole('link', { name: /Editar/ }).getAttribute('href');
 
-  // Visitante: la tarjeta dice «Exento de IVA», la ficha también; carrito y WhatsApp lo indican
+  // Visitante: tarjeta, ficha, carrito y WhatsApp con el precio y sin ninguna nota de IVA (v2.21)
   const visitor = await browser.newPage();
   const privateRequests = watchStockRequests(visitor);
   await blockWhatsApp(visitor);
   await visitor.goto(`/productos?q=${sku}`);
   const card = visitor.getByRole('article').filter({ hasText: name });
   await expect(card).toContainText('₡1.000');
-  await expect(card).toContainText('Exento de IVA');
+  await expect(card).not.toContainText('IVA incluido'); // el SKU «E2E-IVA-…» ya dice «IVA»
+  await expectNoExemptText(visitor);
   await card.getByRole('link', { name }).click();
   await expect(visitor.getByRole('heading', { level: 1, name })).toBeVisible();
-  await expect(visitor.getByRole('main')).toContainText('Exento de IVA');
+  await expect(visitor.getByRole('main')).toContainText('₡1.000');
+  await expect(visitor.getByRole('main')).not.toContainText('IVA incluido');
+  await expectNoExemptText(visitor);
   await visitor.goBack();
   await visitor.getByRole('button', { name: `Agregar ${name} al carrito` }).click();
   await expect.poll(async () => (await cartLines(visitor))[0]?.taxRate).toBe(0);
 
   await visitor.goto('/carrito');
-  await expect(visitor.getByRole('main')).toContainText('₡1.000 c/u · Exento de IVA');
+  const cartLine = visitor
+    .getByRole('list', { name: 'Productos en el carrito' })
+    .getByRole('listitem');
+  await expect(cartLine).toContainText('₡1.000 c/u');
+  await expect(cartLine).not.toContainText('IVA incluido'); // el SKU «E2E-IVA-…» ya dice «IVA»
+  await expectNoExemptText(visitor);
   await expect(visitor.getByText('Precios finales', { exact: true })).toBeVisible();
   await visitor.getByRole('button', { name: /^Consultar disponibilidad/ }).click();
   let conditions = visitor.getByRole('dialog', { name: 'Antes de continuar' });
   let text = whatsappText(
     await conditions.getByRole('link', { name: 'Abrir WhatsApp' }).getAttribute('href'),
   );
-  expect(text).toContain('Precio unitario: ₡1.000 (exento de IVA)');
+  expect(text).toContain('Precio unitario: ₡1.000\n');
+  expectNoExemptInMessage(text);
   expect(text).toContain('Total estimado: ₡1.000');
   await conditions.getByRole('button', { name: 'Cancelar' }).click();
 

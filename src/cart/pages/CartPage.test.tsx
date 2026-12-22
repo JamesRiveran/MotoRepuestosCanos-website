@@ -45,7 +45,9 @@ describe('CartPage', () => {
     ).getAllByRole('listitem');
     expect(lines).toHaveLength(3);
     expect(lines[0]).toHaveTextContent('SKU P1 · ₡2.475 c/u · IVA incluido');
-    expect(lines[2]).toHaveTextContent('SKU P3 · ₡2.375 c/u · Exento de IVA');
+    // v2.21: el exento no lleva nota de IVA (ni el « · » que la separa)
+    expect(lines[2]).toHaveTextContent(/SKU P3 · ₡2\.375 c\/u(?! ·)/);
+    expect(lines[2]).not.toHaveTextContent(/IVA|exento/i);
     expect(lines[0]).toHaveTextContent('Subtotal: ₡4.950');
     // El stock no se muestra al cliente de ninguna forma
     expect(screen.queryByText(/existencias|agotado/i)).not.toBeInTheDocument();
@@ -53,6 +55,9 @@ describe('CartPage', () => {
     expect(screen.getByText('Precios finales')).toBeInTheDocument();
     expect(screen.getByText('₡9.300')).toBeInTheDocument();
     expect(screen.getByText(CART_CONDITIONS)).toBeInTheDocument();
+    // v2.21: la leyenda ya no dice que cada producto indica si está exento
+    expect(CART_CONDITIONS).toContain('Precios finales en colones. Esta consulta');
+    expect(screen.queryByText(/exento/i)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Seguir explorando' })).toHaveAttribute(
       'href',
       '/productos',
