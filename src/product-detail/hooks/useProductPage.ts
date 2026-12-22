@@ -38,6 +38,9 @@ export function useProductPage() {
     description: displayDescription(product?.description ?? null),
     primaryPath,
     otherCategories: others,
+    // Las categorías llegan después del producto: mientras tanto la ficha guarda el lugar del
+    // antetítulo para que nada se mueva (un toque en «Consultar por WhatsApp» se perdía)
+    categoryPending: tree.isPending && (product?.categorySlugs.length ?? 0) > 0,
     status: notFound
       ? ('not-found' as const)
       : query.isPending
