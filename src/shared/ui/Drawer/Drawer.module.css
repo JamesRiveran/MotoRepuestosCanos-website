@@ -54,6 +54,10 @@
   border-bottom: 1px solid var(--border-default);
 }
 
+.accent .header {
+  border-bottom: 2px solid var(--action-primary);
+}
+
 .chrome .header {
   border-bottom-color: var(--border-chrome);
 }

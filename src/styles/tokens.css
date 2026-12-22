@@ -83,6 +83,8 @@
    */
   --gradient-primary: linear-gradient(180deg, var(--color-canos-red), var(--color-canos-red-hover));
   --glow-primary: 0 4px 12px rgb(214 17 24 / 0.22);
+  /* Filas de los filtros (v2.22): en claro solo el borde, sin fondo */
+  --bg-filter-row: transparent;
   /* Relieve de filas y paneles (v2.22): en claro no lleva */
   --shadow-inset-row: none;
 
@@ -224,6 +226,7 @@
   --accent-gold: var(--color-gold);
   --glow-primary: 0 6px 18px rgb(214 17 24 / 0.35);
   --shadow-inset-row: inset 0 1px 0 rgb(253 253 253 / 0.04);
+  --bg-filter-row: var(--color-liquorice);
 
   --bg-chrome: var(--color-ravens-coat);
   --bg-chrome-soft: var(--color-liquorice);
