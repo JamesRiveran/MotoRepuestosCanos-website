@@ -8,12 +8,23 @@
 .media {
   text-decoration: none;
   display: block;
-  border-radius: var(--radius-lg);
-  transition: opacity var(--duration-fast) var(--easing);
+  border-radius: var(--radius-xl);
 }
 
-.media:hover {
-  opacity: 0.9;
+/*
+ * Rediseño fase 1 (v2.22): recuadro con radio grande y un marco que solo se pinta en dorado
+ * (bronce en claro) con el mouse encima o con el foco en la tarjeta. El borde existe siempre,
+ * transparente, para que no cambie el tamaño; nada se dibuja de más en el primer cuadro.
+ */
+.media .photo {
+  border: 2px solid transparent;
+  border-radius: var(--radius-xl);
+  transition: border-color var(--duration-fast) var(--easing);
+}
+
+.card:hover .photo,
+.card:focus-within .photo {
+  border-color: var(--accent-gold);
 }
 
 .body {
@@ -26,10 +37,10 @@
 
 .name {
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-heading);
   font-size: var(--text-md);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.2;
 }
 
 .nameLink {
@@ -68,6 +79,17 @@
   font-family: var(--font-heading);
   font-size: var(--text-xl);
   font-weight: 700;
+  line-height: 1.1;
+}
+
+@media (min-width: 1024px) {
+  .name {
+    font-size: var(--text-lg);
+  }
+
+  .price {
+    font-size: var(--text-2xl);
+  }
 }
 
 .actions {

@@ -18,7 +18,7 @@ export function ProductCard({ product, actions }: ProductCardProps) {
     <article className={styles.card}>
       {/* La imagen repite el enlace del nombre: se oculta al teclado y a lectores de pantalla */}
       <Link to={href} tabIndex={-1} aria-hidden="true" className={styles.media}>
-        <ProductThumb imageUrl={product.imageUrl} alt={product.name} />
+        <ProductThumb imageUrl={product.imageUrl} alt={product.name} className={styles.photo} />
       </Link>
       <div className={styles.body}>
         <h3 className={styles.name}>
