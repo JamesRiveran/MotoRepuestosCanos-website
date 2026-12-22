@@ -1,5 +1,7 @@
 import { UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
+import { routes } from '@/shared/config';
+import { backTo, BackLink } from '@/shared/layout';
 import { Button, EmptyState, Spinner, useToast } from '@/shared/ui';
 import { AddStaffDialog } from '../components/AddStaffDialog/AddStaffDialog';
 import { ConfirmStaffDialog } from '../components/ConfirmStaffDialog/ConfirmStaffDialog';
@@ -14,6 +16,9 @@ import {
   type StaffMember,
 } from '../model';
 import styles from './AdminAccessPage.module.css';
+
+/** «Volver» de quien entró directo (RF-52): el listado del panel. */
+const BACK_TO_LIST = backTo('productos', routes.admin);
 
 type Pending = { kind: 'deactivate' | 'remove'; member: StaffMember };
 
@@ -60,6 +65,7 @@ export function AdminAccessPage() {
     <>
       <title>Accesos · Motorepuestos Canos</title>
       <div className={`container ${styles.page}`}>
+        <BackLink fallback={BACK_TO_LIST} className={styles.back} />
         <header className={styles.header}>
           <div>
             <h1 className={styles.title}>{t.title}</h1>

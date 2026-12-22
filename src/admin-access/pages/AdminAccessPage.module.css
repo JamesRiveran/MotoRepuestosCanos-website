@@ -4,6 +4,10 @@
   gap: var(--space-5);
 }
 
+.back {
+  align-self: flex-start;
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;

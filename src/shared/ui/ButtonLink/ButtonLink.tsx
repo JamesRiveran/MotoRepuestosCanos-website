@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { MouseEventHandler, ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { ButtonSize, ButtonVariant } from '../Button/Button';
 import buttonStyles from '../Button/Button.module.css';
@@ -13,6 +13,10 @@ export type ButtonLinkProps = {
   fullWidth?: boolean;
   leftIcon?: ReactNode;
   className?: string;
+  /** Nombre accesible cuando debe decir más que el texto visible (debe empezar con él). */
+  'aria-label'?: string;
+  /** Solo enlaces internos; con `preventDefault()` la navegación queda a cargo de quien llama. */
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
   children: ReactNode;
 };
 
@@ -26,6 +30,8 @@ export function ButtonLink({
   fullWidth = false,
   leftIcon,
   className,
+  'aria-label': ariaLabel,
+  onClick,
   children,
 }: ButtonLinkProps) {
   const classes = cx(
@@ -45,7 +51,7 @@ export function ButtonLink({
 
   if (!isExternal(to)) {
     return (
-      <Link to={to} className={classes}>
+      <Link to={to} className={classes} aria-label={ariaLabel} onClick={onClick}>
         {body}
       </Link>
     );

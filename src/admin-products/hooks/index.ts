@@ -24,3 +24,4 @@ export { useProductsList } from './useProductsList';
 export { useNewProductId } from './useNewProductId';
 export { useSkuMatches } from './useSkuMatches';
 export { useProductEditorState } from './useProductEditorState';
+export { useUnsavedChangesGuard } from './useUnsavedChangesGuard';

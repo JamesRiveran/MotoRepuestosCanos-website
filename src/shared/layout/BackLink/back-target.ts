@@ -1,0 +1,54 @@
+import { routes } from '@/shared/config';
+
+/**
+ * Botón «Volver» (RF-52, requerimientos v2.17). Reglas puras: a dónde lleva y qué dice.
+ * Nunca saca al visitante del sitio: usa el historial solo si la entrada anterior es del sitio.
+ */
+
+/** Textos aprobados el 21-dic. */
+export const BACK_TEXTS = {
+  back: 'Volver',
+  previousPage: 'Volver a la página anterior',
+} as const;
+
+/** Destino de respaldo: a dónde va quien entró directo, y su texto visible («Volver a Motor»). */
+export type BackFallback = { to: string; label: string };
+
+export const backTo = (name: string, to: string): BackFallback => ({
+  to,
+  label: `${BACK_TEXTS.back} a ${name}`,
+});
+
+export const HOME_BACK: BackFallback = { to: routes.home, label: `${BACK_TEXTS.back} al inicio` };
+
+/**
+ * ¿La entrada anterior del historial es del sitio? React Router numera sus entradas en
+ * `history.state.idx`: 0 es la primera de esta pestaña (se entró directo); una recarga conserva
+ * el número, así que después de recargar también se vuelve a la página anterior (decisión 2).
+ */
+export function hasInAppHistory(historyState: unknown): boolean {
+  if (typeof historyState !== 'object' || historyState === null) return false;
+  const idx = (historyState as { idx?: unknown }).idx;
+  return typeof idx === 'number' && Number.isFinite(idx) && idx > 0;
+}
+
+export type BackAction = {
+  kind: 'history' | 'fallback';
+  /** Siempre el destino de respaldo: el enlace funciona también al abrirlo en otra pestaña. */
+  to: string;
+  text: string;
+  /** Solo cuando el texto visible no basta (por el historial no se sabe qué página era). */
+  ariaLabel: string | undefined;
+};
+
+export function resolveBack(inAppHistory: boolean, fallback: BackFallback): BackAction {
+  if (inAppHistory) {
+    return {
+      kind: 'history',
+      to: fallback.to,
+      text: BACK_TEXTS.back,
+      ariaLabel: BACK_TEXTS.previousPage,
+    };
+  }
+  return { kind: 'fallback', to: fallback.to, text: fallback.label, ariaLabel: undefined };
+}

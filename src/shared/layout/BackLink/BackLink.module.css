@@ -1,0 +1,20 @@
+/* Botón «Volver» (RF-52): tamaño de un botón normal, con borde visible; no es rojo (el rojo es
+   la acción principal). Nombres largos de categoría pasan a la línea siguiente. */
+.link {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+
+.bar {
+  padding: var(--space-3) 0;
+  background: var(--bg-page);
+}
+
+/* Variante en evaluación (21-dic): fija debajo del encabezado al bajar */
+.bar[data-sticky='true'] {
+  position: sticky;
+  top: var(--back-bar-top, 0);
+  z-index: calc(var(--z-header) - 1);
+  border-bottom: 1px solid var(--border-default);
+}
