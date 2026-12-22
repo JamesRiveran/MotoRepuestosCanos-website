@@ -1,8 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Header } from './Header';
+
+// El plateado de las redes llega 4 s después de la carga; aquí se ve desde el principio
+vi.mock('../useAfterLoad', () => ({ useAfterLoad: () => true }));
 
 function renderHeader(props: Parameters<typeof Header>[0] = {}) {
   return render(

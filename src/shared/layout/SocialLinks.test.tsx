@@ -1,5 +1,5 @@
 import { act, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SocialLinks } from './SocialLinks';
 
 function setVisibility(state: DocumentVisibilityState) {
@@ -9,13 +9,45 @@ function setVisibility(state: DocumentVisibilityState) {
   });
 }
 
+/** El plateado y el destello llegan 4 s después de la carga (useAfterLoad). */
+function renderLoaded(ui: Parameters<typeof render>[0]) {
+  const result = render(ui);
+  act(() => {
+    vi.advanceTimersByTime(4000);
+  });
+  return result;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
 afterEach(() => {
   setVisibility('visible');
+  vi.useRealTimers();
 });
 
 describe('SocialLinks con destello (v2.18)', () => {
-  it('cada red lleva el ícono plateado y dos copias de sus líneas: el ciclo y el mouse/foco', () => {
+  it('antes de 4 s después de la carga el ícono es el normal, ya con el área de 44 px', () => {
     render(<SocialLinks variant="compact" highlight />);
+    const list = screen.getByRole('list', { name: 'Redes sociales' });
+    expect(list).toHaveClass('highlight');
+    expect(within(list).queryAllByTestId(/social-shine/)).toHaveLength(0);
+    expect(list.querySelector('linearGradient')).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(3999);
+    });
+    expect(within(list).queryAllByTestId(/social-shine/)).toHaveLength(0);
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(within(list).getAllByTestId('social-shine-loop')).toHaveLength(3);
+  });
+
+  it('cada red lleva el ícono plateado y dos copias de sus líneas: el ciclo y el mouse/foco', () => {
+    renderLoaded(<SocialLinks variant="compact" highlight />);
     const list = screen.getByRole('list', { name: 'Redes sociales' });
 
     for (const name of ['Facebook', 'Instagram', 'TikTok']) {
@@ -36,7 +68,7 @@ describe('SocialLinks con destello (v2.18)', () => {
   });
 
   it('en TikTok (figura rellena) el destello del ciclo va recortado a la figura', () => {
-    render(<SocialLinks variant="compact" highlight />);
+    renderLoaded(<SocialLinks variant="compact" highlight />);
     const tiktok = screen.getByRole('link', { name: 'TikTok' });
     const clip = tiktok.querySelector('clipPath');
     expect(clip).not.toBeNull();
@@ -57,7 +89,7 @@ describe('SocialLinks con destello (v2.18)', () => {
   });
 
   it('se pausa mientras la pestaña no se ve y sigue al volver', () => {
-    render(<SocialLinks variant="compact" highlight />);
+    renderLoaded(<SocialLinks variant="compact" highlight />);
     const list = screen.getByRole('list', { name: 'Redes sociales' });
     expect(list).toHaveClass('highlight');
     expect(list).not.toHaveClass('paused');
@@ -70,7 +102,7 @@ describe('SocialLinks con destello (v2.18)', () => {
   });
 
   it('los enlaces conservan su nombre y abren en otra pestaña', () => {
-    render(<SocialLinks highlight />);
+    renderLoaded(<SocialLinks highlight />);
     for (const name of ['Facebook', 'Instagram', 'TikTok']) {
       const link = screen.getByRole('link', { name });
       expect(link).toHaveAttribute('target', '_blank');

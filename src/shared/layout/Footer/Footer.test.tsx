@@ -6,6 +6,9 @@ import { emptyBusiness, fullBusiness, PLACEHOLDER_TEXT } from '@/test/site-fixtu
 import { TopBar } from '../Header/TopBar';
 import { Footer } from './Footer';
 
+// El plateado de las redes llega 4 s después de la carga; aquí se ve desde el principio
+vi.mock('../useAfterLoad', () => ({ useAfterLoad: () => true }));
+
 const site = vi.hoisted(() => ({ business: undefined as unknown }));
 
 vi.mock('@/shared/config', async (importOriginal) => {
