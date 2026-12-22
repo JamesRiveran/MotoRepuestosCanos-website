@@ -35,12 +35,17 @@
 
 @media (min-width: 1024px) {
   .layout {
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr);
     gap: var(--space-10);
   }
 
+  /* Rediseño fase 2: los filtros de escritorio en una tarjeta, sin X ni botón (se aplican al tocar) */
   .sidebar {
     display: block;
+    align-self: start;
+    padding: var(--space-5);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-xl);
   }
 
   .filtersButton {

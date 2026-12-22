@@ -3,46 +3,95 @@
   flex-direction: column;
 }
 
+/* Rótulo del grupo con la marca roja a la izquierda (rediseño fase 2, v2.22) */
 .title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0 0 var(--space-3);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
+.title::before {
+  content: '';
+  flex: none;
+  width: 4px;
+  height: 1.1em;
+  border-radius: 2px;
+  background: var(--action-primary);
+}
+
 .list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* «Todos los productos» va en su propia lista: misma separación que entre secciones */
+.list + .list {
+  margin-top: var(--space-2);
+}
+
+/*
+ * Secciones (y «Todos los productos»): filas de 44 px con borde; en oscuro, fondo Liquorice y un
+ * relieve de 1 px (--shadow-inset-row); en claro, solo el borde.
+ */
+.link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-filter-row);
+  box-shadow: var(--shadow-inset-row);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: var(--text-md);
+  transition:
+    border-color var(--duration-fast) var(--easing),
+    background-color var(--duration-fast) var(--easing);
+}
+
+.link:hover {
+  border-color: var(--border-strong);
+}
+
+/* Categorías y subcategorías de la rama elegida: lista simple con la línea a la izquierda */
 .nested {
-  margin: 2px 0 var(--space-2) var(--space-3);
+  gap: 2px;
+  margin: var(--space-2) 0 var(--space-1) var(--space-3);
   padding-left: var(--space-2);
   border-left: 2px solid var(--border-default);
 }
 
-.link {
-  display: block;
-  padding: var(--space-2) var(--space-3);
+.nested .link {
+  min-height: 40px;
+  border-color: transparent;
   border-radius: var(--radius-md);
-  color: var(--text-primary);
-  text-decoration: none;
+  background: transparent;
+  box-shadow: none;
   font-size: var(--text-sm);
 }
 
-.link:hover {
+.nested .link:hover {
+  border-color: transparent;
   background: var(--bg-surface);
 }
 
-.current,
-.current:hover {
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
+/* La elegida, en el rojo de la acción principal (liso: el degradado al cargar cuesta, fase 0) */
+.link.current,
+.link.current:hover {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  box-shadow: none;
+  color: var(--action-on-primary);
   font-weight: 700;
 }
