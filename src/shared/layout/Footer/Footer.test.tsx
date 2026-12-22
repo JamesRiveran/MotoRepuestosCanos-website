@@ -71,6 +71,17 @@ describe('barra superior y pie de página', () => {
     ).toBeInTheDocument();
   });
 
+  it('el destello plateado va en la franja superior y no en el pie (v2.18)', () => {
+    site.business = fullBusiness;
+    renderLayout();
+    const footer = screen.getByRole('contentinfo');
+    const lists = screen.getAllByRole('list', { name: 'Redes sociales' });
+    const topBarSocial = lists.find((list) => !footer.contains(list))!;
+    const footerSocial = within(footer).getByRole('list', { name: 'Redes sociales' });
+    expect(within(topBarSocial).getAllByTestId('social-shine-loop')).toHaveLength(3);
+    expect(within(footerSocial).queryAllByTestId(/social-shine/)).toHaveLength(0);
+  });
+
   it('con los datos en null muestran solo WhatsApp, sin redes ni relleno', () => {
     site.business = emptyBusiness;
     const { container } = renderLayout();

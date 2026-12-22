@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
@@ -46,5 +46,14 @@ describe('Header', () => {
     renderHeader();
     await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }));
     expect(screen.getByRole('dialog', { name: 'Menú' })).toBeInTheDocument();
+  });
+
+  it('las redes del menú móvil llevan el destello plateado (v2.18)', async () => {
+    renderHeader();
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }));
+    const menu = screen.getByRole('dialog', { name: 'Menú' });
+    const social = within(menu).getByRole('list', { name: 'Redes sociales' });
+    expect(within(social).getAllByTestId('social-shine-loop')).toHaveLength(3);
+    expect(social).toHaveClass('circle', 'highlight');
   });
 });
