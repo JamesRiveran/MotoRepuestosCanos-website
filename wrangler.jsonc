@@ -2,14 +2,17 @@
   // Cloudflare Workers con archivos estáticos (reemplaza a vercel.json en producción).
   "name": "motorepuestoscanos-website",
   "compatibility_date": "2026-12-13",
-  // El Worker (worker/index.ts) solo atiende /api/* (subir y borrar fotos en R2).
+  // El Worker (worker/index.ts) atiende /api/* (subir y borrar fotos en R2) y lo que no es un
+  // archivo de dist/: las páginas de la SPA reciben index.html y un /assets/ inexistente, 404.
   "main": "worker/index.ts",
   "assets": {
     "directory": "./dist/",
     "binding": "ASSETS",
-    // SPA: toda ruta que no sea un archivo existente devuelve /index.html con 200.
-    "not_found_handling": "single-page-application",
-    // Solo /api/* pasa por el Worker; el resto (SPA, _headers) se sirve directo y sin costo.
+    // Lo que no es un archivo pasa al Worker (worker/handler.ts) en vez de recibir index.html
+    // aquí: así un CSS o JS de otra versión da 404 sin caché y no HTML con `immutable` (22-dic).
+    "not_found_handling": "none",
+    // /api/* pasa siempre por el Worker; los archivos que existen (con _headers) se sirven
+    // directo y sin costo; el Worker solo cuenta en las páginas de la SPA y en lo que no existe.
     "run_worker_first": ["/api/*"],
   },
   // Fotos de productos. Lectura pública por https://img.motorepuestoscanos.com (dominio del bucket).

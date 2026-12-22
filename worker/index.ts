@@ -5,8 +5,9 @@ import type { Deps, Env } from './types';
 
 /*
  * Worker del sitio (Cloudflare Workers con archivos estáticos). wrangler.jsonc lo ejecuta primero
- * solo en /api/* (`run_worker_first`); todo lo demás —la SPA, su fallback a index.html y _headers—
- * lo sirve Cloudflare directo desde dist/ sin pasar por aquí ni contar como solicitud del Worker.
+ * en /api/* (`run_worker_first`) y, con `not_found_handling: "none"`, en lo que no es un archivo
+ * de dist/ (las páginas de la SPA y los archivos inexistentes, ver handler.ts). Los archivos que
+ * existen (con _headers) los sirve Cloudflare directo, sin pasar por aquí.
  */
 
 let jwks: Deps['jwks'] | null = null;
