@@ -13,8 +13,10 @@ const CATEGORIES = /\/rest\/v1\/categories\b/;
 test('la ficha no mueve sus botones cuando llegan las categorías', async ({ page }) => {
   await blockWhatsApp(page);
   const product = await firstCatalogProduct(page);
-  // Sin el árbol guardado del catálogo: la ficha tiene que pedirlo
-  await page.evaluate(() => window.localStorage.clear());
+  // Sin el árbol guardado del catálogo: la ficha tiene que pedirlo. Se borra al cargar la ficha,
+  // antes que el sitio: borrarlo desde el catálogo no basta, porque el catálogo vuelve a guardar
+  // la caché al salir (pasaba a ratos en Firefox, 22-dic)
+  await page.addInitScript(() => window.localStorage.removeItem('canos-query-public-v1'));
 
   let requested = 0;
   let release: () => void = () => undefined;
