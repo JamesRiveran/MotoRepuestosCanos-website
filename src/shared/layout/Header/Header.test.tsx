@@ -37,6 +37,24 @@ describe('Header', () => {
     expect(screen.getByRole('link', { name: 'Carrito (3)' })).toBeInTheDocument();
   });
 
+  it('el ícono del carrito da un pulso solo cuando sube la cantidad, no al cargar', () => {
+    const { rerender } = renderHeader({ cartCount: 2 });
+    const pulsing = () => screen.getByTestId('cart-icon').className.includes('cartPulse');
+    expect(pulsing()).toBe(false);
+    const rerenderWith = (cartCount: number) =>
+      rerender(
+        <MemoryRouter initialEntries={['/productos']}>
+          <Header cartCount={cartCount} />
+        </MemoryRouter>,
+      );
+    rerenderWith(3);
+    expect(pulsing()).toBe(true);
+    const first = screen.getByTestId('cart-icon');
+    rerenderWith(4);
+    // Otro aumento monta un ícono nuevo para que la animación vuelva a empezar
+    expect(screen.getByTestId('cart-icon')).not.toBe(first);
+  });
+
   it('enlaza a WhatsApp del negocio', () => {
     renderHeader();
     expect(screen.getByRole('link', { name: /Escribir por WhatsApp/ })).toHaveAttribute(

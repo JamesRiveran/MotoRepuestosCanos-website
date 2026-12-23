@@ -15,8 +15,14 @@
     background-color var(--duration-fast) var(--easing),
     border-color var(--duration-fast) var(--easing),
     color var(--duration-fast) var(--easing),
-    box-shadow var(--duration-fast) var(--easing);
+    box-shadow var(--duration-fast) var(--easing),
+    scale var(--duration-fast) var(--easing);
   white-space: nowrap;
+}
+
+/* Al presionar se achica un poco en el sitio público (fase 5); en el panel la escala es 1 */
+.button:active:not(:disabled) {
+  scale: var(--button-press-scale, 1);
 }
 
 .button:disabled {

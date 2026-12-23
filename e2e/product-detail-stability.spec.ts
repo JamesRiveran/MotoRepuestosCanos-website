@@ -57,7 +57,9 @@ test('la ficha no mueve sus botones cuando llegan las categorías', async ({ pag
   await expect(page.locator('main h1').locator('xpath=preceding-sibling::a')).toBeVisible();
   await page.mouse.up();
 
-  expect(await whatsapp.boundingBox()).toEqual(before);
+  // Al presionar, el botón se achica al 97 % (fase 5) y vuelve en 120 ms: se espera a que vuelva.
+  // Si la ficha lo hubiera movido de lugar, la caja nunca volvería a coincidir.
+  await expect.poll(() => whatsapp.boundingBox()).toEqual(before);
   await expect(page.getByRole('dialog', { name: 'Antes de continuar' })).toBeVisible();
 });
 

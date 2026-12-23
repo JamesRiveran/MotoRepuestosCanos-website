@@ -43,3 +43,16 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Fase 5 (v2.23): un chip nuevo entra con un fundido corto; con movimiento reducido, sin animación */
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: chip-in var(--duration-normal) var(--easing);
+  }
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+  }
+}

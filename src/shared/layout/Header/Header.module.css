@@ -2,6 +2,8 @@
   position: sticky;
   top: 0;
   z-index: var(--z-header);
+  /* Fase 5: en la transición de la tarjeta a la ficha, el encabezado no se funde */
+  view-transition-name: site-header;
   border-bottom: 1px solid var(--border-chrome);
   background: var(--bg-chrome);
   color: var(--text-chrome);
@@ -112,6 +114,23 @@
   height: 44px;
   border-radius: var(--radius-full);
   color: var(--text-chrome);
+}
+
+/* Fase 5 (v2.23): pulso corto del ícono del carrito al sumar un producto, una vez por aumento */
+.cartIcon {
+  display: inline-flex;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cartPulse {
+    animation: cart-pulse 400ms var(--easing);
+  }
+}
+
+@keyframes cart-pulse {
+  40% {
+    scale: 1.25;
+  }
 }
 
 .iconLink:hover {

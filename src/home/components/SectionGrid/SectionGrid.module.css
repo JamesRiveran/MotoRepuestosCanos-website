@@ -223,3 +223,36 @@
     font-size: var(--text-md);
   }
 }
+
+/*
+ * Fase 5 (v2.23): con el mouse encima o con el foco, la foto se agranda un poco (el mosaico la
+ * recorta) y la flecha «→» avanza 4 px. Solo transform; con movimiento reducido, nada.
+ */
+.arrow {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo,
+  .arrow {
+    transition: transform var(--duration-normal) var(--easing);
+  }
+
+  .card:focus-visible .photo {
+    transform: scale(1.04);
+  }
+
+  .card:focus-visible .arrow {
+    transform: translateX(4px);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover .photo {
+    transform: scale(1.04);
+  }
+
+  .card:hover .arrow {
+    transform: translateX(4px);
+  }
+}

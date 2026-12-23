@@ -1,5 +1,6 @@
 import { ProductThumb } from '@/catalog';
 import { useAfterLoad } from '@/shared/layout';
+import { PRODUCT_PHOTO_TRANSITION } from '@/shared/config';
 import { ProductBreadcrumb } from '../components/ProductBreadcrumb/ProductBreadcrumb';
 import { ProductInfo } from '../components/ProductInfo/ProductInfo';
 import { ProductPurchase } from '../components/ProductPurchase/ProductPurchase';
@@ -44,6 +45,7 @@ export function ProductDetailPage() {
                 alt={product.name}
                 priority
                 className={styles.image}
+                transitionName={PRODUCT_PHOTO_TRANSITION}
               />
               <div className={styles.details}>
                 <ProductInfo

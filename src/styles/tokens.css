@@ -287,6 +287,13 @@
   --container-max: 1440px;
 }
 
+/* Fase 5 (v2.23): los botones del sitio público se achican al 97 % al presionarlos */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-area='public'] {
+    --button-press-scale: 0.97;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;

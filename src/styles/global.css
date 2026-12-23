@@ -82,3 +82,27 @@ textarea {
     padding-inline: var(--space-8);
   }
 }
+
+/*
+ * View Transitions (rediseño fase 5, v2.23): solo al abrir un producto desde su tarjeta. El recuadro
+ * de la foto crece de la tarjeta a la ficha (PRODUCT_PHOTO_TRANSITION) y el resto cambia con un
+ * fundido corto; el encabezado tiene su propio nombre para quedarse quieto. Con movimiento reducido,
+ * el cambio es inmediato. «Volver» y el «atrás» no usan transición.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+::view-transition-group(product-photo) {
+  animation-duration: 250ms;
+  animation-timing-function: var(--easing);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

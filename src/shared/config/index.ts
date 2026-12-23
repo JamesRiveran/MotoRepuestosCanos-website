@@ -25,6 +25,7 @@ export type {
 } from './content';
 export { routes, mainNavigation } from './routes';
 export { whatsappUrl } from './whatsapp';
+export { PRODUCT_PHOTO_TRANSITION } from './view-transitions';
 export {
   ADMIN_STALE_TIME,
   CATEGORIES_STALE_TIME,
