@@ -33,13 +33,15 @@ export function ProductPurchase({
         <Button
           size="lg"
           className={styles.add}
-          leftIcon={<ShoppingCart size={20} aria-hidden="true" />}
+          leftIcon={<ShoppingCart size={24} aria-hidden="true" />}
           onClick={onAdd}
         >
           Agregar al carrito
         </Button>
       </div>
-      <ProductQuote product={{ name: productName, sku }} />
+      <div className={styles.quote}>
+        <ProductQuote product={{ name: productName, sku }} />
+      </div>
       <p className={styles.note}>
         La disponibilidad la confirma un vendedor por WhatsApp. La aplicación indicada por el
         proveedor no garantiza compatibilidad con tu moto.

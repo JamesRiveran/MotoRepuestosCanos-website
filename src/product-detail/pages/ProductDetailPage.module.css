@@ -1,3 +1,46 @@
+/* Ancho completo para el brillo del fondo; el contenido sigue en .container */
+.stage {
+  position: relative;
+  overflow: clip;
+}
+
+/*
+ * Brillo rojo en diagonal en la esquina superior derecha (v2.22, como la referencia). Solo decorativo y
+ * siempre fuera del contenido (en el margen que deja .container), para no tocar el contraste de ningún
+ * texto. Se monta después de la carga (useAfterLoad): nada de degradados en el primer cuadro.
+ */
+.glow {
+  position: absolute;
+  top: -140px;
+  right: -40px;
+  z-index: -1;
+  width: 180px;
+  height: 600px;
+  transform: rotate(28deg);
+  background: var(--page-glow);
+  pointer-events: none;
+  animation: glow-in 600ms var(--easing) both;
+}
+
+/* Sin margen suficiente al lado del contenido, no hay brillo */
+@media (max-width: 1375px) {
+  .glow {
+    display: none;
+  }
+}
+
+@keyframes glow-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow {
+    animation: none;
+  }
+}
+
 .page {
   display: flex;
   flex-direction: column;
@@ -28,7 +71,7 @@
 
 @media (max-width: 899px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
   }
 }

@@ -7,9 +7,14 @@
   list-style: none;
 }
 
+/* Cada celda es un contenedor: el alto mínimo del mosaico se calcula con su ancho (cqi) */
+.grid > li {
+  container-type: inline-size;
+}
+
 /*
- * Rediseño v2.22 (D1): superficie con borde, radio grande y un trazo rojo en la esquina (CSS sólido,
- * sin degradados ni filtros: está debajo del primer cuadro pero se mantiene barato). El borde existe
+ * Rediseño v2.22: mosaico 7:3 como la referencia (crece si el nombre ocupa dos líneas), con borde y
+ * radio grande. Sin foto (D1), superficie con un trazo rojo en la esquina (CSS sólido). El borde existe
  * siempre y solo cambia de color con el mouse o el foco: sin saltos de tamaño.
  */
 .card {
@@ -20,9 +25,13 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: var(--space-1);
-  min-height: 128px;
+  /*
+   * 7:3 como alto mínimo, no aspect-ratio: con overflow: hidden, aspect-ratio no crece y un nombre en
+   * dos líneas se cortaba arriba.
+   */
+  min-height: calc(100cqi * 3 / 7);
   height: 100%;
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-xl);
   background: var(--bg-surface);
@@ -93,7 +102,11 @@
   width: 2px;
 }
 
-/* Con foto del negocio (D2): la foto de fondo y un velo oscuro abajo para leer el texto */
+/*
+ * Con foto del negocio (D2): la foto de fondo (recortada a 7:3) y un velo oscuro desde la izquierda y
+ * desde abajo, donde va el texto, para leerlo a 4,5:1 o más; la pieza, a la derecha, queda clara. El
+ * mosaico con foto se ve igual en los dos temas.
+ */
 .photo {
   position: absolute;
   inset: 0;
@@ -101,9 +114,19 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  animation: photo-in 400ms var(--easing) both;
 }
 
-.withPhoto {
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Mientras la foto no llega (se pide después de la carga), fondo oscuro: el texto ya se lee */
+.withPhoto,
+.withPhoto:hover {
+  background: var(--bg-inverse);
   color: var(--text-on-media);
 }
 
@@ -112,12 +135,14 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(0deg, var(--scrim-strong) 0%, var(--scrim-soft) 70%);
+  background:
+    linear-gradient(0deg, var(--scrim-strong) 0%, var(--scrim-medium) 45%, transparent 80%),
+    linear-gradient(90deg, var(--scrim-strong) 0%, var(--scrim-medium) 45%, transparent 85%);
 }
 
 .name {
   font-family: var(--font-heading);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 700;
   line-height: var(--leading-tight);
 }
@@ -153,6 +178,10 @@
   .card {
     transition: none;
   }
+
+  .photo {
+    animation: none;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -162,12 +191,11 @@
   }
 
   .card {
-    min-height: 160px;
-    padding: var(--space-5);
+    padding: var(--space-4) var(--space-5);
   }
 
   .name {
-    font-size: var(--text-2xl);
+    font-size: var(--text-xl);
   }
 
   .meta {

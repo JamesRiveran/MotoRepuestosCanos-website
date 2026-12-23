@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { useAfterLoad } from '@/shared/layout';
 import { ButtonLink, cx, SectionHeader } from '@/shared/ui';
 import type { HomeSection } from '../../hooks';
 import styles from './SectionGrid.module.css';
@@ -15,11 +16,18 @@ const SKELETONS = 8;
 const PHOTO_SIZES = '(min-width: 1024px) 300px, 50vw';
 
 /**
+ * Las fotos se piden después de la carga: con `loading="lazy"` solo, Chrome las pedía a los ~0,4 s
+ * (la grilla queda dentro de su margen de carga anticipada) y competían con el primer pintado.
+ */
+const PHOTO_DELAY_MS = 2000;
+
+/**
  * «Explora por sección»: secciones del catálogo, con las destacadas resaltadas (RF-49). Rediseño
- * v2.22 (D1): superficie con el trazo rojo, nombre y «N categorías»; la foto del negocio (D2) solo
- * si existe, con un velo oscuro para que el texto se lea.
+ * v2.22: mosaico 7:3 como la referencia, con la foto del negocio (D2) y un velo oscuro abajo para
+ * que el texto se lea; la sección sin foto lleva la superficie con el trazo rojo (D1).
  */
 export function SectionGrid({ sections, isLoading, catalogHref }: SectionGridProps) {
+  const photosReady = useAfterLoad(PHOTO_DELAY_MS);
   if (!isLoading && sections.length === 0) return null;
 
   return (
@@ -37,7 +45,9 @@ export function SectionGrid({ sections, isLoading, catalogHref }: SectionGridPro
       <ul className={styles.grid} aria-busy={isLoading || undefined}>
         {isLoading
           ? Array.from({ length: SKELETONS }, (_, i) => (
-              <li key={i} className={cx(styles.card, styles.skeleton)} aria-hidden="true" />
+              <li key={i} aria-hidden="true">
+                <span className={cx(styles.card, styles.skeleton)} />
+              </li>
             ))
           : sections.map((section) => (
               <li key={section.id}>
@@ -49,7 +59,7 @@ export function SectionGrid({ sections, isLoading, catalogHref }: SectionGridPro
                     section.photo && styles.withPhoto,
                   )}
                 >
-                  {section.photo && (
+                  {section.photo && photosReady && (
                     // Decorativa: el nombre de la sección ya da el nombre del enlace
                     <img
                       className={styles.photo}
@@ -63,7 +73,7 @@ export function SectionGrid({ sections, isLoading, catalogHref }: SectionGridPro
                       decoding="async"
                     />
                   )}
-                  <span className={styles.stroke} aria-hidden="true" />
+                  {!section.photo && <span className={styles.stroke} aria-hidden="true" />}
                   <span className={styles.name}>{section.name}</span>
                   {section.childCount > 0 && (
                     <span className={styles.meta}>

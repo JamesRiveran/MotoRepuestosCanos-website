@@ -16,6 +16,8 @@ import { HomePage } from './HomePage';
 
 const site = vi.hoisted(() => ({ business: undefined as unknown, content: undefined as unknown }));
 
+// Las fotos de las secciones esperan al fin de la carga (useAfterLoad); aquí ya llegaron
+vi.mock('@/shared/layout/useAfterLoad', () => ({ useAfterLoad: () => true }));
 vi.mock('@/shared/config', async (importOriginal) => {
   const actual = await importOriginal<typeof ConfigModule>();
   return {

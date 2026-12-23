@@ -19,18 +19,31 @@ export type ContentImage = {
  */
 export type ResponsivePhoto = ContentImage & { srcSet: string; width: number; height: number };
 
-/** Anchos generados de cada foto institucional (proporción 4:3). */
+/** Anchos generados de cada foto institucional (proporción 4:3, salvo que se indique otra). */
 export const PHOTO_WIDTHS = [480, 800, 1200, 1600] as const;
 
-/** Foto 4:3 de `public/{base}-{ancho}.webp`. */
-export function photo(base: string, alt: string): ResponsivePhoto {
+/** Proporción de las fotos de las secciones del inicio: la del mosaico (v2.22, D2). */
+export const SECTION_PHOTO_ASPECT = [7, 3] as const;
+
+/** Foto de `public/{base}-{ancho}.webp`, 4:3 o con la proporción `aspect` (ancho, alto). */
+export function photo(
+  base: string,
+  alt: string,
+  aspect: readonly [number, number] = [4, 3],
+): ResponsivePhoto {
+  const width = 1600; // el mayor de PHOTO_WIDTHS
   return {
     src: `${base}-800.webp`,
-    srcSet: PHOTO_WIDTHS.map((width) => `${base}-${width}.webp ${width}w`).join(', '),
-    width: 1600,
-    height: 1200,
+    srcSet: PHOTO_WIDTHS.map((w) => `${base}-${w}.webp ${w}w`).join(', '),
+    width,
+    height: Math.round((width * aspect[1]) / aspect[0]),
     alt,
   };
+}
+
+/** Foto de una sección del inicio (`public/inicio/secciones/{slug}-{ancho}.webp`, 7:3). */
+function sectionPhoto(slug: string, alt: string): ResponsivePhoto {
+  return photo(`/inicio/secciones/${slug}`, alt, SECTION_PHOTO_ASPECT);
 }
 
 export type ContentLink = { label: string; to: string };
@@ -153,7 +166,19 @@ export const content: SiteContent = {
   ],
   brands: null,
   featuredSectionSlugs: ['cascos'],
-  sectionPhotos: {},
+  // «otros-repuestos» queda sin foto hasta que el negocio confirme la suya (CONTENIDO_PENDIENTE)
+  sectionPhotos: {
+    motor: sectionPhoto('motor', 'Pistón en la mano frente al logo de Canos'),
+    electrico: sectionPhoto('electrico', 'Estator con su cableado'),
+    chasis: sectionPhoto('chasis', 'Amortiguador rojo frente al logo de Canos'),
+    cascos: sectionPhoto('cascos', 'Cascos de motocross en exhibición'),
+    'equipo-del-motociclista': sectionPhoto(
+      'equipo-del-motociclista',
+      'Chaqueta de motociclista frente al logo de Canos',
+    ),
+    accesorios: sectionPhoto('accesorios', 'Protector de manubrio rojo frente al logo de Canos'),
+    herramientas: sectionPhoto('herramientas', 'Cargador de baterías con sus pinzas'),
+  },
   about: {
     summary: null,
     paragraphs: [
