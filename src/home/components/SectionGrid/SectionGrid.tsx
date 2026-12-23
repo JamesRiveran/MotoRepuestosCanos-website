@@ -11,7 +11,14 @@ export type SectionGridProps = {
 
 const SKELETONS = 8;
 
-/** «Explora por sección»: secciones del catálogo, con las destacadas resaltadas (RF-49). */
+/** Ancho de cada tarjeta en pantalla: 2 columnas en el celular, 4 desde 1024 px. */
+const PHOTO_SIZES = '(min-width: 1024px) 300px, 50vw';
+
+/**
+ * «Explora por sección»: secciones del catálogo, con las destacadas resaltadas (RF-49). Rediseño
+ * v2.22 (D1): superficie con el trazo rojo, nombre y «N categorías»; la foto del negocio (D2) solo
+ * si existe, con un velo oscuro para que el texto se lea.
+ */
 export function SectionGrid({ sections, isLoading, catalogHref }: SectionGridProps) {
   if (!isLoading && sections.length === 0) return null;
 
@@ -36,8 +43,27 @@ export function SectionGrid({ sections, isLoading, catalogHref }: SectionGridPro
               <li key={section.id}>
                 <Link
                   to={section.href}
-                  className={cx(styles.card, section.featured && styles.featured)}
+                  className={cx(
+                    styles.card,
+                    section.featured && styles.featured,
+                    section.photo && styles.withPhoto,
+                  )}
                 >
+                  {section.photo && (
+                    // Decorativa: el nombre de la sección ya da el nombre del enlace
+                    <img
+                      className={styles.photo}
+                      src={section.photo.src}
+                      srcSet={section.photo.srcSet}
+                      sizes={PHOTO_SIZES}
+                      width={section.photo.width}
+                      height={section.photo.height}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  <span className={styles.stroke} aria-hidden="true" />
                   <span className={styles.name}>{section.name}</span>
                   {section.childCount > 0 && (
                     <span className={styles.meta}>

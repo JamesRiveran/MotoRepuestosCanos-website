@@ -70,6 +70,11 @@ export type SiteContent = {
   brands: readonly string[] | null;
   /** Secciones del catálogo que el inicio resalta (RF-49: incluida Cascos). */
   featuredSectionSlugs: readonly string[];
+  /**
+   * Foto propia del negocio para cada sección del inicio, por slug (requerimientos v2.22, decisión
+   * D2). Una sección sin foto se ve sin ella (superficie con el trazo rojo); nada inventado.
+   */
+  sectionPhotos: Readonly<Record<string, ResponsivePhoto>>;
   about: AboutContent;
 };
 
@@ -148,6 +153,7 @@ export const content: SiteContent = {
   ],
   brands: null,
   featuredSectionSlugs: ['cascos'],
+  sectionPhotos: {},
   about: {
     summary: null,
     paragraphs: [

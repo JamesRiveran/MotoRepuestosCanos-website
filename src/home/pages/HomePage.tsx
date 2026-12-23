@@ -19,7 +19,7 @@ export type HomePageProps = {
 
 /** Inicio (RF-49). Lo que el negocio aún no entrega (`null` en la configuración) no se muestra. */
 export function HomePage({ renderProductActions }: HomePageProps) {
-  const sections = useHomeSections(content.featuredSectionSlugs);
+  const sections = useHomeSections(content.featuredSectionSlugs, content.sectionPhotos);
   const recent = useRecentProducts(4);
   const whatsappHref = whatsappUrl();
 

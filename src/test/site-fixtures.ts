@@ -74,6 +74,7 @@ export const fullContent: SiteContent = {
   howItWorks: [{ title: 'Paso uno', text: 'Detalle del paso uno' }],
   brands: ['Marca A', 'Marca B'],
   featuredSectionSlugs: ['cascos'],
+  sectionPhotos: { cascos: photo('/inicio/secciones/cascos', 'Cascos en exhibición') },
   about: {
     summary: 'Resumen del negocio.',
     paragraphs: ['Párrafo uno.', 'Párrafo dos.'],
@@ -88,6 +89,7 @@ export const fullContent: SiteContent = {
 export const emptyContent: SiteContent = {
   ...fullContent,
   brands: null,
+  sectionPhotos: {},
   about: { summary: null, paragraphs: null, yearsOfExperience: null, photos: [] },
 };
 

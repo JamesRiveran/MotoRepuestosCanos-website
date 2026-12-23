@@ -85,6 +85,11 @@ describe('HomePage', () => {
       '/productos?cat=cascos',
     );
     expect(screen.getByText('1 categoría')).toBeInTheDocument();
+    // Foto propia de la sección (v2.22, D2): decorativa, solo en la que la tiene
+    const cascosPhoto = screen.getByRole('link', { name: 'Cascos' }).querySelector('img');
+    expect(cascosPhoto).toHaveAttribute('src', '/inicio/secciones/cascos-800.webp');
+    expect(cascosPhoto).toHaveAttribute('alt', '');
+    expect(screen.getByRole('link', { name: /^Motor/ }).querySelector('img')).toBeNull();
     expect(await screen.findByRole('link', { name: 'Bujía de prueba' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Agregar' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Cotiza en tres pasos/ })).toBeInTheDocument();
@@ -103,6 +108,7 @@ describe('HomePage', () => {
     expect(screen.getByRole('region', { name: 'Mensajes principales' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Explora por sección' })).toBeInTheDocument();
     // Lo pendiente no aparece
+    expect(screen.getByRole('link', { name: 'Cascos' }).querySelector('img')).toBeNull();
     expect(
       screen.queryByRole('heading', { name: 'Marcas que encontrarás' }),
     ).not.toBeInTheDocument();

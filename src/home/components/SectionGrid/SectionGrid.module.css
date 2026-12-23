@@ -7,26 +7,44 @@
   list-style: none;
 }
 
+/*
+ * Rediseño v2.22 (D1): superficie con borde, radio grande y un trazo rojo en la esquina (CSS sólido,
+ * sin degradados ni filtros: está debajo del primer cuadro pero se mantiene barato). El borde existe
+ * siempre y solo cambia de color con el mouse o el foco: sin saltos de tamaño.
+ */
 .card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: var(--space-1);
-  min-height: 120px;
+  min-height: 128px;
   height: 100%;
   padding: var(--space-4);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
   background: var(--bg-surface);
   color: var(--text-primary);
   text-decoration: none;
-  transition: background-color var(--duration-fast) var(--easing);
+  transition:
+    background-color var(--duration-fast) var(--easing),
+    border-color var(--duration-fast) var(--easing);
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--accent-gold);
 }
 
 .card:hover {
   background: var(--bg-section);
 }
 
+/* Destacada (RF-49): fondo de énfasis y borde rojo, con el trazo más grueso */
 .featured {
+  border-color: var(--action-primary);
   background: var(--bg-inverse);
   color: var(--text-inverse);
 }
@@ -35,9 +53,71 @@
   background: var(--bg-inverse-soft);
 }
 
+/* Dos líneas rojas en diagonal en la esquina superior derecha, solo decorativas */
+.stroke {
+  position: absolute;
+  top: -12px;
+  right: 22px;
+  z-index: 0;
+  width: 18px;
+  height: 64px;
+  transform: skewX(-32deg);
+  pointer-events: none;
+}
+
+.stroke::before,
+.stroke::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--action-primary);
+}
+
+.stroke::before {
+  left: 0;
+  width: 3px;
+}
+
+.stroke::after {
+  left: 10px;
+  width: 1px;
+}
+
+.featured .stroke::before {
+  width: 5px;
+}
+
+.featured .stroke::after {
+  left: 12px;
+  width: 2px;
+}
+
+/* Con foto del negocio (D2): la foto de fondo y un velo oscuro abajo para leer el texto */
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.withPhoto {
+  color: var(--text-on-media);
+}
+
+.withPhoto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, var(--scrim-strong) 0%, var(--scrim-soft) 70%);
+}
+
 .name {
   font-family: var(--font-heading);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: 700;
   line-height: var(--leading-tight);
 }
@@ -49,6 +129,10 @@
 
 .featured .meta {
   color: var(--text-inverse-muted);
+}
+
+.withPhoto .meta {
+  color: var(--text-on-media);
 }
 
 .skeleton {
@@ -65,6 +149,10 @@
   .skeleton {
     animation: none;
   }
+
+  .card {
+    transition: none;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -74,11 +162,15 @@
   }
 
   .card {
-    min-height: 150px;
+    min-height: 160px;
     padding: var(--space-5);
   }
 
   .name {
-    font-size: var(--text-xl);
+    font-size: var(--text-2xl);
+  }
+
+  .meta {
+    font-size: var(--text-md);
   }
 }

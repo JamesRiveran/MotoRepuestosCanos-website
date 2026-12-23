@@ -20,8 +20,10 @@
   gap: var(--space-6);
 }
 
+/* Rediseño fase 3 (v2.22): marco dorado (bronce en claro) sobre el recuadro claro de la foto (B1) */
 .page .image {
-  border-radius: var(--radius-lg);
+  border: 3px solid var(--accent-gold);
+  border-radius: var(--radius-xl);
 }
 
 @media (max-width: 899px) {
