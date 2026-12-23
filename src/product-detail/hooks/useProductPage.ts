@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { toCartProduct, useAddToCart } from '@/cart';
 import { catalogHref, findCategoryPath, useCategoryTree } from '@/catalog';
-import { backTo, useBackFallback } from '@/shared/layout';
+import { backTo, CATALOG_BACK, useBackFallback } from '@/shared/layout';
 import { displayDescription, isProductId, otherCategories, primaryCategoryPath } from '../model';
 import { useProduct } from './useProduct';
 
@@ -27,16 +27,16 @@ export function useProductPage() {
   }, [product, tree.data]);
 
   // «Volver» de quien entró directo (RF-52): la categoría principal, la misma de las migas de pan;
-  // sin categoría, la ruta ya declara Productos. Mientras el producto o sus categorías cargan, el
-  // destino todavía no se sabe (`isLoading`: con un id inválido no se consulta y no espera): antes decía «Volver a Productos» y luego cambiaba (WebKit, 22-dic)
+  // sin categoría, Productos (se declara siempre: la ruta espera a la página). Mientras el producto o sus categorías cargan, el
+  // destino todavía no se sabe (`isPending` con un id válido: `isLoading` es falso en el primer cuadro, antes de que salga la consulta, y el botón parpadeaba; con un id inválido no se consulta y no espera): antes decía «Volver a Productos» y luego cambiaba (WebKit, 22-dic)
   const leaf = primaryPath.at(-1);
   const categoryPending = tree.isPending && (product?.categorySlugs.length ?? 0) > 0;
   useBackFallback(
-    query.isLoading || categoryPending
+    (isProductId(id) && query.isPending) || categoryPending
       ? 'pending'
       : leaf
         ? backTo(leaf.name, catalogHref({ cat: leaf.slug }))
-        : null,
+        : CATALOG_BACK,
   );
 
   const notFound = !isProductId(id) || (query.isSuccess && product === null);

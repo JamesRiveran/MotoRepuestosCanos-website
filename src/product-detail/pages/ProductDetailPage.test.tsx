@@ -7,6 +7,9 @@ import { getProduct } from '../services';
 import { ProductDetailPage } from './ProductDetailPage';
 
 vi.mock('../services', () => ({ getProduct: vi.fn() }));
+// El brillo del fondo espera al fin de la carga (useAfterLoad); aquí se decide a mano
+const afterLoad = vi.hoisted(() => ({ ready: false }));
+vi.mock('@/shared/layout/useAfterLoad', () => ({ useAfterLoad: () => afterLoad.ready }));
 const { getCategoryTree } = vi.hoisted(() => ({ getCategoryTree: vi.fn() }));
 vi.mock('@/catalog/services', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -56,6 +59,20 @@ describe('ProductDetailPage', () => {
     vi.mocked(getProduct).mockReset();
     getCategoryTree.mockReset().mockImplementation(async () => CATEGORY_TREE);
     window.localStorage.clear();
+    afterLoad.ready = false;
+  });
+
+  it('el brillo rojo del fondo solo aparece después de la carga (adorno, oculto a lectores)', async () => {
+    vi.mocked(getProduct).mockResolvedValue(bujia);
+    const first = renderAt();
+    expect(await screen.findByRole('heading', { name: bujia.name })).toBeInTheDocument();
+    expect(screen.queryByTestId('product-glow')).not.toBeInTheDocument();
+    first.unmount();
+
+    afterLoad.ready = true;
+    renderAt();
+    expect(await screen.findByRole('heading', { name: bujia.name })).toBeInTheDocument();
+    expect(screen.getByTestId('product-glow')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('un producto exento no lleva nota de IVA (v2.21)', async () => {

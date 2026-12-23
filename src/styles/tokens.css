@@ -83,6 +83,11 @@
    */
   --gradient-primary: linear-gradient(180deg, var(--color-canos-red), var(--color-canos-red-hover));
   --glow-primary: 0 4px 12px rgb(214 17 24 / 0.22);
+  /*
+   * Brillo rojo en diagonal del fondo de la ficha (v2.22, como la referencia): solo decorativo, detrás
+   * del contenido; se activa después de la carga (useAfterLoad). En claro, apenas un tinte.
+   */
+  --page-glow: radial-gradient(closest-side, rgb(214 17 24 / 0.14), transparent);
   /* Filas de los filtros (v2.22): en claro solo el borde, sin fondo */
   --bg-filter-row: transparent;
   /* Relieve de filas y paneles (v2.22): en claro no lleva */
@@ -225,6 +230,7 @@
   --focus-ring: var(--color-femme-fatale);
   --accent-gold: var(--color-gold);
   --glow-primary: 0 6px 18px rgb(214 17 24 / 0.35);
+  --page-glow: radial-gradient(closest-side, rgb(214 17 24 / 0.34), transparent);
   --shadow-inset-row: inset 0 1px 0 rgb(253 253 253 / 0.04);
   --bg-filter-row: var(--color-liquorice);
 
@@ -273,6 +279,12 @@
   --button-primary-shadow: none;
   --button-primary-shadow-hover: var(--glow-primary);
   --field-radius: var(--radius-full);
+  /*
+   * Contenido más ancho en pantallas grandes, como la referencia (la ficha usa casi todo el ancho a
+   * 1440 px). Es de todo el sitio público para que el encabezado, «Volver» y la página sigan
+   * alineados; el panel queda en 1280 px. Por debajo de 1280 px no cambia nada.
+   */
+  --container-max: 1440px;
 }
 
 @media (prefers-reduced-motion: reduce) {

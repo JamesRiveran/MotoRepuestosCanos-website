@@ -7,32 +7,143 @@
   list-style: none;
 }
 
+/* Cada celda es un contenedor: el alto mínimo del mosaico se calcula con su ancho (cqi) */
+.grid > li {
+  container-type: inline-size;
+}
+
+/*
+ * Rediseño v2.22: mosaico 7:3 como la referencia (crece si el nombre ocupa dos líneas), con borde y
+ * radio grande. Sin foto (D1), superficie con un trazo rojo en la esquina (CSS sólido). El borde existe
+ * siempre y solo cambia de color con el mouse o el foco: sin saltos de tamaño.
+ */
 .card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: var(--space-1);
-  min-height: 120px;
+  /*
+   * 7:3 como alto mínimo, no aspect-ratio: con overflow: hidden, aspect-ratio no crece y un nombre en
+   * dos líneas se cortaba arriba.
+   */
+  min-height: calc(100cqi * 3 / 7);
   height: 100%;
-  padding: var(--space-4);
-  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
   background: var(--bg-surface);
   color: var(--text-primary);
   text-decoration: none;
-  transition: background-color var(--duration-fast) var(--easing);
+  transition:
+    background-color var(--duration-fast) var(--easing),
+    border-color var(--duration-fast) var(--easing);
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--accent-gold);
 }
 
 .card:hover {
   background: var(--bg-section);
 }
 
+/* Destacada (RF-49): fondo de énfasis y borde rojo, con el trazo más grueso */
 .featured {
+  border-color: var(--action-primary);
   background: var(--bg-inverse);
   color: var(--text-inverse);
 }
 
 .featured:hover {
   background: var(--bg-inverse-soft);
+}
+
+/* Dos líneas rojas en diagonal en la esquina superior derecha, solo decorativas */
+.stroke {
+  position: absolute;
+  /* Corto y pegado a la esquina: no toca el nombre ni en el celular (mosaico de ~78 px de alto) */
+  top: -8px;
+  right: 12px;
+  z-index: 0;
+  width: 18px;
+  height: 40px;
+  transform: skewX(-32deg);
+  pointer-events: none;
+}
+
+.stroke::before,
+.stroke::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--action-primary);
+}
+
+.stroke::before {
+  left: 0;
+  width: 3px;
+}
+
+.stroke::after {
+  left: 10px;
+  width: 1px;
+}
+
+.featured .stroke::before {
+  width: 5px;
+}
+
+.featured .stroke::after {
+  left: 12px;
+  width: 2px;
+}
+
+/*
+ * Con foto del negocio (D2): la foto de fondo (7:3, con la pieza entera a la derecha) y un velo
+ * oscuro solo detrás del texto: un degradado desde la esquina inferior izquierda que se desvanece
+ * hacia la mitad, para leer el texto a 4,5:1 o más sin tapar la pieza. Igual en los dos temas.
+ */
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: photo-in 400ms var(--easing) both;
+}
+
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Mientras la foto no llega (se pide después de la carga), fondo oscuro: el texto ya se lee */
+.withPhoto,
+.withPhoto:hover {
+  background: var(--bg-inverse);
+  color: var(--text-on-media);
+}
+
+.withPhoto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* En el celular el texto ocupa más del mosaico (~60 % del ancho): el velo llega un poco más lejos */
+  background: linear-gradient(
+    to top right,
+    var(--scrim-strong) 0%,
+    var(--scrim-strong) 32%,
+    var(--scrim-medium) 50%,
+    transparent 66%
+  );
 }
 
 .name {
@@ -42,6 +153,11 @@
   line-height: var(--leading-tight);
 }
 
+/* Con foto, el nombre queda a la izquierda (un nombre largo pasa a dos líneas) y la pieza, libre */
+.withPhoto .name {
+  max-width: 62%;
+}
+
 .meta {
   color: var(--text-secondary);
   font-size: var(--text-sm);
@@ -49,6 +165,10 @@
 
 .featured .meta {
   color: var(--text-inverse-muted);
+}
+
+.withPhoto .meta {
+  color: var(--text-on-media);
 }
 
 .skeleton {
@@ -65,6 +185,14 @@
   .skeleton {
     animation: none;
   }
+
+  .card {
+    transition: none;
+  }
+
+  .photo {
+    animation: none;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -74,11 +202,24 @@
   }
 
   .card {
-    min-height: 150px;
-    padding: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .withPhoto::after {
+    background: linear-gradient(
+      to top right,
+      var(--scrim-strong) 0%,
+      var(--scrim-strong) 22%,
+      var(--scrim-medium) 40%,
+      transparent 58%
+    );
   }
 
   .name {
     font-size: var(--text-xl);
+  }
+
+  .meta {
+    font-size: var(--text-md);
   }
 }

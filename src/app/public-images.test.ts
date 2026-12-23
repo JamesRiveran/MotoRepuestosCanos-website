@@ -41,6 +41,17 @@ describe('imágenes publicadas', () => {
     }
   });
 
+  it('cada foto de las secciones del inicio existe en todos sus tamaños', () => {
+    const photos = Object.values(content.sectionPhotos);
+    expect(photos.length).toBeGreaterThan(0);
+    for (const photo of photos) {
+      for (const entry of photo.srcSet.split(', ')) {
+        const path = entry.split(' ')[0];
+        expect(files[`/public${path}`], path).toBeDefined();
+      }
+    }
+  });
+
   it('cada foto de Quiénes somos existe en todos sus tamaños', () => {
     for (const photo of content.about.photos) {
       for (const entry of photo.srcSet.split(', ')) {

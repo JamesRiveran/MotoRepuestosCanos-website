@@ -9,6 +9,7 @@ export type { Theme, ThemeToggleProps } from './theme';
 export { OpeningHours } from './OpeningHours/OpeningHours';
 export { LocalBusinessData } from './LocalBusinessData';
 export { usePublicArea } from './usePublicArea';
+export { useAfterLoad } from './useAfterLoad';
 export {
   BackBar,
   BackFallbackContext,
@@ -16,6 +17,8 @@ export {
   BACK_TEXTS,
   backTo,
   HOME_BACK,
+  CATALOG_BACK,
+  untilPageDeclares,
   useBackFallback,
 } from './BackLink';
 export type { BackFallback, BackLinkProps, PageBackFallback } from './BackLink';

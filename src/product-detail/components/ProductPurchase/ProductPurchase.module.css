@@ -2,8 +2,25 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--border-default);
+  padding-top: var(--space-2);
+}
+
+/*
+ * Tamaños de la referencia (v2.22), solo en la ficha: selector de cantidad con contorno dorado (bronce
+ * en claro), «Agregar al carrito» y la consulta por WhatsApp de 64 px. Las piezas compartidas
+ * (QuantityStepper, Button) no cambian su tamaño base.
+ */
+.purchase .quantity {
+  height: 64px;
+  border-color: var(--accent-gold);
+}
+
+.purchase .quantity button {
+  width: 56px;
+}
+
+.purchase .quantity input {
+  font-size: var(--text-xl);
 }
 
 .row {
@@ -16,9 +33,30 @@
   border-radius: var(--radius-full);
 }
 
+.purchase .add {
+  min-height: 64px;
+  font-size: var(--text-xl);
+}
+
+.quote > button {
+  min-height: 60px;
+  font-size: var(--text-lg);
+}
+
 .note {
   margin: var(--space-3) 0 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   line-height: var(--leading-normal);
   color: var(--text-secondary);
+}
+
+/* En el celular la fila de cantidad y «Agregar» debe caber en 320 px */
+@media (max-width: 599px) {
+  .purchase .quantity button {
+    width: 44px;
+  }
+
+  .purchase .add {
+    font-size: var(--text-md);
+  }
 }

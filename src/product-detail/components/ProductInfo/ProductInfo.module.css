@@ -5,13 +5,25 @@
   gap: var(--space-3);
 }
 
+/* Rótulo de la categoría en dorado (bronce en claro: 4,96:1 sobre el fondo de página) con su línea */
 .eyebrow {
-  font-size: var(--text-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--text-link);
+  color: var(--accent-gold);
   text-decoration: none;
+}
+
+.eyebrow::after {
+  content: '';
+  width: 64px;
+  height: 1px;
+  background: var(--accent-gold);
 }
 
 .eyebrow:hover {
@@ -26,6 +38,7 @@
 
 .sku {
   margin: 0;
+  font-size: var(--text-lg);
   color: var(--text-secondary);
 }
 
@@ -38,12 +51,13 @@
 
 .price {
   font-family: var(--font-heading);
-  font-size: var(--text-4xl);
+  font-size: var(--text-price);
   font-weight: 700;
+  line-height: 1;
 }
 
 .tax {
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   color: var(--text-secondary);
 }
 
@@ -61,13 +75,20 @@
   margin: 0;
 }
 
+/* Talla y color separados por una línea vertical */
+.attributes > div + div {
+  padding-left: var(--space-6);
+  border-left: 1px solid var(--border-default);
+}
+
 .attributes dt {
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   color: var(--text-secondary);
 }
 
 .attributes dd {
   margin: 0;
+  font-size: var(--text-lg);
   font-weight: 700;
 }
 
@@ -108,8 +129,7 @@
 }
 
 @media (max-width: 599px) {
-  .name,
-  .price {
+  .name {
     font-size: var(--text-3xl);
   }
 }

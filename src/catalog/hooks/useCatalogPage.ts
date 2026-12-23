@@ -49,7 +49,7 @@ export function useCatalogPage() {
   // nivel de arriba se sabe cuando llega el árbol: mientras tanto el botón guarda su lugar
   const back = catalogBackDestination(filters, path);
   useBackFallback(
-    categories.isLoading && filters.cat !== ''
+    categories.isPending && filters.cat !== ''
       ? 'pending'
       : back
         ? backTo(back.name, back.to)

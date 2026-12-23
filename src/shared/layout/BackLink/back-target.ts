@@ -18,6 +18,12 @@ export const BACK_TEXTS = {
  */
 export type BackFallback = { to: string; label: string; pending?: boolean };
 
+/**
+ * Tiempo máximo con el destino pendiente: con mala señal, el botón aparece con el destino de
+ * respaldo de la ruta («Volver a Productos») en vez de quedarse invisible.
+ */
+export const BACK_PENDING_TIMEOUT_MS = 2000;
+
 /** Lo que una página declara con `useBackFallback`: un destino, «todavía no se sabe» o nada. */
 export type PageBackFallback = BackFallback | 'pending' | null;
 
@@ -27,6 +33,18 @@ export const backTo = (name: string, to: string): BackFallback => ({
 });
 
 export const HOME_BACK: BackFallback = { to: routes.home, label: `${BACK_TEXTS.back} al inicio` };
+
+export const CATALOG_BACK: BackFallback = backTo('Productos', routes.catalog);
+
+/**
+ * Para las rutas cuya página precisa el destino con sus datos (ficha, catálogo): hasta que la
+ * página lo declare, el botón espera invisible. Sin esto, el primer cuadro mostraba el respaldo
+ * de la ruta y luego cambiaba (WebKit, 22-dic).
+ */
+export const untilPageDeclares = (fallback: BackFallback): BackFallback => ({
+  ...fallback,
+  pending: true,
+});
 
 /**
  * ¿La entrada anterior del historial es del sitio? React Router numera sus entradas en

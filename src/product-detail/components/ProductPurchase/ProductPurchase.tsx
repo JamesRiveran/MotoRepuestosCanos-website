@@ -1,5 +1,6 @@
 import { QuantityStepper } from '@/cart';
 import { ProductQuote } from '@/quote';
+import { ShoppingCart } from 'lucide-react';
 import { Button } from '@/shared/ui';
 import styles from './ProductPurchase.module.css';
 
@@ -27,12 +28,20 @@ export function ProductPurchase({
           onChange={onQuantityChange}
           label={`Cantidad de ${productName}`}
           size="lg"
+          className={styles.quantity}
         />
-        <Button size="lg" className={styles.add} onClick={onAdd}>
+        <Button
+          size="lg"
+          className={styles.add}
+          leftIcon={<ShoppingCart size={24} aria-hidden="true" />}
+          onClick={onAdd}
+        >
           Agregar al carrito
         </Button>
       </div>
-      <ProductQuote product={{ name: productName, sku }} />
+      <div className={styles.quote}>
+        <ProductQuote product={{ name: productName, sku }} />
+      </div>
       <p className={styles.note}>
         La disponibilidad la confirma un vendedor por WhatsApp. La aplicación indicada por el
         proveedor no garantiza compatibilidad con tu moto.

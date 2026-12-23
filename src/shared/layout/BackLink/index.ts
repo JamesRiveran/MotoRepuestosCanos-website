@@ -10,6 +10,8 @@ export {
   hasInAppHistory,
   resolveBack,
   type BackAction,
+  CATALOG_BACK,
+  untilPageDeclares,
   type BackFallback,
   type PageBackFallback,
 } from './back-target';
