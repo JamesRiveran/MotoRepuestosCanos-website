@@ -44,6 +44,7 @@ describe('ProductCard: transición a la ficha (fase 5)', () => {
     Reflect.deleteProperty(document, 'startViewTransition');
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    window.sessionStorage.clear();
   });
 
   it('sin View Transitions en el navegador, el enlace navega como siempre', () => {
@@ -80,6 +81,17 @@ describe('ProductCard: transición a la ficha (fase 5)', () => {
     renderWithProviders(<ProductCard product={product} />, { route: '/productos' });
     fireEvent.click(screen.getByRole('link', { name: 'Casco de prueba' }));
     expect(start).not.toHaveBeenCalled();
+    expect(screen.getByTestId('location')).toHaveTextContent(`/productos/${product.id}`);
+  });
+
+  it('con motor WebKit y el interruptor ?transicion-webkit=1 de la pestaña, sí hay transición', () => {
+    const start = stubViewTransitions();
+    stubReducedMotion(false);
+    stubUserAgent(SAFARI_IPHONE);
+    window.sessionStorage.setItem('canos-transicion-webkit', '1');
+    renderWithProviders(<ProductCard product={product} />, { route: '/productos' });
+    fireEvent.click(screen.getByRole('link', { name: 'Casco de prueba' }));
+    expect(start).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('location')).toHaveTextContent(`/productos/${product.id}`);
   });
 });
