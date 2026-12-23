@@ -142,3 +142,42 @@ test('del catálogo ordenado por precio a la ficha, la página sigue viva', asyn
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   expect(crashed).toBe(false);
 });
+
+/*
+ * Interruptor para probar la transición en un iPhone real (23-dic): en WebKit, `?transicion-webkit=1`
+ * la enciende solo en esa pestaña (sessionStorage) y `?transicion-webkit=0` la apaga. Se abre el
+ * producto desde /productos sin orden: el recorrido que tumbaba al WebKit de Playwright
+ * (orden por precio) no se repite aquí.
+ */
+test('en WebKit, ?transicion-webkit=1 la enciende solo en esa pestaña y =0 la apaga', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== 'webkit', 'El interruptor solo cambia algo en WebKit');
+  await recordViewTransitions(page);
+
+  // Sin el parámetro: apagada
+  await openFirstProduct(page);
+  expect(await recorded(page)).toEqual([]);
+
+  // Con el parámetro: encendida, también en las páginas siguientes de la pestaña
+  await page.goto('/?transicion-webkit=1');
+  await openFirstProduct(page);
+  const transitions = await recorded(page);
+  expect(transitions).toHaveLength(1);
+  expect(transitions[0]!.namedAtStart).toBe(1);
+  await expect.poll(async () => (await recorded(page))[0]!.photoAnimations).toBe(1);
+
+  // Otra pestaña no lo hereda
+  const other = await context.newPage();
+  await recordViewTransitions(other);
+  await openFirstProduct(other);
+  expect(await recorded(other)).toEqual([]);
+  await other.close();
+
+  // =0 la vuelve a apagar
+  await page.goto('/?transicion-webkit=0');
+  await openFirstProduct(page);
+  expect(await recorded(page)).toEqual([]);
+});

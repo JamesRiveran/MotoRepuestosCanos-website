@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isWebKitEngine } from './view-transition-engine';
+import { isWebKitEngine, parseWebKitTransitionParam } from './view-transition-engine';
 
 const UA = {
   safariMac:
@@ -30,5 +30,14 @@ describe('isWebKitEngine', () => {
     expect(isWebKitEngine(UA.edgeWindows)).toBe(false);
     expect(isWebKitEngine(UA.chromeAndroid)).toBe(false);
     expect(isWebKitEngine(UA.firefoxWindows)).toBe(false);
+  });
+});
+
+describe('parseWebKitTransitionParam', () => {
+  it('1 enciende, 0 apaga y lo demás no dice nada', () => {
+    expect(parseWebKitTransitionParam('?transicion-webkit=1')).toBe(true);
+    expect(parseWebKitTransitionParam('?a=b&transicion-webkit=0')).toBe(false);
+    expect(parseWebKitTransitionParam('?transicion-webkit=true')).toBeNull();
+    expect(parseWebKitTransitionParam('')).toBeNull();
   });
 });
