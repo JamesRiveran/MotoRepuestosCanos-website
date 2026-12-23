@@ -78,7 +78,9 @@ export function SectionGrid({ sections, isLoading, catalogHref }: SectionGridPro
                   {section.childCount > 0 && (
                     <span className={styles.meta}>
                       {section.childCount} {section.childCount === 1 ? 'categoría' : 'categorías'}{' '}
-                      <span aria-hidden="true">→</span>
+                      <span className={styles.arrow} aria-hidden="true">
+                        →
+                      </span>
                     </span>
                   )}
                 </Link>

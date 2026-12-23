@@ -1,6 +1,6 @@
 import { CloudOff, PackageX } from 'lucide-react';
 import { Link } from 'react-router';
-import { routes } from '@/shared/config';
+import { PRODUCT_PHOTO_TRANSITION, routes } from '@/shared/config';
 import { Button, EmptyState } from '@/shared/ui';
 import styles from './ProductStatus.module.css';
 
@@ -40,7 +40,7 @@ export function ProductError({ onRetry, retrying }: { onRetry: () => void; retry
 export function ProductSkeleton() {
   return (
     <div role="status" aria-label="Cargando producto" className={styles.skeleton}>
-      <div className={styles.image} />
+      <div className={styles.image} style={{ viewTransitionName: PRODUCT_PHOTO_TRANSITION }} />
       <div className={styles.lines}>
         <div className={styles.line} />
         <div className={styles.lineWide} />

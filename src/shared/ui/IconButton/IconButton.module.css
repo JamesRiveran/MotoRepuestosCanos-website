@@ -7,7 +7,14 @@
   border-radius: var(--radius-full);
   background: transparent;
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--easing);
+  transition:
+    background-color var(--duration-fast) var(--easing),
+    scale var(--duration-fast) var(--easing);
+}
+
+/* Al presionar se achica un poco en el sitio público (fase 5); en el panel la escala es 1 */
+.iconButton:active:not(:disabled) {
+  scale: var(--button-press-scale, 1);
 }
 
 .sm {

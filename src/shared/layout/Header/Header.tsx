@@ -8,6 +8,7 @@ import { MobileMenu } from '../MobileMenu/MobileMenu';
 import { ThemeToggle } from '../theme';
 import { TopBar } from './TopBar';
 import styles from './Header.module.css';
+import { useCountBump } from './useCountBump';
 import { useHeaderOffset } from './useHeaderOffset';
 
 export type HeaderProps = {
@@ -21,6 +22,7 @@ export function Header({ cartCount = 0, onSearchClick }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   useHeaderOffset(headerRef);
+  const cartBumps = useCountBump(cartCount);
 
   return (
     <header ref={headerRef} className={styles.header}>
@@ -65,7 +67,15 @@ export function Header({ cartCount = 0, onSearchClick }: HeaderProps) {
           )}
           {/* El nombre se arma con el contenido para que incluya el número que se ve (WCAG 2.5.3) */}
           <Link to={routes.cart} className={styles.iconLink}>
-            <ShoppingCart size={22} aria-hidden="true" />
+            {/* Al sumar un producto, el ícono da un pulso corto (fase 5); la key lo reinicia */}
+            <span
+              key={cartBumps}
+              className={cx(styles.cartIcon, cartBumps > 0 && styles.cartPulse)}
+              data-testid="cart-icon"
+              aria-hidden="true"
+            >
+              <ShoppingCart size={22} />
+            </span>
             {cartCount > 0 ? (
               <>
                 <span className="visually-hidden">Carrito (</span>

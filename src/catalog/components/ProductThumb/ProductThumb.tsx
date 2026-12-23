@@ -12,6 +12,8 @@ export type ProductThumbProps = {
   /** Foto principal de la página (ficha): se pide de inmediato y con prioridad (mejora el LCP). */
   priority?: boolean;
   className?: string;
+  /** Nombre de View Transition del recuadro (la tarjeta en la que se tocó y la ficha, fase 5). */
+  transitionName?: string;
 };
 
 /** Ancho de la tarjeta: media pantalla en el teléfono, una columna de tres en pantallas anchas. */
@@ -31,6 +33,7 @@ export function ProductThumb({
   size = 'card',
   priority = false,
   className,
+  transitionName,
 }: ProductThumbProps) {
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const current = attempt?.url === imageUrl ? attempt : null;
@@ -54,7 +57,10 @@ export function ProductThumb({
   };
 
   return (
-    <div className={cx(styles.thumb, styles[size], className)}>
+    <div
+      className={cx(styles.thumb, styles[size], className)}
+      style={transitionName ? { viewTransitionName: transitionName } : undefined}
+    >
       {showImage && src ? (
         <img
           key={src}

@@ -9,3 +9,4 @@ export * from './quick-search';
 export * from './product-image';
 export * from './tag-search';
 export * from './catalog-back';
+export * from './view-transition-engine';
