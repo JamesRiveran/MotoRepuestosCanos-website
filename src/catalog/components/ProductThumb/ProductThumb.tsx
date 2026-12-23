@@ -15,7 +15,7 @@ export type ProductThumbProps = {
 };
 
 /** Ancho de la tarjeta: media pantalla en el teléfono, una columna de tres en pantallas anchas. */
-const CARD_SIZES = '(max-width: 640px) 50vw, 320px';
+const CARD_SIZES = '(max-width: 640px) 50vw, 340px';
 
 type Attempt = { url: string; useFull: boolean; failed: boolean };
 

@@ -5,9 +5,10 @@
 }
 
 /*
- * Brillo rojo en diagonal en la esquina superior derecha (v2.22, como la referencia). Solo decorativo y
- * siempre fuera del contenido (en el margen que deja .container), para no tocar el contraste de ningún
- * texto. Se monta después de la carga (useAfterLoad): nada de degradados en el primer cuadro.
+ * Brillo rojo en diagonal en la esquina superior derecha (v2.22, como la referencia). Solo decorativo.
+ * Con el contenido de 1440 px (23-dic) asoma detrás del final del título: medido con el brillo puesto
+ * de 1440 a 1920 px, ningún texto baja de 4,5:1 (peor 4,96, el rótulo bronce, que no queda debajo).
+ * Se monta después de la carga (useAfterLoad): nada de degradados en el primer cuadro.
  */
 .glow {
   position: absolute;
