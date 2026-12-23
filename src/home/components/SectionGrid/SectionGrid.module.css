@@ -65,11 +65,12 @@
 /* Dos líneas rojas en diagonal en la esquina superior derecha, solo decorativas */
 .stroke {
   position: absolute;
-  top: -12px;
-  right: 22px;
+  /* Corto y pegado a la esquina: no toca el nombre ni en el celular (mosaico de ~78 px de alto) */
+  top: -8px;
+  right: 12px;
   z-index: 0;
   width: 18px;
-  height: 64px;
+  height: 40px;
   transform: skewX(-32deg);
   pointer-events: none;
 }
@@ -103,9 +104,9 @@
 }
 
 /*
- * Con foto del negocio (D2): la foto de fondo (recortada a 7:3) y un velo oscuro desde la izquierda y
- * desde abajo, donde va el texto, para leerlo a 4,5:1 o más; la pieza, a la derecha, queda clara. El
- * mosaico con foto se ve igual en los dos temas.
+ * Con foto del negocio (D2): la foto de fondo (7:3, con la pieza entera a la derecha) y un velo
+ * oscuro solo detrás del texto: un degradado desde la esquina inferior izquierda que se desvanece
+ * hacia la mitad, para leer el texto a 4,5:1 o más sin tapar la pieza. Igual en los dos temas.
  */
 .photo {
   position: absolute;
@@ -135,9 +136,14 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    linear-gradient(0deg, var(--scrim-strong) 0%, var(--scrim-medium) 45%, transparent 80%),
-    linear-gradient(90deg, var(--scrim-strong) 0%, var(--scrim-medium) 45%, transparent 85%);
+  /* En el celular el texto ocupa más del mosaico (~60 % del ancho): el velo llega un poco más lejos */
+  background: linear-gradient(
+    to top right,
+    var(--scrim-strong) 0%,
+    var(--scrim-strong) 32%,
+    var(--scrim-medium) 50%,
+    transparent 66%
+  );
 }
 
 .name {
@@ -145,6 +151,11 @@
   font-size: var(--text-lg);
   font-weight: 700;
   line-height: var(--leading-tight);
+}
+
+/* Con foto, el nombre queda a la izquierda (un nombre largo pasa a dos líneas) y la pieza, libre */
+.withPhoto .name {
+  max-width: 62%;
 }
 
 .meta {
@@ -192,6 +203,16 @@
 
   .card {
     padding: var(--space-4) var(--space-5);
+  }
+
+  .withPhoto::after {
+    background: linear-gradient(
+      to top right,
+      var(--scrim-strong) 0%,
+      var(--scrim-strong) 22%,
+      var(--scrim-medium) 40%,
+      transparent 58%
+    );
   }
 
   .name {

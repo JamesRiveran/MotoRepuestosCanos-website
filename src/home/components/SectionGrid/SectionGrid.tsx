@@ -13,7 +13,7 @@ export type SectionGridProps = {
 const SKELETONS = 8;
 
 /** Ancho de cada tarjeta en pantalla: 2 columnas en el celular, 4 desde 1024 px. */
-const PHOTO_SIZES = '(min-width: 1024px) 300px, 50vw';
+const PHOTO_SIZES = '(min-width: 1024px) 340px, 50vw';
 
 /**
  * Las fotos se piden después de la carga: con `loading="lazy"` solo, Chrome las pedía a los ~0,4 s
