@@ -22,8 +22,18 @@ async function touch(
  * Arrastra con un dedo de `from` a `to`. `stepDelayMs` espera entre movimientos (como un dedo, un
  * cuadro por movimiento): sin esa pausa Chrome no da por terminado un desplazamiento con scroll-snap
  * (ni ajusta ni avisa `scrollend`), aunque sí sirve para arrastres que no desplazan la página.
+ * `holdBeforeEndMs` deja el dedo quieto antes de soltarlo: soltado en pleno movimiento, el toque
+ * simulado por CDP a veces deja el riel donde quedó, sin el ajuste del snap, también en una página
+ * mínima sin JavaScript (6 de 10 el 24-dic; con 100 ms, 10 de 10). Un dedo real sí se ajusta.
  */
-export async function touchDrag(page: Page, from: Point, to: Point, steps = 12, stepDelayMs = 0) {
+export async function touchDrag(
+  page: Page,
+  from: Point,
+  to: Point,
+  steps = 12,
+  stepDelayMs = 0,
+  holdBeforeEndMs = 0,
+) {
   const cdp = await page.context().newCDPSession(page);
   await touch(cdp, 'touchStart', [from]);
   for (let i = 1; i <= steps; i++) {
@@ -33,6 +43,7 @@ export async function touchDrag(page: Page, from: Point, to: Point, steps = 12, 
     ]);
     if (stepDelayMs > 0) await page.waitForTimeout(stepDelayMs);
   }
+  if (holdBeforeEndMs > 0) await page.waitForTimeout(holdBeforeEndMs);
   await touch(cdp, 'touchEnd', []);
   await cdp.detach();
 }

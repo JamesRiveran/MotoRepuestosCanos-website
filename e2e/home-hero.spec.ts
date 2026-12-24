@@ -84,13 +84,13 @@ test('en el celular el carrusel se desliza con el dedo', async ({ page }, testIn
     .click();
   const box = (await carousel(page).locator('h2').first().boundingBox())!;
   const y = box.y + box.height / 2;
-  await touchDrag(page, { x: 360, y }, { x: 60, y }, 12, 16);
+  await touchDrag(page, { x: 360, y }, { x: 60, y }, 12, 16, 100);
   await expect(currentSlide(page)).toHaveAccessibleName('2 de 3');
   await expect(carousel(page).getByRole('button', { name: 'Ir al mensaje 2' })).toHaveAttribute(
     'aria-current',
     'true',
   );
-  await touchDrag(page, { x: 60, y }, { x: 360, y }, 12, 16);
+  await touchDrag(page, { x: 60, y }, { x: 360, y }, 12, 16, 100);
   await expect(currentSlide(page)).toHaveAccessibleName('1 de 3');
 });
 
