@@ -31,7 +31,7 @@
 }
 
 .photo {
-  background: var(--bg-product-photo);
+  background: var(--skeleton-photo-bg);
 }
 
 :global([data-skeleton='waiting']) .skeleton {

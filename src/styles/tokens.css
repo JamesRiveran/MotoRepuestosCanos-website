@@ -149,6 +149,9 @@
   --bg-product-photo: var(--bg-product-photo-light);
   /* Relleno del skeleton (v2.24): se distingue sobre el fondo de página y sobre las superficies */
   --skeleton-bg: var(--color-drifting-cloud);
+  /* Recuadro de la foto mientras carga: en claro, el tono de las líneas (sobre el fondo de página se
+     distingue); en oscuro, el mismo recuadro claro de la foto del producto */
+  --skeleton-photo-bg: var(--color-drifting-cloud);
   --text-on-product-photo: var(--color-text-secondary);
   --filter-product-photo: drop-shadow(0 1px 1.5px rgb(4 3 2 / 0.35))
     drop-shadow(0 4px 8px rgb(4 3 2 / 0.18));
@@ -256,6 +259,7 @@
   --crop-mask: rgb(0 0 0 / 0.65);
   --bg-product-photo: var(--bg-product-photo-dark);
   --skeleton-bg: var(--color-dark-border);
+  --skeleton-photo-bg: var(--bg-product-photo-dark);
 
   --status-success: var(--color-dark-success);
   --status-success-bg: var(--color-dark-success-bg);
