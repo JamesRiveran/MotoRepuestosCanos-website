@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Outlet, ScrollRestoration, useLocation, useMatches } from 'react-router';
 import { useCartCount } from '@/cart';
-import { CatalogSectionLinks, HeaderSearch } from '@/catalog';
+import { CatalogSectionLinks, HeaderSearch, useCategoryTree } from '@/catalog';
 import {
   BackBar,
   BackCrumbsSlotContext,
@@ -29,11 +29,18 @@ function useRouteBackFallback(): BackFallback | null {
   return null;
 }
 
+/** Secciones del catálogo en el menú del celular (AV4): elegir una cierra el menú. */
+function renderMenuSections(onNavigate: () => void) {
+  return <CatalogSectionLinks onNavigate={onNavigate} />;
+}
+
 /** Estructura del sitio público: la lupa abre la búsqueda del catálogo y el carrito muestra sus unidades. */
 export function PublicLayout() {
   usePublicArea();
   const [searchOpen, setSearchOpen] = useState(false);
   const cartCount = useCartCount();
+  // El pie solo muestra el título «Secciones» si llegaron (AV4: sin él si fallaron)
+  const categoryTree = useCategoryTree();
   const routeBack = useRouteBackFallback();
   // La ficha y el catálogo lo precisan con sus datos (categoría del producto, sección elegida);
   // se guarda con su ruta para que, al cambiar de página, nunca se vea el de la anterior
@@ -58,7 +65,11 @@ export function PublicLayout() {
       <a href="#contenido" className={styles.skipLink}>
         Saltar al contenido
       </a>
-      <Header cartCount={cartCount} onSearchClick={() => setSearchOpen(true)} />
+      <Header
+        cartCount={cartCount}
+        onSearchClick={() => setSearchOpen(true)}
+        menuSections={renderMenuSections}
+      />
       <HeaderSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
       <main id="contenido" className={styles.main} tabIndex={-1}>
         {back && <BackBar fallback={back} crumbsSlotRef={setCrumbsSlot} />}
@@ -68,7 +79,10 @@ export function PublicLayout() {
           </BackCrumbsSlotContext.Provider>
         </BackFallbackContext.Provider>
       </main>
-      <Footer sections={<CatalogSectionLinks />} />
+      <Footer
+        sections={<CatalogSectionLinks />}
+        sectionsReady={(categoryTree.data?.length ?? 0) > 0}
+      />
       <LocalBusinessData />
       <ScrollRestoration />
       <DialogHistoryCleanup />

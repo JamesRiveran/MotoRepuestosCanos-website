@@ -3,8 +3,16 @@ import { useCategoryTree } from '../hooks';
 import { catalogHref } from '../model';
 import styles from './CatalogSectionLinks.module.css';
 
-/** Enlaces a las secciones del catálogo para el pie de página (RF-50). Mientras cargan, nada. */
-export function CatalogSectionLinks() {
+export type CatalogSectionLinksProps = {
+  /** Al elegir una sección (el menú del celular se cierra). */
+  onNavigate?: () => void;
+};
+
+/**
+ * Enlaces a las secciones del catálogo para el pie (RF-50) y el menú del celular (AV4). Mientras
+ * cargan, nada.
+ */
+export function CatalogSectionLinks({ onNavigate }: CatalogSectionLinksProps = {}) {
   const { data: tree } = useCategoryTree();
   if (!tree || tree.length === 0) return null;
 
@@ -12,7 +20,9 @@ export function CatalogSectionLinks() {
     <ul className={styles.list}>
       {tree.map((section) => (
         <li key={section.id}>
-          <Link to={catalogHref({ cat: section.slug })}>{section.name}</Link>
+          <Link to={catalogHref({ cat: section.slug })} onClick={onNavigate}>
+            {section.name}
+          </Link>
         </li>
       ))}
     </ul>

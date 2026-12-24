@@ -2,12 +2,20 @@
   margin-top: var(--space-16);
   background: var(--bg-chrome-strong);
   color: var(--text-chrome-muted);
+  /* AV4 (v2.25): la firma diagonal, arriba, como cierre de las bandas del sitio público */
+  clip-path: var(--band-cut-top-shape, none);
 }
 
 .grid {
   display: grid;
+  align-items: start;
   gap: var(--space-8);
-  padding-block: var(--space-12);
+  padding-block: calc(var(--space-12) + var(--band-cut, 0px)) var(--space-12);
+}
+
+/* Las secciones no llegaron (cargando o con error): el título no se ve, sin mover el pie */
+.pendingHeading {
+  visibility: hidden;
 }
 
 .brand {
@@ -25,6 +33,7 @@
 }
 
 .heading {
+  margin-top: 0;
   margin-bottom: var(--space-3);
   color: var(--text-chrome);
   font-size: var(--text-lg);
@@ -73,7 +82,8 @@
     grid-template-columns: 2fr 1fr 1fr;
   }
 
+  /* AV4 (v2.25): el logo en una columna más estrecha; las cuatro, alineadas arriba */
   .grid.withSections {
-    grid-template-columns: 2fr 1fr 1fr 1fr;
+    grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr));
   }
 }

@@ -130,12 +130,30 @@ test('con los datos en la caché guardada, el catálogo se muestra sin skeleton'
 }) => {
   await page.goto('/productos');
   await expect(productLinks(page).first()).toBeVisible();
-  // La caché pública se guarda poco después de llegar los datos
+  /*
+   * La caché pública se guarda en tandas (como mucho una por segundo): la primera puede salir antes
+   * de que lleguen las categorías o los filtros, y con ella la otra pestaña sí mostraría un
+   * skeleton (pasó en WebKit con dos trabajadores, 24-dic). Se espera a que estén guardadas las tres
+   * consultas del catálogo ya resueltas: categorías, filtros y productos.
+   */
   await expect
-    .poll(() => page.evaluate(() => window.localStorage.getItem('canos-query-public-v1')), {
-      timeout: 10_000,
-    })
-    .not.toBeNull();
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const raw = window.localStorage.getItem('canos-query-public-v1');
+          if (!raw) return [];
+          const saved = JSON.parse(raw) as {
+            clientState?: { queries?: { queryKey: unknown[]; state: { status: string } }[] };
+          };
+          return (saved.clientState?.queries ?? [])
+            .filter((query) => query.queryKey[0] === 'catalog' && query.state.status === 'success')
+            .map((query) => String(query.queryKey[1]))
+            .filter((kind, index, kinds) => kinds.indexOf(kind) === index)
+            .sort();
+        }),
+      { timeout: 10_000 },
+    )
+    .toEqual(['categories', 'facets', 'search']);
   // Otra pestaña del mismo navegador entra con esa caché (solo la primera la borraba al cargar)
   const fresh = await page.context().newPage();
   await recordVisibleSkeletons(fresh);

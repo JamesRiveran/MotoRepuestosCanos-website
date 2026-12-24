@@ -1,6 +1,8 @@
 .hero {
-  padding: var(--space-10) 0;
+  padding: var(--space-10) 0 calc(var(--space-10) + var(--band-cut, 0px));
   background: var(--bg-surface);
+  /* AV4 (v2.25): la firma diagonal de las bandas de encabezado */
+  clip-path: var(--band-cut-shape, none);
 }
 
 .title {

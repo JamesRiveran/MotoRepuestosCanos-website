@@ -1,4 +1,5 @@
 import { MessageCircle } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { business, mainNavigation, routes, whatsappUrl } from '@/shared/config';
 import { ButtonLink, Drawer } from '@/shared/ui';
@@ -9,9 +10,11 @@ import styles from './MobileMenu.module.css';
 export type MobileMenuProps = {
   open: boolean;
   onClose: () => void;
+  /** Secciones del catálogo, en una lista compacta debajo de «Productos» (AV4, v2.25). */
+  sections?: (onNavigate: () => void) => ReactNode;
 };
 
-export function MobileMenu({ open, onClose }: MobileMenuProps) {
+export function MobileMenu({ open, onClose, sections }: MobileMenuProps) {
   return (
     <Drawer open={open} onClose={onClose} title="Menú" side="left" variant="chrome" closeOnBack>
       <nav aria-label="Menú móvil">
@@ -26,6 +29,9 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
               >
                 {item.label}
               </NavLink>
+              {sections && item.to === routes.catalog && (
+                <div className={styles.sections}>{sections(onClose)}</div>
+              )}
             </li>
           ))}
         </ul>

@@ -21,14 +21,17 @@ function Card({
   label,
   children,
   accent = false,
+  wide = false,
 }: {
   icon: ReactNode;
   label: string;
   children: ReactNode;
   accent?: boolean;
+  /** Ocupa el renglón entero de la grilla (AV4: las redes, al pie de los datos). */
+  wide?: boolean;
 }) {
   return (
-    <li className={cx(styles.card, accent && styles.accent)}>
+    <li className={cx(styles.card, accent && styles.accent, wide && styles.wide)}>
       <span className={styles.icon} aria-hidden="true">
         {icon}
       </span>
@@ -80,7 +83,7 @@ export function ContactCards({ info, whatsappHref, showMap = false }: ContactCar
           </Card>
         )}
         {socials.length > 0 && (
-          <Card icon={<Share2 size={20} />} label="Redes sociales">
+          <Card icon={<Share2 size={20} />} label="Redes sociales" wide>
             {socials.map(({ key, url }) => (
               <a
                 key={key}

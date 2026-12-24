@@ -208,6 +208,8 @@
    * pintadas al cargar bajan Lighthouse. En oscuro el recuadro claro de la foto ya se separa solo.
    */
   --shadow-card: 0 0 0 1px var(--border-default), 0 1px 2px rgb(4 3 2 / 0.08);
+  /* AV4 (v2.25): número grande decorativo (el «404»), textura y no texto: acero en claro */
+  --text-texture: var(--text-secondary);
   /*
    * Resumen del carrito (AV3, auditoría 4.4): en claro, un panel en la superficie con el filo rojo
    * arriba (el bloque negro pesaba más que la lista); en oscuro, la banda oscura de siempre.
@@ -294,6 +296,7 @@
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.55);
   --shadow-card: none;
+  --text-texture: var(--color-walrus);
   --bg-summary: var(--bg-inverse);
   --bg-summary-hover: var(--bg-inverse-soft);
   --text-summary: var(--text-inverse);
@@ -325,11 +328,21 @@
   --section-mark-display: block;
   /* AV1 (v2.25): un solo espacio vertical entre las secciones de todas las páginas públicas */
   --section-space: var(--space-10);
+  /*
+   * AV4 (v2.25): la firma del sitio, un corte en diagonal en el borde de las bandas de encabezado
+   * (catálogo, carrito, Nosotros, 404) y arriba del pie. Es un polígono (clip-path): se dibuja desde
+   * el primer cuadro sin costo de raster. La banda suma --band-cut a su relleno para que el corte no
+   * toque el texto.
+   */
+  --band-cut: 16px;
+  --band-cut-shape: polygon(0 0, 100% 0, 100% calc(100% - var(--band-cut)), 0 100%);
+  --band-cut-top-shape: polygon(0 var(--band-cut), 100% 0, 100% 100%, 0 100%);
 }
 
 @media (min-width: 768px) {
   :root[data-area='public'] {
     --section-space: var(--space-16);
+    --band-cut: 28px;
   }
 }
 

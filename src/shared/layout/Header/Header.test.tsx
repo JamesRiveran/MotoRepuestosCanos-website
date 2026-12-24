@@ -69,6 +69,26 @@ describe('Header', () => {
     expect(screen.getByRole('dialog', { name: 'Menú' })).toBeInTheDocument();
   });
 
+  it('el menú móvil lista las secciones bajo «Productos» y se cierra al elegir una (AV4)', async () => {
+    renderHeader({
+      menuSections: (onNavigate) => (
+        <ul>
+          <li>
+            <button type="button" onClick={onNavigate}>
+              Motor
+            </button>
+          </li>
+        </ul>
+      ),
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }));
+    const menu = screen.getByRole('dialog', { name: 'Menú' });
+    const products = within(menu).getByRole('link', { name: 'Productos' }).closest('li');
+    expect(products).not.toBeNull();
+    await userEvent.click(within(products as HTMLElement).getByRole('button', { name: 'Motor' }));
+    expect(screen.queryByRole('dialog', { name: 'Menú' })).not.toBeInTheDocument();
+  });
+
   it('las redes del menú móvil llevan el destello plateado (v2.18)', async () => {
     renderHeader();
     await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }));

@@ -22,3 +22,33 @@
     gap: var(--space-6);
   }
 }
+
+/*
+ * AV4 (v2.25): con tres fotos, una grande y dos pequeñas apiladas. Las pequeñas guardan su 4:3 y
+ * la grande llena la altura de las dos (la grilla la decide antes de cargar: sin movimiento).
+ */
+@media (min-width: 640px) {
+  .asymmetric .featured {
+    grid-column: 1 / -1;
+  }
+
+  .asymmetric .featuredPhoto {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (min-width: 1024px) {
+  .asymmetric {
+    grid-template-columns: 2fr 1fr;
+  }
+
+  .asymmetric .featured {
+    grid-column: auto;
+    grid-row: span 2;
+  }
+
+  .asymmetric .featuredPhoto {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}

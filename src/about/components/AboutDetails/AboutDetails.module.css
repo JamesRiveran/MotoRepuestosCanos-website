@@ -11,11 +11,31 @@
   line-height: var(--leading-normal);
 }
 
+.text {
+  /* AV4 (v2.25): una columna de lectura */
+  max-width: 65ch;
+}
+
+/* AV4 (v2.25): el lema en el color del texto, condensado y con el trazo rojo (el color de enlace,
+   solo para enlaces) */
 .text .tagline {
-  color: var(--text-link);
+  color: var(--text-primary);
   font-family: var(--font-heading);
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
   font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+.text .tagline::before {
+  content: '';
+  display: block;
+  width: 28px;
+  height: 4px;
+  margin-bottom: var(--space-3);
+  border-radius: 1px;
+  background: var(--action-primary);
+  transform: skewX(-20deg);
+  transform-origin: left bottom;
 }
 
 .text .stat {
@@ -45,6 +65,8 @@
 @media (min-width: 1024px) {
   .grid {
     grid-template-columns: 1fr 1fr;
+    /* AV4: el texto centrado junto a la foto, sin el hueco bajo los botones */
+    align-items: center;
     gap: var(--space-12);
   }
 }

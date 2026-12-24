@@ -1,7 +1,9 @@
 .band {
   background: var(--bg-inverse);
+  /* AV4 (v2.25): la firma diagonal de las bandas de encabezado */
+  clip-path: var(--band-cut-shape, none);
 }
 
 .bandInner {
-  padding-block: var(--space-10) var(--space-4);
+  padding-block: var(--space-10) calc(var(--space-6) + var(--band-cut, 0px));
 }

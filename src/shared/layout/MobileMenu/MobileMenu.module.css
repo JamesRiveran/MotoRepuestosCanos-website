@@ -16,8 +16,44 @@
   text-transform: uppercase;
 }
 
+/* AV4 (v2.25): el activo lleva el trazo rojo de los títulos, en vez de solo el texto en rojo */
 .link[aria-current='page'] {
-  color: var(--text-accent);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.link[aria-current='page']::before {
+  content: '';
+  width: 20px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--action-primary);
+  transform: skewX(-20deg);
+}
+
+/* Secciones del catálogo bajo «Productos»: lista compacta, con la voz del texto */
+.sections {
+  padding: var(--space-1) 0 var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-chrome);
+}
+
+.sections ul {
+  gap: 0;
+}
+
+.sections a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--text-chrome-muted);
+  font-size: var(--text-base);
+  text-decoration: none;
+}
+
+.sections a:hover {
+  color: var(--text-chrome);
+  text-decoration: underline;
 }
 
 .contact {
