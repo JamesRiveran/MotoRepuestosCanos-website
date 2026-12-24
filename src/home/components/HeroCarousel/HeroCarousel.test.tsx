@@ -2,8 +2,16 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { photo } from '@/shared/config';
+import type * as SharedLayout from '@/shared/layout';
 import { fullContent } from '@/test/site-fixtures';
 import { HeroCarousel } from './HeroCarousel';
+
+const load = vi.hoisted(() => ({ done: false }));
+vi.mock('@/shared/layout', async (importOriginal) => ({
+  ...(await importOriginal<typeof SharedLayout>()),
+  useAfterLoad: () => load.done,
+}));
 
 const slides = fullContent.heroSlides;
 
@@ -15,11 +23,14 @@ function renderCarousel(list = slides) {
   );
 }
 
-const visibleTitle = () => screen.getByRole('heading', { level: 2 }).textContent;
+// Todos los slides están en el riel (scroll-snap); el que se ve es el único sin inert
+const currentSlide = () => document.querySelector<HTMLElement>('[role="group"]:not([inert])')!;
+const visibleTitle = () => currentSlide().querySelector('h2')?.textContent;
 
 describe('HeroCarousel', () => {
   afterEach(() => {
     vi.useRealTimers();
+    load.done = false;
   });
 
   it('muestra la primera diapositiva completa: antetítulo, texto, foto y acciones', () => {
@@ -32,14 +43,44 @@ describe('HeroCarousel', () => {
     expect(screen.getByRole('group', { name: '1 de 2' })).toBeInTheDocument();
   });
 
+  it('la foto del primer slide es el LCP: con prioridad alta, srcset y tamaños reservados', () => {
+    renderCarousel();
+    const image = screen.getByRole('img', { name: 'Foto uno' });
+    expect(image).toHaveAttribute('fetchpriority', 'high');
+    expect(image).not.toHaveAttribute('loading', 'lazy');
+    expect(image.getAttribute('srcset')).toContain('/contenido/inicio/uno-800.webp 800w');
+    expect(image).toHaveAttribute('sizes', '(min-width: 1024px) 62vw, 100vw');
+    expect(image).toHaveAttribute('width', '1600');
+  });
+
+  it('las fotos de los otros slides se piden recién después de la carga', () => {
+    const list = [slides[0]!, { ...slides[1]!, image: photo('/contenido/inicio/dos', 'Foto dos') }];
+    const view = renderCarousel(list);
+    expect(document.querySelector('img[alt="Foto dos"]')).toBeNull();
+    load.done = true;
+    view.rerender(
+      <MemoryRouter>
+        <HeroCarousel slides={list} whatsappHref="https://wa.me/50600000000" />
+      </MemoryRouter>,
+    );
+    expect(document.querySelector('img[alt="Foto dos"]')).not.toBeNull();
+  });
+
+  it('los slides que no se ven quedan inertes (no se enfocan ni se leen)', () => {
+    renderCarousel();
+    expect(screen.getByRole('group', { name: '1 de 2' })).not.toHaveAttribute('inert');
+    expect(document.querySelector('[aria-label="2 de 2"]')).toHaveAttribute('inert');
+  });
+
   it('una diapositiva sin datos opcionales muestra solo el título y WhatsApp', async () => {
     renderCarousel();
     await userEvent.click(screen.getByRole('button', { name: 'Mensaje siguiente' }));
     expect(visibleTitle()).toBe('Mensaje dos');
-    const group = screen.getByRole('group', { name: '2 de 2' });
+    const group = currentSlide();
+    expect(group).toHaveAccessibleName('2 de 2');
     expect(group.querySelector('img')).toBeNull();
     expect(group.querySelectorAll('a')).toHaveLength(1);
-    expect(screen.getByRole('link', { name: 'Escríbenos por WhatsApp' })).toBeInTheDocument();
+    expect(group).toHaveTextContent('Escríbenos por WhatsApp');
   });
 
   it('se maneja con botones, puntos y flechas del teclado', async () => {

@@ -22,11 +22,12 @@ export function useCarousel(count: number, intervalMs = 7000) {
 
   const playing = count > 1 && !paused && !held;
 
+  // Cada slide se queda intervalMs completos, también el que la persona eligió o deslizó con el dedo
   useEffect(() => {
     if (!playing) return;
-    const timer = window.setInterval(() => setIndex((i) => (i + 1) % count), intervalMs);
-    return () => window.clearInterval(timer);
-  }, [playing, count, intervalMs]);
+    const timer = window.setTimeout(() => setIndex((i) => (i + 1) % count), intervalMs);
+    return () => window.clearTimeout(timer);
+  }, [playing, count, intervalMs, index]);
 
   return {
     index,

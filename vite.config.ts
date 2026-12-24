@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { MAIN_PHOTO_SIZES } from './src/about/model/main-photo';
 import { mainPhotoPreloadScript } from './src/about/services/main-photo-preload';
+import { HERO_PHOTO_SIZES } from './src/home/model/hero-photo';
 import { content } from './src/shared/config/content';
 import { normalizeImagesBaseUrl } from './src/shared/config/images';
 import { routes } from './src/shared/config/routes';
@@ -177,6 +178,30 @@ function preloadAboutPhoto(): Plugin {
 }
 
 /**
+ * Inicio (AV2, v2.25): la foto del primer slide del carrusel es su LCP. Se anuncia igual que la de
+ * Quiénes somos, con el srcset y sizes del carrusel (src/home/model/hero-photo.ts).
+ */
+function preloadHomeHeroPhoto(): Plugin {
+  const ANCHOR = /<meta name="viewport"[^>]*>/;
+  return {
+    name: 'preload-home-hero-photo',
+    transformIndexHtml(html) {
+      const photo = content.heroSlides[0]?.image;
+      if (!photo) return html;
+      const anchor = ANCHOR.exec(html);
+      if (!anchor) throw new Error('index.html ya no tiene <meta name="viewport">');
+      const script = mainPhotoPreloadScript({
+        path: routes.home,
+        src: photo.src,
+        srcSet: photo.srcSet,
+        sizes: HERO_PHOTO_SIZES,
+      });
+      return html.replace(anchor[0], `${anchor[0]}\n    <script>${script}</script>`);
+    },
+  };
+}
+
+/**
  * Versión de la compilación: el commit que compila Cloudflare (WORKERS_CI_COMMIT_SHA) o Vercel
  * (VERCEL_GIT_COMMIT_SHA), o la hora. Invalida la caché pública guardada en el navegador (v2.13).
  */
@@ -192,6 +217,7 @@ export default defineConfig(({ mode }) => ({
     prefetchProductDetail(loadEnv(mode, process.cwd(), 'VITE_')),
     applyThemeEarly(),
     preloadAboutPhoto(),
+    preloadHomeHeroPhoto(),
   ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

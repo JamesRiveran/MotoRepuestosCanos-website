@@ -5,36 +5,56 @@
   color: var(--text-inverse);
 }
 
-.slide {
+/*
+ * Riel de slides (AV2, v2.25): con el dedo se desliza de uno en uno (scroll-snap). Sin barra de
+ * desplazamiento: los puntos y las flechas dicen dónde se está.
+ */
+.track {
   position: relative;
   display: flex;
-  align-items: center;
-  min-height: 460px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
 
-.slide[hidden] {
+.track::-webkit-scrollbar {
   display: none;
 }
 
-/* Foto de fondo con velo para que el texto conserve el contraste */
-.image {
+.slide {
+  position: relative;
+  display: flex;
+  flex: 0 0 100%;
+  flex-direction: column;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/*
+ * Foto: en el celular, una franja 7:3 (la proporción de la foto, con la pieza entera) arriba del
+ * texto, que se funde con el fondo hacia abajo. El texto va siempre sobre el fondo liso.
+ */
+.media {
+  position: relative;
+  aspect-ratio: 7 / 3;
+  overflow: hidden;
+  background: var(--bg-inverse);
+}
+
+/* Fundido con el fondo (se monta después de la carga, ver HeroSlideView) */
+.blend {
   position: absolute;
   inset: 0;
+  background: linear-gradient(180deg, transparent 55%, var(--bg-inverse) 100%);
+}
+
+.image {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.slide:has(.image)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    var(--scrim-strong) 0%,
-    var(--scrim-medium) 60%,
-    var(--scrim-soft) 100%
-  );
+  object-position: right center;
 }
 
 /* Sin foto: un anillo con los colores de la marca, solo decorativo */
@@ -53,7 +73,11 @@
 .content {
   position: relative;
   z-index: 1;
-  padding-block: var(--space-12) var(--space-16);
+  padding-block: var(--space-6) var(--space-16);
+}
+
+.decoration ~ .content {
+  padding-top: var(--space-12);
 }
 
 .eyebrow {
@@ -81,10 +105,14 @@
   font-size: var(--text-lg);
 }
 
+/* En el celular: la acción principal a lo ancho y WhatsApp debajo, más bajo (auditoría 4.1) */
 .actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--space-3);
+}
+
+.actions .whatsapp {
+  min-height: 44px;
 }
 
 .controls {
@@ -133,17 +161,53 @@
   gap: var(--space-2);
 }
 
-@media (min-width: 768px) {
-  .slide {
-    min-height: 520px;
+@media (min-width: 600px) {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
   }
 
+  .actions .whatsapp {
+    min-height: 52px;
+  }
+}
+
+@media (min-width: 768px) {
   .title {
     font-size: var(--text-4xl);
   }
 }
 
+/*
+ * Escritorio: la foto a la derecha (62 % del ancho, ver HERO_PHOTO_SIZES), recortada desde la
+ * izquierda para que la pieza quede entera, y fundida con el fondo hacia el texto.
+ */
 @media (min-width: 1024px) {
+  .slide {
+    justify-content: center;
+    min-height: 520px;
+  }
+
+  .media {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 62%;
+    aspect-ratio: auto;
+  }
+
+  .blend {
+    background: linear-gradient(90deg, var(--bg-inverse) 0%, transparent 40%);
+  }
+
+  .content,
+  .decoration ~ .content {
+    padding-block: var(--space-12) var(--space-16);
+  }
+
+  .text {
+    max-width: 40ch;
+  }
+
   .decoration {
     right: 6%;
     width: 380px;

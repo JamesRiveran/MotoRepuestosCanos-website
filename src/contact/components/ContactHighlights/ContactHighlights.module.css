@@ -1,0 +1,104 @@
+.layout {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada dato: ícono a la izquierda, etiqueta arriba y valor debajo; un filete entre datos */
+.row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: var(--space-4);
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.row:first-child {
+  padding-top: 0;
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.icon {
+  grid-row: span 2;
+  display: inline-flex;
+  padding-top: 2px;
+  color: var(--text-accent);
+}
+
+.label {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.value {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.value a {
+  color: inherit;
+}
+
+/* WhatsApp destaca por tamaño, sin el bloque rojo que pesaba más que todo lo demás */
+.big {
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+  text-decoration: none;
+}
+
+.big:hover {
+  color: var(--text-link);
+}
+
+.note {
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+/* Foto del local en 4:3, con el recuadro de la marca y el botón en la esquina inferior */
+.photo {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface);
+  aspect-ratio: 4 / 3;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.directions {
+  position: absolute;
+  bottom: var(--space-4);
+  left: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--space-12);
+  }
+}

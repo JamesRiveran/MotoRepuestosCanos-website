@@ -58,7 +58,7 @@ export const fullContent: SiteContent = {
       eyebrow: 'Antetítulo uno',
       title: 'Mensaje uno',
       text: 'Texto uno',
-      image: { src: '/contenido/inicio/uno.webp', alt: 'Foto uno' },
+      image: photo('/contenido/inicio/uno', 'Foto uno'),
       action: { label: 'Acción uno', to: '/productos' },
     },
     {

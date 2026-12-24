@@ -1,8 +1,10 @@
-import { ChevronLeft, ChevronRight, MessageCircle, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import type { KeyboardEvent } from 'react';
 import type { HeroSlide } from '@/shared/config';
-import { ButtonLink, cx, IconButton } from '@/shared/ui';
-import { useCarousel } from '../../hooks';
+import { useAfterLoad } from '@/shared/layout';
+import { cx, IconButton } from '@/shared/ui';
+import { useCarousel, useSnapTrack } from '../../hooks';
+import { HeroSlideView } from './HeroSlideView';
 import styles from './HeroCarousel.module.css';
 
 export type HeroCarouselProps = {
@@ -13,9 +15,13 @@ export type HeroCarouselProps = {
 /**
  * Carrusel de mensajes principales (RF-49). Accesible: botón de pausa, flechas del teclado,
  * anuncio de la diapositiva solo cuando la persona la cambia y sin avance con movimiento reducido.
+ * Desde AV2 (v2.25) los slides van en un riel con `scroll-snap`: en el celular se deslizan con el
+ * dedo, sin librerías.
  */
 export function HeroCarousel({ slides, whatsappHref }: HeroCarouselProps) {
   const carousel = useCarousel(slides.length);
+  const track = useSnapTrack(carousel.index, carousel.go);
+  const afterLoad = useAfterLoad(1000);
   if (slides.length === 0) return null;
   const multiple = slides.length > 1;
 
@@ -37,42 +43,23 @@ export function HeroCarousel({ slides, whatsappHref }: HeroCarouselProps) {
         if (!event.currentTarget.contains(event.relatedTarget)) carousel.hold(false);
       }}
     >
-      <div aria-live={carousel.playing ? 'off' : 'polite'}>
+      <div
+        ref={track.trackRef}
+        className={styles.track}
+        aria-live={carousel.playing ? 'off' : 'polite'}
+      >
         {slides.map((slide, i) => (
-          <div
+          <HeroSlideView
             key={slide.id}
-            role="group"
-            aria-roledescription="diapositiva"
-            aria-label={`${i + 1} de ${slides.length}`}
-            hidden={i !== carousel.index}
-            className={styles.slide}
-          >
-            {slide.image ? (
-              <img className={styles.image} src={slide.image.src} alt={slide.image.alt} />
-            ) : (
-              <span className={styles.decoration} aria-hidden="true" />
-            )}
-            <div className={cx('container', styles.content)}>
-              {slide.eyebrow && <p className={styles.eyebrow}>{slide.eyebrow}</p>}
-              <h2 className={styles.title}>{slide.title}</h2>
-              {slide.text && <p className={styles.text}>{slide.text}</p>}
-              <div className={styles.actions}>
-                {slide.action && (
-                  <ButtonLink to={slide.action.to} size="lg">
-                    {slide.action.label}
-                  </ButtonLink>
-                )}
-                <ButtonLink
-                  to={whatsappHref}
-                  variant="inverse"
-                  size="lg"
-                  leftIcon={<MessageCircle size={18} aria-hidden="true" />}
-                >
-                  Escríbenos por WhatsApp
-                </ButtonLink>
-              </div>
-            </div>
-          </div>
+            slide={slide}
+            position={i + 1}
+            total={slides.length}
+            current={i === carousel.index}
+            priority={i === 0}
+            deferred={!afterLoad}
+            blend={afterLoad}
+            whatsappHref={whatsappHref}
+          />
         ))}
       </div>
 

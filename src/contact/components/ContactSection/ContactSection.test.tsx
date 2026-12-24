@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { photo } from '@/shared/config';
 import { emptyBusiness, fullBusiness, PLACEHOLDER_TEXT } from '@/test/site-fixtures';
 import { ContactSection } from './ContactSection';
 
@@ -60,5 +61,40 @@ describe('ContactSection', () => {
     }
     expect(screen.queryByRole('link', { name: 'Cómo llegar' })).not.toBeInTheDocument();
     expect(container.textContent).not.toMatch(PLACEHOLDER_TEXT);
+  });
+
+  describe('en el inicio, con la foto del local (AV2)', () => {
+    const local = photo('/nosotros/local', 'Interior del local');
+
+    it('datos en una columna y la foto con «Cómo llegar» encima, sin mapa ni redes', async () => {
+      render(<ContactSection info={fullBusiness} whatsappHref={WHATSAPP} photo={local} />);
+      expect(screen.getByRole('link', { name: '0000-0000' })).toHaveAttribute('href', WHATSAPP);
+      expect(screen.getByRole('link', { name: '1111-1111' })).toBeInTheDocument();
+      expect(screen.getByText('Frente al parque de prueba.')).toBeInTheDocument();
+      expect(screen.getByText('Horario')).toBeInTheDocument();
+      // La foto se monta después de la carga (useAfterLoad(1000))
+      const image = await screen.findByRole(
+        'img',
+        { name: 'Interior del local' },
+        { timeout: 3000 },
+      );
+      expect(image).toHaveAttribute('loading', 'lazy');
+      const figure = image.closest('figure')!;
+      expect(within(figure).getByRole('link', { name: 'Cómo llegar' })).toHaveAttribute(
+        'href',
+        fullBusiness.mapUrl,
+      );
+      expect(screen.queryByTitle(/Mapa con la ubicación/)).not.toBeInTheDocument();
+      expect(screen.queryByText('Redes sociales')).not.toBeInTheDocument();
+    });
+
+    it('con los datos en null: solo WhatsApp y la foto, sin «Cómo llegar» ni relleno', () => {
+      const { container } = render(
+        <ContactSection info={emptyBusiness} whatsappHref={WHATSAPP} photo={local} />,
+      );
+      expect(screen.getAllByRole('listitem')).toHaveLength(1);
+      expect(screen.queryByRole('link', { name: 'Cómo llegar' })).not.toBeInTheDocument();
+      expect(container.textContent).not.toMatch(PLACEHOLDER_TEXT);
+    });
   });
 });

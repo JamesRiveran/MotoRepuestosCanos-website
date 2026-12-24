@@ -50,7 +50,11 @@ export function HomePage({ renderProductActions }: HomePageProps) {
       </div>
       <AboutSummary about={content.about} href={routes.about} />
       <div className={`container ${styles.contact}`}>
-        <ContactSection info={business} whatsappHref={whatsappHref} />
+        <ContactSection
+          info={business}
+          whatsappHref={whatsappHref}
+          photo={content.about.photos[0] ?? null}
+        />
       </div>
     </>
   );
