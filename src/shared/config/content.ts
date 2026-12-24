@@ -46,6 +46,25 @@ function sectionPhoto(slug: string, alt: string): ResponsivePhoto {
   return photo(`/inicio/secciones/${slug}`, alt, SECTION_PHOTO_ASPECT);
 }
 
+/** Anchos de la foto del carrusel en pantallas angostas (la original más chica mide 1086 px). */
+const HERO_NARROW_PHOTO_WIDTHS = [480, 800, 1200] as const;
+
+/**
+ * Foto del carrusel en pantallas de menos de 1024 px (AV3, 24-dic): recorte 3:2 de la original,
+ * centrado en la pieza y sin fondo agregado (`public/inicio/carrusel/{slug}-{ancho}.webp`). La del
+ * mosaico (7:3, la pieza a la derecha) dejaba en el celular media franja oscura y vacía.
+ */
+function heroNarrowPhoto(slug: string, alt: string): ResponsivePhoto {
+  const base = `/inicio/carrusel/${slug}`;
+  return {
+    src: `${base}-800.webp`,
+    srcSet: HERO_NARROW_PHOTO_WIDTHS.map((w) => `${base}-${w}.webp ${w}w`).join(', '),
+    width: 1200,
+    height: 800,
+    alt,
+  };
+}
+
 export type ContentLink = { label: string; to: string };
 
 export type HeroSlide = {
@@ -58,6 +77,11 @@ export type HeroSlide = {
    * celular, una franja arriba del texto. Sin foto se usa el fondo oscuro de la marca.
    */
   image: ResponsivePhoto | null;
+  /**
+   * Foto en pantallas de menos de 1024 px, donde va como franja sobre el texto (AV3): la misma
+   * escena, centrada y en 3:2. Sin ella se usa `image`.
+   */
+  narrowImage: ResponsivePhoto | null;
   action: ContentLink | null;
 };
 
@@ -125,6 +149,10 @@ export const content: SiteContent = {
       title: 'Repuestos para tu moto, en un solo lugar',
       text: 'Busca por nombre, SKU, marca o modelo y arma tu lista para cotizar.',
       image: SECTION_PHOTOS['equipo-del-motociclista'],
+      narrowImage: heroNarrowPhoto(
+        'equipo-del-motociclista',
+        SECTION_PHOTOS['equipo-del-motociclista'].alt,
+      ),
       action: { label: 'Ver productos', to: routes.catalog },
     },
     {
@@ -133,6 +161,7 @@ export const content: SiteContent = {
       title: 'Encuentra tu casco por tipo, talla y color',
       text: 'Filtra los cascos para ver solo los que te sirven.',
       image: SECTION_PHOTOS.cascos,
+      narrowImage: heroNarrowPhoto('cascos', SECTION_PHOTOS.cascos.alt),
       action: { label: 'Ver cascos', to: `${routes.catalog}?cat=cascos` },
     },
     {
@@ -141,6 +170,7 @@ export const content: SiteContent = {
       title: 'Arma tu lista y consúltala por WhatsApp',
       text: 'Te abrimos WhatsApp con la lista ya escrita. Un vendedor te confirma la disponibilidad.',
       image: SECTION_PHOTOS.motor,
+      narrowImage: heroNarrowPhoto('motor', SECTION_PHOTOS.motor.alt),
       action: { label: 'Ver productos', to: routes.catalog },
     },
   ],

@@ -8,7 +8,16 @@
 export const HERO_SIDE_PHOTO_MIN_WIDTH = 1024;
 
 /**
- * Lo que ocupa la foto: el 62 % del ancho al lado del texto (`.media` en HeroCarousel.module.css) y
- * todo el ancho en la franja del celular.
+ * Pantallas anchas: la foto del mosaico (7:3, la pieza a la derecha) en el 62 % derecho (`.media`
+ * en HeroCarousel.module.css).
  */
-export const HERO_PHOTO_SIZES = `(min-width: ${HERO_SIDE_PHOTO_MIN_WIDTH}px) 62vw, 100vw`;
+export const HERO_WIDE_PHOTO_MEDIA = `(min-width: ${HERO_SIDE_PHOTO_MIN_WIDTH}px)`;
+export const HERO_WIDE_PHOTO_SIZES = '62vw';
+
+/**
+ * Pantallas angostas (AV3, 24-dic): la versión centrada en 3:2 a todo el ancho de la franja. Desde
+ * 660 px la franja tiene tope de alto y la foto queda centrada sin ocupar todo el ancho, así que
+ * 100vw sobra un poco ahí, nunca falta.
+ */
+export const HERO_NARROW_PHOTO_MEDIA = `(max-width: ${HERO_SIDE_PHOTO_MIN_WIDTH - 1}px)`;
+export const HERO_NARROW_PHOTO_SIZES = '100vw';

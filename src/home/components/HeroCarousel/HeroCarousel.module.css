@@ -32,21 +32,28 @@
 }
 
 /*
- * Foto: en el celular, una franja 7:3 (la proporción de la foto, con la pieza entera) arriba del
- * texto, que se funde con el fondo hacia abajo. El texto va siempre sobre el fondo liso.
+ * Foto: en pantallas angostas, una franja 3:2 arriba del texto con la versión centrada de la foto
+ * (AV3, 24-dic: la del mosaico dejaba media franja oscura y vacía), entera y sin fundido lateral; solo
+ * el borde de abajo se funde con el fondo. Desde 660 px de ancho la franja tiene tope de alto y la
+ * foto queda entera y centrada, con el fondo a los lados. El texto va siempre sobre el fondo liso.
  */
 .media {
   position: relative;
-  aspect-ratio: 7 / 3;
+  aspect-ratio: 3 / 2;
+  max-height: 440px;
   overflow: hidden;
   background: var(--bg-inverse);
+}
+
+.media picture {
+  display: contents;
 }
 
 /* Fundido con el fondo (se monta después de la carga, ver HeroSlideView) */
 .blend {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 55%, var(--bg-inverse) 100%);
+  background: linear-gradient(180deg, transparent 82%, var(--bg-inverse) 100%);
 }
 
 .image {
@@ -55,6 +62,11 @@
   height: 100%;
   object-fit: cover;
   object-position: right center;
+}
+
+.imageNarrow {
+  object-fit: contain;
+  object-position: center;
 }
 
 /* Sin foto: un anillo con los colores de la marca, solo decorativo */
@@ -192,7 +204,14 @@
     position: absolute;
     inset: 0 0 0 auto;
     width: 62%;
+    max-height: none;
     aspect-ratio: auto;
+  }
+
+  /* Al lado del texto va la foto del mosaico (<source> de HeroSlideView): la pieza a la derecha */
+  .imageNarrow {
+    object-fit: cover;
+    object-position: right center;
   }
 
   .blend {

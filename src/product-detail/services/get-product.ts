@@ -21,7 +21,8 @@ type ProductRow = {
 /**
  * Ficha de un producto publicado, o null si no existe o el administrador lo ocultó (RN-18).
  * Si index.html ya la adelantó (ver product-prefetch.ts), usa esa respuesta; si no existe, falla o
- * no tiene la forma esperada, consulta con el cliente de Supabase como siempre.
+ * no tiene la forma esperada, consulta con el cliente de Supabase como siempre. Si no respondió a
+ * tiempo, falla para que el reintento de TanStack consulte con el cliente.
  * Se filtra por `is_active` además de la RLS para que un administrador con sesión vea lo mismo que el público.
  */
 export async function getProduct(id: string): Promise<ProductDetail | null> {
@@ -31,8 +32,13 @@ export async function getProduct(id: string): Promise<ProductDetail | null> {
       const row = await prefetched;
       if (row === null) return null;
       if (isProductRow(row, id)) return toProductDetail(row);
-    } catch {
-      // Respaldo: la consulta normal
+    } catch (error) {
+      // Sin respuesta a tiempo cuenta como el primer intento: TanStack reintenta una vez con el
+      // cliente (AV3). Consultar ya con el cliente sumaba hasta 21 s más a los 10 s esperados.
+      if (isAbortError(error)) {
+        throw new Error('No se pudo consultar el producto: la consulta no respondió a tiempo.');
+      }
+      // Cualquier otra falla: respaldo con la consulta normal
     }
   }
 
@@ -50,6 +56,14 @@ export async function getProduct(id: string): Promise<ProductDetail | null> {
   if (!isProductRow(data, id))
     throw new Error('No se pudo consultar el producto: datos incompletos.');
   return toProductDetail(data);
+}
+
+function isAbortError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { name?: unknown }).name === 'AbortError'
+  );
 }
 
 function isProductRow(value: unknown, id: string): value is ProductRow {

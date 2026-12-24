@@ -11,5 +11,10 @@ export function useFacets(cat: string) {
     queryKey: catalogKeys.facets(cat),
     queryFn: () => getFacets(cat),
   });
-  return { facets: query.data ?? NO_FACETS, isLoading: query.isLoading };
+  return {
+    facets: query.data ?? NO_FACETS,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: query.refetch,
+  };
 }

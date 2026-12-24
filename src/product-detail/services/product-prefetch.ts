@@ -22,6 +22,11 @@ export type ProductPrefetchConfig = {
   /** Base pública de las fotos en R2 (como getProductImageUrl), terminada en «/». */
   imageBase: string;
   globalName: string;
+  /**
+   * Tiempo máximo de la consulta (AV3): la ficha espera esta respuesta antes de consultar con el
+   * cliente, así que una que nunca llega la dejaba en su skeleton para siempre.
+   */
+  timeoutMs: number;
 };
 
 /** Consulta adelantada: el id de la URL y la fila (o null si no está publicada). */
@@ -32,6 +37,8 @@ export function productPrefetchConfig(env: {
   publishableKey: string;
   /** VITE_IMAGES_BASE_URL ya validada y terminada en «/» (ver shared/config/images.ts). */
   imagesBaseUrl: string;
+  /** REQUEST_TIMEOUT_MS de shared/config/request-timeout.ts, el mismo del cliente. */
+  timeoutMs: number;
 }): ProductPrefetchConfig {
   const base = env.supabaseUrl.trim().replace(/\/+$/, '');
   const key = encodeURIComponent(env.publishableKey.trim());
@@ -40,6 +47,7 @@ export function productPrefetchConfig(env: {
     idToken: ID_TOKEN,
     imageBase: env.imagesBaseUrl,
     globalName: PRODUCT_PREFETCH_GLOBAL,
+    timeoutMs: env.timeoutMs,
   };
 }
 
@@ -57,8 +65,15 @@ export function startProductPrefetch(config: ProductPrefetchConfig): void {
     const id = match?.[1];
     if (!id || typeof window.fetch !== 'function') return;
 
+    // Sin respuesta a tiempo, falla y la ficha consulta con el cliente (que tiene su propio límite)
+    let signal: AbortSignal | undefined;
+    if (typeof AbortController === 'function') {
+      const controller = new AbortController();
+      window.setTimeout(() => controller.abort(), config.timeoutMs);
+      signal = controller.signal;
+    }
     const row = window
-      .fetch(config.productUrl.replace(config.idToken, id))
+      .fetch(config.productUrl.replace(config.idToken, id), { signal })
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();

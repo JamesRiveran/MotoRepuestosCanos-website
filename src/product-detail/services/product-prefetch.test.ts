@@ -12,6 +12,7 @@ const config = productPrefetchConfig({
   supabaseUrl: 'https://demo.supabase.co/',
   publishableKey: 'sb_publishable_prueba',
   imagesBaseUrl: 'https://img.ejemplo.com/',
+  timeoutMs: 10_000,
 });
 
 const store = window as unknown as Record<string, ProductPrefetch | undefined>;
@@ -37,14 +38,35 @@ describe('consulta adelantada de la ficha', () => {
     window.history.pushState({}, '', '/');
   });
 
+  it('una respuesta que no llega se cancela pasado el tiempo máximo y la ficha consulta sola', async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementation(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal!.addEventListener('abort', () => reject(new Error('cancelada')));
+          }),
+      );
+      startProductPrefetch(config);
+      const row = store[PRODUCT_PREFETCH_GLOBAL]!.row;
+      const outcome = expect(row).rejects.toThrow('cancelada');
+      await vi.advanceTimersByTimeAsync(10_000);
+      await outcome;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('en la ficha pide el producto con un GET simple y solo columnas públicas', async () => {
     fetchMock.mockReturnValue(json([{ id: ID, image_path: null }]));
     startProductPrefetch(config);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0]!;
-    // Sin opciones: sin cabeceras propias, así el navegador no hace la petición previa de CORS
-    expect(init).toBeUndefined();
+    // Solo la señal del tiempo máximo: sin cabeceras propias ni método, así el navegador no hace
+    // la petición previa de CORS
+    expect(Object.keys(init as object)).toEqual(['signal']);
+    expect((init as RequestInit).signal).toBeInstanceOf(AbortSignal);
     const parsed = new URL(url as string);
     expect(parsed.origin + parsed.pathname).toBe('https://demo.supabase.co/rest/v1/products');
     expect(parsed.searchParams.get('id')).toBe(`eq.${ID}`);

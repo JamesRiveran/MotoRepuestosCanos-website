@@ -79,7 +79,7 @@ export function CatalogPage({ renderProductActions }: CatalogPageProps) {
             isLoading={search.isPending}
             isError={search.isError}
             isUpdating={search.isFetching && !search.isPending}
-            onRetry={() => void search.refetch()}
+            onRetry={actions.retry}
             page={filters.page}
             pageCount={page.pageCount}
             onPageChange={goToPage}

@@ -178,6 +178,23 @@ describe('CatalogPage', () => {
     expect(await screen.findByText('3 productos')).toBeInTheDocument();
   });
 
+  it('«Reintentar» también vuelve a pedir las categorías y los filtros que fallaron', async () => {
+    const user = userEvent.setup();
+    // Sin conexión: falla todo (cada consulta se intenta una vez en las pruebas)
+    vi.mocked(searchProducts).mockRejectedValueOnce(new Error('sin conexión'));
+    vi.mocked(getCategoryTree).mockRejectedValueOnce(new Error('sin conexión'));
+    vi.mocked(getFacets).mockRejectedValueOnce(new Error('sin conexión'));
+    renderAt('/productos');
+    const retry = await screen.findByRole('button', { name: 'Reintentar' });
+    await waitFor(() => expect(getCategoryTree).toHaveBeenCalledTimes(1));
+    await user.click(retry);
+    expect(await screen.findByText('3 productos')).toBeInTheDocument();
+    expect(getCategoryTree).toHaveBeenCalledTimes(2);
+    expect(getFacets).toHaveBeenCalledTimes(2);
+    const sidebar = screen.getByRole('complementary', { name: 'Filtros' });
+    expect(await within(sidebar).findByRole('link', { name: /Motor/ })).toBeInTheDocument();
+  });
+
   it('pagina y corrige una página que ya no existe', async () => {
     const user = userEvent.setup();
     vi.mocked(searchProducts).mockResolvedValue({ total: 50, items: [product({})] });
