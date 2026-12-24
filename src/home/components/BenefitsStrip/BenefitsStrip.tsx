@@ -5,13 +5,16 @@ import { cx } from '@/shared/ui';
 import styles from './BenefitsStrip.module.css';
 
 const ICONS: Record<BenefitIcon, ReactNode> = {
-  catalog: <LayoutGrid size={20} />,
-  whatsapp: <MessageCircle size={20} />,
-  price: <Receipt size={20} />,
-  'no-signup': <UserCheck size={20} />,
+  catalog: <LayoutGrid size={24} strokeWidth={1.75} />,
+  whatsapp: <MessageCircle size={24} strokeWidth={1.75} />,
+  price: <Receipt size={24} strokeWidth={1.75} />,
+  'no-signup': <UserCheck size={24} strokeWidth={1.75} />,
 };
 
-/** Franja de beneficios bajo el carrusel (RF-49). */
+/**
+ * Franja de beneficios bajo el carrusel (RF-49). Desde AV2 (v2.25), sin cuadros: ícono de línea en
+ * rojo, título condensado y una línea de texto, separados por filetes finos.
+ */
 export function BenefitsStrip({ benefits }: { benefits: readonly Benefit[] }) {
   if (benefits.length === 0) return null;
   return (

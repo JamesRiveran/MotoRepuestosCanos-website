@@ -51,7 +51,7 @@ export function RecentProducts({
       ) : (
         <ul className={styles.grid}>
           {products.map((product) => (
-            <li key={product.id}>
+            <li key={product.id} className={styles.reveal}>
               <ProductCard product={product} actions={renderProductActions?.(product)} />
             </li>
           ))}

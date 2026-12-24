@@ -11,7 +11,8 @@
 **Aprobada por el usuario el 23-dic** (requerimientos v2.25), con el orden AV1 → AV4 y sin dependencias nuevas: el deslizamiento del carrusel con `scroll-snap` y las entradas al hacer scroll con CSS nativo. Decisiones:
 
 1. **Carrusel:** fotos de sección ya publicadas. Slide 1: Equipo del motociclista (la chaqueta frente al rótulo); slide 2: Cascos; slide 3: Motor (el pistón con la calcomanía). La del slide 1 es el LCP: tamaño justo, `fetchpriority` y `preload` si conviene.
-2. **Contacto del inicio:** la foto principal de Nosotros.
+   **AV2 (24-dic):** para que el slide 2 sea el de cascos con su foto, el slide «Cascos» pasa a segundo y el de WhatsApp (con la foto del motor) a tercero; los textos no cambian.
+2. **Contacto del inicio:** la foto principal de Nosotros (el interior con el mostrador; el usuario aclaró el 24-dic que no es la fachada). Una foto del frente del local sin personas reconocibles queda en `docs/CONTENIDO_PENDIENTE.md`.
 3. **Se quitan las etiquetas en mayúsculas** donde no informan: CATÁLOGO, NOVEDADES, CÓMO FUNCIONA, CONTACTO, NOSOTROS y CARRITO DE COTIZACIÓN.
 4. **Secciones del catálogo en el menú del celular.**
 5. **Rol `--shadow-card` y la diagonal como firma**, en los dos temas.

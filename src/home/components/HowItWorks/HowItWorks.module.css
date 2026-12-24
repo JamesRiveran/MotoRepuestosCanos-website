@@ -3,42 +3,111 @@
   background: var(--bg-surface);
 }
 
+/*
+ * Pista de pasos (AV2, v2.25): sin cajas. Los números grandes en rojo van unidos por un filete que
+ * termina en el trazo inclinado de la marca. En el celular la pista baja junto a los números; en el
+ * escritorio corre a lo ancho, a la altura de los números.
+ */
 .steps {
+  --number-size: var(--text-3xl);
+  --number-column: calc(var(--number-size) * 1.4);
+  --track-width: 2px;
+
+  position: relative;
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .step {
-  padding: var(--space-6);
-  border-radius: var(--radius-lg);
-  background: var(--bg-page);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--number-column) minmax(0, 1fr);
+  column-gap: var(--space-4);
+  align-items: start;
+}
+
+/* Celular: tramo vertical desde el número hasta el paso siguiente */
+.step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--number-size) + var(--space-2));
+  bottom: calc(-1 * var(--space-8) + var(--space-2));
+  left: calc(var(--number-column) / 2 - var(--track-width) / 2);
+  width: var(--track-width);
+  background: var(--border-strong);
 }
 
 .number {
-  display: block;
-  margin-bottom: var(--space-3);
+  grid-row: span 2;
   color: var(--text-accent);
   font-family: var(--font-heading);
-  font-size: var(--text-3xl);
+  font-size: var(--number-size);
   font-weight: 700;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .title {
-  margin: 0 0 var(--space-2);
+  margin: var(--space-1) 0 var(--space-2);
   font-size: var(--text-lg);
 }
 
 .text {
+  max-width: 36ch;
   margin: 0;
   color: var(--text-secondary);
 }
 
 @media (min-width: 768px) {
   .steps {
+    --number-size: var(--text-4xl);
+
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+
+  /* La pista corre a lo ancho, detrás de los números, y remata con el trazo inclinado */
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--number-size) / 2 - var(--track-width) / 2);
+    right: 36px;
+    left: 0;
+    height: var(--track-width);
+    background: var(--border-strong);
+  }
+
+  .steps::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--number-size) / 2 - 2px);
+    right: 0;
+    width: 28px;
+    height: 4px;
+    border-radius: 1px;
+    background: var(--action-primary);
+    transform: skewX(-20deg);
+  }
+
+  .step {
+    display: block;
+  }
+
+  .step:not(:last-child)::before {
+    content: none;
+  }
+
+  /* El número tapa la pista con el fondo de la banda, para que se lea entero */
+  .number {
+    position: relative;
+    display: inline-block;
+    margin-bottom: var(--space-4);
+    padding-right: var(--space-4);
+    background: var(--bg-surface);
+    text-align: left;
   }
 }

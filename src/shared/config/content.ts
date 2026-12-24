@@ -53,8 +53,11 @@ export type HeroSlide = {
   eyebrow: string | null;
   title: string;
   text: string | null;
-  /** Foto de fondo; sin foto se usa el fondo oscuro de la marca. */
-  image: ContentImage | null;
+  /**
+   * Foto del slide (AV2, v2.25): en el escritorio a la derecha, fundida con el fondo oscuro; en el
+   * celular, una franja arriba del texto. Sin foto se usa el fondo oscuro de la marca.
+   */
+  image: ResponsivePhoto | null;
   action: ContentLink | null;
 };
 
@@ -92,6 +95,23 @@ export type SiteContent = {
 };
 
 /*
+ * Fotos de las secciones del inicio. El carrusel reusa tres (AV2, decisión del usuario del 23-dic):
+ * equipo del motociclista en el primero (es el LCP del inicio), cascos y motor.
+ */
+const SECTION_PHOTOS = {
+  motor: sectionPhoto('motor', 'Pistón en la mano frente al logo de Canos'),
+  electrico: sectionPhoto('electrico', 'Estator con su cableado'),
+  chasis: sectionPhoto('chasis', 'Amortiguador rojo frente al logo de Canos'),
+  cascos: sectionPhoto('cascos', 'Cascos de motocross en exhibición'),
+  'equipo-del-motociclista': sectionPhoto(
+    'equipo-del-motociclista',
+    'Chaqueta de motociclista frente al logo de Canos',
+  ),
+  accesorios: sectionPhoto('accesorios', 'Protector de manubrio rojo frente al logo de Canos'),
+  herramientas: sectionPhoto('herramientas', 'Cargador de baterías con sus pinzas'),
+} as const;
+
+/*
  * Textos del carrusel, beneficios y «Cómo funciona»: aprobados por el usuario el 4 de diciembre
  * de 2026 (basados en RF-05, RF-17 a RF-21, RF-40, RF-41 y RN-09). El sitio tutea al cliente.
  */
@@ -104,15 +124,7 @@ export const content: SiteContent = {
       eyebrow: 'Repuestos y accesorios para tu moto',
       title: 'Repuestos para tu moto, en un solo lugar',
       text: 'Busca por nombre, SKU, marca o modelo y arma tu lista para cotizar.',
-      image: null,
-      action: { label: 'Ver productos', to: routes.catalog },
-    },
-    {
-      id: 'whatsapp',
-      eyebrow: 'Consulta por WhatsApp',
-      title: 'Arma tu lista y consúltala por WhatsApp',
-      text: 'Te abrimos WhatsApp con la lista ya escrita. Un vendedor te confirma la disponibilidad.',
-      image: null,
+      image: SECTION_PHOTOS['equipo-del-motociclista'],
       action: { label: 'Ver productos', to: routes.catalog },
     },
     {
@@ -120,8 +132,16 @@ export const content: SiteContent = {
       eyebrow: 'Cascos',
       title: 'Encuentra tu casco por tipo, talla y color',
       text: 'Filtra los cascos para ver solo los que te sirven.',
-      image: null,
+      image: SECTION_PHOTOS.cascos,
       action: { label: 'Ver cascos', to: `${routes.catalog}?cat=cascos` },
+    },
+    {
+      id: 'whatsapp',
+      eyebrow: 'Consulta por WhatsApp',
+      title: 'Arma tu lista y consúltala por WhatsApp',
+      text: 'Te abrimos WhatsApp con la lista ya escrita. Un vendedor te confirma la disponibilidad.',
+      image: SECTION_PHOTOS.motor,
+      action: { label: 'Ver productos', to: routes.catalog },
     },
   ],
   benefits: [
@@ -167,18 +187,7 @@ export const content: SiteContent = {
   brands: null,
   featuredSectionSlugs: ['cascos'],
   // «otros-repuestos» queda sin foto hasta que el negocio confirme la suya (CONTENIDO_PENDIENTE)
-  sectionPhotos: {
-    motor: sectionPhoto('motor', 'Pistón en la mano frente al logo de Canos'),
-    electrico: sectionPhoto('electrico', 'Estator con su cableado'),
-    chasis: sectionPhoto('chasis', 'Amortiguador rojo frente al logo de Canos'),
-    cascos: sectionPhoto('cascos', 'Cascos de motocross en exhibición'),
-    'equipo-del-motociclista': sectionPhoto(
-      'equipo-del-motociclista',
-      'Chaqueta de motociclista frente al logo de Canos',
-    ),
-    accesorios: sectionPhoto('accesorios', 'Protector de manubrio rojo frente al logo de Canos'),
-    herramientas: sectionPhoto('herramientas', 'Cargador de baterías con sus pinzas'),
-  },
+  sectionPhotos: SECTION_PHOTOS,
   about: {
     summary: null,
     paragraphs: [

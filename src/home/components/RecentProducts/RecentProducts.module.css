@@ -13,3 +13,43 @@
     gap: var(--space-6);
   }
 }
+
+/*
+ * Entrada de las tarjetas al aparecer con el scroll (AV2, v2.25; auditoría, sección 6): CSS nativo
+ * (`animation-timeline: view()`), escalonada, solo opacidad y desplazamiento (sin saltos de
+ * diseño). Sin soporte (Firefox) o con movimiento reducido, las tarjetas se ven quietas desde el
+ * principio. Si ya están a la vista al cargar, la animación ya terminó: no parpadean.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: card-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 70%;
+    }
+
+    .reveal:nth-child(2) {
+      animation-range: entry 18% entry 78%;
+    }
+
+    .reveal:nth-child(3) {
+      animation-range: entry 26% entry 86%;
+    }
+
+    .reveal:nth-child(4) {
+      animation-range: entry 34% entry 94%;
+    }
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
