@@ -6,7 +6,8 @@
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  align-items: start;
+  /* AV4 (v2.25): tarjetas de la misma altura por renglón, sin huecos */
+  align-items: stretch;
   align-content: start;
   gap: var(--space-4);
   margin: 0;
@@ -53,6 +54,17 @@
   display: block;
 }
 
+/* AV4 (v2.25): las redes en un renglón al pie de la grilla */
+.wide {
+  grid-column: 1 / -1;
+}
+
+.wide .value {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+
 .big {
   font-size: var(--text-2xl);
   text-decoration: none;
@@ -85,7 +97,7 @@
 
 .withMap {
   justify-content: flex-start;
-  padding: 0 0 var(--space-6);
+  padding: 0 0 var(--space-5);
   overflow: hidden;
   border-style: solid;
   border-color: var(--border-default);
@@ -93,6 +105,8 @@
 
 .map {
   display: block;
+  /* AV4 (v2.25): el mapa llena la altura de la tarjeta (en el escritorio, la de la grilla) */
+  flex: 1 1 auto;
   width: 100%;
   height: 320px;
   margin-bottom: var(--space-3);
@@ -126,6 +140,15 @@
 
   .withLocation .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .withMap {
+    height: 100%;
+  }
+
+  .withMap .map {
+    min-height: 320px;
+    height: auto;
   }
 }
 

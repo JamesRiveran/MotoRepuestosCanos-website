@@ -1,5 +1,5 @@
 import { Menu, MessageCircle, Search, ShoppingCart } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { business, mainNavigation, routes, whatsappUrl } from '@/shared/config';
 import { cx, IconButton } from '@/shared/ui';
@@ -16,9 +16,11 @@ export type HeaderProps = {
   cartCount?: number;
   /** Abre la búsqueda (fase 2). Sin función, el botón lleva al catálogo. */
   onSearchClick?: () => void;
+  /** Secciones del catálogo bajo «Productos» en el menú del celular (las pone la app, AV4). */
+  menuSections?: (onNavigate: () => void) => ReactNode;
 };
 
-export function Header({ cartCount = 0, onSearchClick }: HeaderProps) {
+export function Header({ cartCount = 0, onSearchClick, menuSections }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   useHeaderOffset(headerRef);
@@ -98,7 +100,7 @@ export function Header({ cartCount = 0, onSearchClick }: HeaderProps) {
           </a>
         </div>
       </div>
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} sections={menuSections} />
     </header>
   );
 }

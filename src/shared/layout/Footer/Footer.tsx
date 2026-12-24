@@ -11,10 +11,15 @@ import styles from './Footer.module.css';
 export type FooterProps = {
   /** Enlaces a las secciones del catálogo (los pone la app desde el módulo catalog). */
   sections?: ReactNode;
+  /**
+   * Las secciones ya llegaron y hay al menos una. Mientras cargan o si fallaron, su columna queda
+   * reservada sin el título «Secciones» (AV4), así el pie no se mueve cuando llegan.
+   */
+  sectionsReady?: boolean;
 };
 
 /** Pie de página (RF-50). Los datos pendientes del negocio no se muestran. */
-export function Footer({ sections }: FooterProps) {
+export function Footer({ sections, sectionsReady = true }: FooterProps) {
   const year = new Date().getFullYear();
   return (
     <footer className={styles.footer}>
@@ -34,12 +39,17 @@ export function Footer({ sections }: FooterProps) {
             ))}
           </ul>
         </nav>
-        {sections != null && (
-          <nav aria-label="Secciones del catálogo">
-            <h2 className={styles.heading}>Secciones</h2>
-            {sections}
-          </nav>
-        )}
+        {sections != null &&
+          (sectionsReady ? (
+            <nav aria-label="Secciones del catálogo">
+              <h2 className={styles.heading}>Secciones</h2>
+              {sections}
+            </nav>
+          ) : (
+            <div aria-hidden="true">
+              <h2 className={cx(styles.heading, styles.pendingHeading)}>Secciones</h2>
+            </div>
+          ))}
         <div>
           <h2 className={styles.heading}>Contacto</h2>
           <ul className={styles.list}>

@@ -41,6 +41,26 @@ describe('barra superior y pie de página', () => {
     site.business = fullBusiness;
   });
 
+  it('sin secciones (cargando o con error) no muestra el título «Secciones» ni su lista', () => {
+    render(
+      <MemoryRouter>
+        <Footer sections={null} sectionsReady={false} />
+        <Footer sections={<span>nada</span>} sectionsReady={false} />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('heading', { name: 'Secciones' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Secciones del catálogo' })).toBeNull();
+    expect(screen.queryByText('nada')).not.toBeInTheDocument();
+  });
+
+  it('con las secciones listas muestra su título y su lista', () => {
+    renderLayout();
+    expect(screen.getByRole('heading', { name: 'Secciones' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Secciones del catálogo' })).toHaveTextContent(
+      'Motor',
+    );
+  });
+
   it('con todos los datos muestran contacto, horario, ubicación y redes', () => {
     renderLayout();
     const footer = screen.getByRole('contentinfo');
