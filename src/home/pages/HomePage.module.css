@@ -11,5 +11,6 @@
 }
 
 .contact {
-  padding-top: var(--section-space);
+  /* Termina con su espacio, como las demás páginas (el pie ya no suma margen, 24-dic) */
+  padding-block: var(--section-space);
 }

@@ -9,6 +9,28 @@
   outline: none;
 }
 
+/*
+ * Una banda con la diagonal que cierra la página (la 404, `data-band-end`): llena el alto que sobra
+ * y el pie sube debajo de ella, sin su propia diagonal. Así se ve una sola diagonal, sin la franja
+ * vacía entre la de la banda y la del pie (pedido del usuario del 24-dic). Sin :has (navegadores
+ * viejos) queda como antes.
+ */
+.main:has(> [data-band-end]:last-child) {
+  display: flex;
+  flex-direction: column;
+}
+
+.main:has(> [data-band-end]:last-child) > [data-band-end] {
+  position: relative;
+  z-index: 1;
+  flex: 1 0 auto;
+}
+
+.main:has(> [data-band-end]:last-child) + footer {
+  margin-top: calc(-1 * var(--band-cut, 0px));
+  clip-path: none;
+}
+
 .skipLink {
   position: absolute;
   top: -100px;

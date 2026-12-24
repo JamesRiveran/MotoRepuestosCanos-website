@@ -1,5 +1,6 @@
 .footer {
-  margin-top: var(--space-16);
+  /* En el sitio público cada página ya termina con su --section-space (--footer-gap: 0) */
+  margin-top: var(--footer-gap, var(--space-16));
   background: var(--bg-chrome-strong);
   color: var(--text-chrome-muted);
   /* AV4 (v2.25): la firma diagonal, arriba, como cierre de las bandas del sitio público */

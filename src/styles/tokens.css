@@ -337,6 +337,12 @@
   --band-cut: 16px;
   --band-cut-shape: polygon(0 0, 100% 0, 100% calc(100% - var(--band-cut)), 0 100%);
   --band-cut-top-shape: polygon(0 var(--band-cut), 100% 0, 100% 100%, 0 100%);
+  /*
+   * Sin margen sobre el pie: cada página pública ya termina con su --section-space; sumado al
+   * margen, el carrito vacío y otras páginas cortas dejaban una franja vacía antes de la diagonal
+   * del pie (24-dic).
+   */
+  --footer-gap: 0px;
 }
 
 @media (min-width: 768px) {
