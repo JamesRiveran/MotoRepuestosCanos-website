@@ -95,3 +95,9 @@
   color: var(--action-on-primary);
   font-weight: 700;
 }
+
+/* Fila skeleton mientras llega el árbol (v2.24): mide como una sección (44 px, mismo radio) */
+.list .skeletonRow {
+  height: 44px;
+  border-radius: var(--radius-lg);
+}

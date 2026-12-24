@@ -38,13 +38,19 @@ export function CatalogPage({ renderProductActions }: CatalogPageProps) {
       facets={page.facets}
       showSizeAndColor={page.showSizeAndColor}
       onToggle={actions.toggle}
+      loading={page.loading}
     />
   );
 
   return (
     <>
       <title>{`${page.heading} · Motorepuestos Canos`}</title>
-      <CatalogHero title={page.heading} path={page.path} countLabel={page.countLabel} />
+      <CatalogHero
+        title={page.heading}
+        path={page.path}
+        countLabel={page.countLabel}
+        countLoading={page.loading.count}
+      />
 
       <div className={`container ${styles.layout}`}>
         <aside className={styles.sidebar} aria-label="Filtros">

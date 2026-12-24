@@ -25,37 +25,3 @@
   gap: var(--space-3);
   min-width: 0;
 }
-
-.skeletonImage,
-.skeletonLine {
-  background: var(--bg-surface);
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-.skeletonImage {
-  aspect-ratio: 1 / 1;
-  border-radius: var(--radius-xl);
-}
-
-.skeletonLine {
-  width: 40%;
-  height: 14px;
-  border-radius: var(--radius-sm);
-}
-
-.wide {
-  width: 85%;
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.5;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeletonImage,
-  .skeletonLine {
-    animation: none;
-  }
-}

@@ -133,3 +133,8 @@
     font-size: var(--text-3xl);
   }
 }
+
+/* Antetítulo mientras carga (v2.24): ocupa su lugar, sin la línea dorada */
+.eyebrowSkeleton::after {
+  background: transparent;
+}

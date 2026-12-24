@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { routes } from '@/shared/config';
 import { formatColones } from '@/shared/format';
-import { Button, Spinner } from '@/shared/ui';
+import { Button, Skeleton, skeletonZone, useSkeletonVisibility } from '@/shared/ui';
 import { formatProductCount, type CatalogProduct, type QuickSearchStatus } from '../../model';
 import { ProductThumb } from '../ProductThumb/ProductThumb';
 import styles from './HeaderSearch.module.css';
@@ -24,6 +24,8 @@ export type HeaderSearchResultsProps = {
 /** Resultados inmediatos, sugerencias y acceso a todos los resultados (RF-46). */
 export function HeaderSearchResults(props: HeaderSearchResultsProps) {
   const { id, status, term, results, total, suggestions, onSuggestion, onNavigate } = props;
+  // v2.24: filas skeleton con la forma de un resultado, solo si la búsqueda pasa de 200 ms
+  const skeleton = useSkeletonVisibility(status === 'loading');
 
   return (
     <div id={id} className={styles.results} aria-live="polite">
@@ -46,7 +48,26 @@ export function HeaderSearchResults(props: HeaderSearchResultsProps) {
         </section>
       )}
 
-      {status === 'loading' && <Spinner label="Buscando productos" />}
+      {skeleton && (
+        <div {...skeletonZone(skeleton, 'Buscando productos')}>
+          <ul className={styles.list} aria-hidden="true">
+            {Array.from({ length: 3 }, (_, index) => (
+              <li key={index} className={styles.item}>
+                <Skeleton shape="box" photo className={styles.skeletonThumb} />
+                <span className={styles.itemText}>
+                  <Skeleton style={{ width: '80%' }} />
+                  <span className={styles.itemSku}>
+                    <Skeleton style={{ width: '35%' }} />
+                  </span>
+                </span>
+                <span className={styles.itemPrice}>
+                  <Skeleton style={{ width: '4.5em' }} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {status === 'error' && (
         <p className={styles.message}>
@@ -63,7 +84,7 @@ export function HeaderSearchResults(props: HeaderSearchResultsProps) {
         </p>
       )}
 
-      {status === 'ready' && (
+      {status === 'ready' && !skeleton && (
         <>
           <ul className={styles.list}>
             {results.map((product) => (

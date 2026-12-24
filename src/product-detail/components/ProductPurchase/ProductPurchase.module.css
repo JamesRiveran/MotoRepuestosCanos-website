@@ -60,3 +60,29 @@
     font-size: var(--text-md);
   }
 }
+
+/* Skeleton de la compra (v2.24): mismos altos que los botones de la ficha */
+.row .skeletonQuantity {
+  flex: none;
+  /* Ancho del selector de cantidad de la ficha: 2 botones de 56 px y el número (44 px en el celular) */
+  width: 152px;
+  height: 64px;
+  border-radius: var(--radius-full);
+}
+
+.row .skeletonAdd {
+  flex: 1;
+  height: 64px;
+  border-radius: var(--radius-full);
+}
+
+.purchase .skeletonQuote {
+  height: 60px;
+  border-radius: var(--radius-full);
+}
+
+@media (max-width: 599px) {
+  .row .skeletonQuantity {
+    width: 128px;
+  }
+}

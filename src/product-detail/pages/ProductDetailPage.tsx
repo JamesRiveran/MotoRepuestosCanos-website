@@ -4,11 +4,9 @@ import { PRODUCT_PHOTO_TRANSITION } from '@/shared/config';
 import { ProductBreadcrumb } from '../components/ProductBreadcrumb/ProductBreadcrumb';
 import { ProductInfo } from '../components/ProductInfo/ProductInfo';
 import { ProductPurchase } from '../components/ProductPurchase/ProductPurchase';
-import {
-  ProductError,
-  ProductNotFound,
-  ProductSkeleton,
-} from '../components/ProductStatus/ProductStatus';
+import { ProductError, ProductNotFound } from '../components/ProductStatus/ProductStatus';
+import { useSkeletonVisibility } from '@/shared/ui';
+import { ProductDetailSkeleton } from './ProductDetailSkeleton';
 import { useProductPage } from '../hooks';
 import styles from './ProductDetailPage.module.css';
 
@@ -20,12 +18,14 @@ export function ProductDetailPage() {
   const page = useProductPage();
   const { product } = page;
   const glow = useAfterLoad(GLOW_DELAY_MS);
+  // v2.24: el skeleton de la ficha solo si la carga pasa de 200 ms (con la consulta adelantada, casi nunca)
+  const skeleton = useSkeletonVisibility(page.status === 'loading');
 
   return (
     <div className={styles.stage}>
       {glow && <span className={styles.glow} aria-hidden="true" data-testid="product-glow" />}
       <div className={`container ${styles.page}`}>
-        {page.status === 'loading' && <ProductSkeleton />}
+        {skeleton && <ProductDetailSkeleton state={skeleton} />}
         {page.status === 'not-found' && (
           <>
             <title>Producto no disponible · Motorepuestos Canos</title>
@@ -35,7 +35,7 @@ export function ProductDetailPage() {
         {page.status === 'error' && (
           <ProductError onRetry={page.retry} retrying={page.isRetrying} />
         )}
-        {page.status === 'ready' && product && (
+        {!skeleton && page.status === 'ready' && product && (
           <>
             <title>{`${product.name} · Motorepuestos Canos`}</title>
             <ProductBreadcrumb path={page.primaryPath} />

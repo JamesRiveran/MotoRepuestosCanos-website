@@ -52,4 +52,15 @@ describe('ProductThumb', () => {
     render(<ProductThumb imageUrl={null} alt="Casco" />);
     expect(screen.getByText('Foto próximamente')).toBeInTheDocument();
   });
+
+  it('v2.24: la foto de la tarjeta está cargando hasta que llega; la de la ficha, sin ese estado', () => {
+    const { container, unmount } = render(<ProductThumb imageUrl={FULL} alt="Casco" />);
+    const box = container.firstElementChild!;
+    expect(box).toHaveAttribute('data-photo', 'loading');
+    fireEvent.load(screen.getByRole('img', { name: 'Casco' }));
+    expect(box).toHaveAttribute('data-photo', 'loaded');
+    unmount();
+    const ficha = render(<ProductThumb imageUrl={FULL} alt="Casco" priority />);
+    expect(ficha.container.firstElementChild).not.toHaveAttribute('data-photo');
+  });
 });

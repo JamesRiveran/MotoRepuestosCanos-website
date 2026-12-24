@@ -25,3 +25,43 @@
   max-width: 320px;
   height: auto;
 }
+
+/*
+ * Foto diferida (v2.24): el recuadro 4:3 hace de skeleton (pulso después de 200 ms) y la foto entra
+ * con un fundido de 150 ms al cargar. Si falla, queda el recuadro con el logotipo, sin texto.
+ */
+.frame {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.framed {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.frame[data-photo='loading'] .framed {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .framed {
+    transition: opacity 150ms var(--easing);
+  }
+
+  .frame[data-photo='loading'] {
+    animation: photo-pulse 1.4s ease-in-out 200ms infinite;
+  }
+}
+
+@keyframes photo-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

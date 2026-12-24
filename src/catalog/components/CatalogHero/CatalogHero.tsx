@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router';
 import { routes } from '@/shared/config';
+import { Skeleton, skeletonZone, type SkeletonState } from '@/shared/ui';
 import { catalogSearch, EMPTY_FILTERS, type CategoryNode } from '../../model';
 import styles from './CatalogHero.module.css';
 
@@ -10,10 +11,12 @@ export type CatalogHeroProps = {
   path: CategoryNode[];
   /** «24 productos»; null mientras se calcula. */
   countLabel: string | null;
+  /** Mientras llega el total (v2.24): una línea skeleton en el lugar del conteo. */
+  countLoading?: SkeletonState;
 };
 
 /** Migas de pan, título y cantidad de resultados. */
-export function CatalogHero({ title, path, countLabel }: CatalogHeroProps) {
+export function CatalogHero({ title, path, countLabel, countLoading = null }: CatalogHeroProps) {
   const crumbs = [
     { label: 'Inicio', to: routes.home },
     { label: 'Productos', to: routes.catalog },
@@ -52,8 +55,8 @@ export function CatalogHero({ title, path, countLabel }: CatalogHeroProps) {
           </ol>
         </nav>
         <h1 className={styles.title}>{title}</h1>
-        <p className={styles.count} aria-live="polite">
-          {countLabel ?? ' '}
+        <p className={styles.count} aria-live="polite" {...skeletonZone(countLoading)}>
+          {countLoading ? <Skeleton className={styles.countLine} /> : (countLabel ?? ' ')}
         </p>
       </div>
     </section>

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useSkeletonVisibility } from '@/shared/ui';
 import type { CatalogProduct } from '../../model';
 import { CatalogError } from '../CatalogStatus/CatalogStatus';
 import { Pagination } from '../Pagination/Pagination';
@@ -32,7 +33,8 @@ export function CatalogResults({
   onPageChange,
   renderActions,
 }: CatalogResultsProps) {
-  if (isLoading) return <ProductGridSkeleton />;
+  const skeleton = useSkeletonVisibility(isLoading);
+  if (skeleton) return <ProductGridSkeleton state={skeleton} />;
   if (isError && !products) return <CatalogError onRetry={onRetry} retrying={isUpdating} />;
   if (!products || products.length === 0) return <>{empty}</>;
 

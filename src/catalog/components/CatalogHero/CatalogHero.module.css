@@ -42,3 +42,8 @@
   margin: var(--space-1) 0 0;
   color: var(--text-secondary);
 }
+
+/* Conteo mientras carga (v2.24): una línea corta que ocupa la misma línea de texto */
+.count .countLine {
+  width: 9em;
+}
