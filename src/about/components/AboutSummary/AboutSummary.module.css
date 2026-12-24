@@ -1,5 +1,5 @@
 .section {
-  padding-block: var(--space-16);
+  padding-block: var(--section-space);
   background: var(--bg-inverse);
   color: var(--text-inverse-muted);
 }

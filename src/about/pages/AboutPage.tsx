@@ -10,7 +10,7 @@ export function AboutPage() {
       <title>Quiénes somos · Motorepuestos Canos</title>
       <div className={styles.band}>
         <div className={cx('container', styles.bandInner)}>
-          <SectionHeader eyebrow="Nosotros" title="Quiénes somos" level={1} inverse />
+          <SectionHeader title="Quiénes somos" level={1} inverse />
         </div>
       </div>
       <AboutDetails

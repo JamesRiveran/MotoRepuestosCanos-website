@@ -2,7 +2,7 @@
   display: grid;
   align-items: start;
   gap: var(--space-8);
-  padding-block: var(--space-10);
+  padding-block: var(--section-space);
 }
 
 .text p {

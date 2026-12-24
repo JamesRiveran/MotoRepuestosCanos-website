@@ -156,18 +156,9 @@
   white-space: nowrap;
 }
 
+/* AV1 (v2.25): botón secundario del sitio (ButtonLink); aquí solo su alineación */
 .allResults {
   align-self: flex-start;
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-full);
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.allResults:hover {
-  background: var(--bg-inverse-soft);
 }
 
 .message {

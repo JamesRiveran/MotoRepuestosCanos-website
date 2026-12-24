@@ -3,6 +3,8 @@ export type { BackLinkProps } from './BackLink';
 export { BackBar } from './BackBar';
 export type { BackBarProps } from './BackBar';
 export { BackFallbackContext, useBackFallback } from './back-fallback-context';
+export { BackBarCrumbs } from './back-crumbs';
+export { BackCrumbsSlotContext } from './back-crumbs-context';
 export {
   BACK_TEXTS,
   backTo,

@@ -9,7 +9,6 @@ export function HowItWorks({ steps }: { steps: readonly HowItWorksStep[] }) {
     <section className={styles.section} aria-labelledby="como-funciona-titulo">
       <div className="container">
         <SectionHeader
-          eyebrow="Cómo funciona"
           title="Cotiza en tres pasos, sin registrarte"
           titleId="como-funciona-titulo"
         />

@@ -40,3 +40,19 @@
     font-size: var(--text-3xl);
   }
 }
+
+/*
+ * AV1 (v2.25): un trazo rojo corto e inclinado sobre el título reemplaza al antetítulo en
+ * mayúsculas. Solo en el sitio público (--section-mark-display); su lugar es fijo (CLS 0).
+ */
+.title::before {
+  content: '';
+  display: var(--section-mark-display, none);
+  width: 28px;
+  height: 4px;
+  margin-bottom: var(--space-3);
+  border-radius: 1px;
+  background: var(--action-primary);
+  transform: skewX(-20deg);
+  transform-origin: left bottom;
+}

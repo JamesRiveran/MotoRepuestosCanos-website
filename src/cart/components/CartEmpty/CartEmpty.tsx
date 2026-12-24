@@ -1,6 +1,6 @@
 import { ShoppingCart } from 'lucide-react';
-import { Link } from 'react-router';
 import { routes } from '@/shared/config';
+import { ButtonLink } from '@/shared/ui';
 import styles from './CartEmpty.module.css';
 
 /** Carrito vacío: no se puede consultar nada (RF-18); invita a explorar. */
@@ -14,9 +14,9 @@ export function CartEmpty() {
       <p className={styles.text}>
         Agrega los repuestos que necesitas y envíanos la lista completa en un solo mensaje.
       </p>
-      <Link to={routes.catalog} className={styles.cta}>
+      <ButtonLink to={routes.catalog} size="lg" className={styles.cta}>
         Explorar productos
-      </Link>
+      </ButtonLink>
     </section>
   );
 }

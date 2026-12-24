@@ -21,3 +21,63 @@
   border-bottom: 1px solid var(--border-default);
   background: var(--bg-page);
 }
+
+/* AV1 (v2.25): botón y migas de pan en un solo renglón; el alto lo sigue dando el botón */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+/*
+ * Las migas en una sola línea (nunca cambian el alto de la franja). En el celular solo el último
+ * nivel; si no cabe junto a un «Volver a …» largo, no se muestran (el botón ya dice a dónde va).
+ */
+.crumbsSlot {
+  flex: 1;
+  min-width: 0;
+  /*
+   * Recortado: nada de las migas puede salirse de la pantalla. En el celular, un desborde aunque sea
+   * por un cuadro agranda la vista y Chrome anula la transición de la foto («Viewport size
+   * changed»). Los 4 px de relleno dejan ver entero el anillo de foco de los enlaces.
+   */
+  overflow: hidden;
+  margin-inline: -4px;
+  padding: 4px;
+  container-type: inline-size;
+  white-space: nowrap;
+}
+
+.crumbsSlot:empty {
+  display: none;
+}
+
+.crumbsSlot ol {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  margin: 0;
+}
+
+.crumbsSlot li {
+  flex: none;
+}
+
+.crumbsSlot li:last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 599px) {
+  .crumbsSlot li:not(:last-child) {
+    display: none;
+  }
+}
+
+@container (max-width: 8rem) {
+  .crumbsSlot nav,
+  .crumbsSlot [aria-hidden='true'] {
+    display: none;
+  }
+}

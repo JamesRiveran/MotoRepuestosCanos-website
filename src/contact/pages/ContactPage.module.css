@@ -1,3 +1,4 @@
 .page {
-  padding-block: var(--space-10);
+  padding-top: var(--space-10);
+  padding-bottom: var(--section-space);
 }
