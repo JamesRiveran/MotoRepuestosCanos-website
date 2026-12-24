@@ -7,7 +7,8 @@ export function NotFoundPage() {
   return (
     <>
       <title>Página no encontrada · Motorepuestos Canos</title>
-      <div className={styles.band}>
+      {/* Cierra la página: el pie sube debajo de su diagonal (PublicLayout.module.css) */}
+      <div className={styles.band} data-band-end>
         <div className={cx('container', styles.inner)}>
           <span className={styles.code} aria-hidden="true">
             404
