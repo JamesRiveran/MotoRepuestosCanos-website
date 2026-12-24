@@ -33,6 +33,14 @@ describe('anuncio de la foto principal de Quiénes somos', () => {
     expect(link!.getAttribute('fetchpriority')).toBe('high');
   });
 
+  it('sin media vale para todas las pantallas; con media, solo para esas', () => {
+    runAt('/nosotros');
+    expect(preloads()[0]!.hasAttribute('media')).toBe(false);
+    preloads().forEach((link) => link.remove());
+    new Function(mainPhotoPreloadScript({ ...config, media: '(max-width: 1023px)' }))();
+    expect(preloads()[0]!.getAttribute('media')).toBe('(max-width: 1023px)');
+  });
+
   it('en otras páginas no anuncia nada', () => {
     runAt('/productos');
     runAt('/');

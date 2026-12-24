@@ -1,6 +1,13 @@
 .hero {
-  padding: var(--space-8) 0 var(--space-6);
+  /* En el celular, una banda compacta: título y conteo en un bloque (AV3) */
+  padding: var(--space-5) 0 var(--space-4);
   background: var(--bg-surface);
+}
+
+@media (min-width: 768px) {
+  .hero {
+    padding: var(--space-8) 0 var(--space-6);
+  }
 }
 
 .crumbs {

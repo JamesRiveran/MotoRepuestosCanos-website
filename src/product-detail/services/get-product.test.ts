@@ -97,6 +97,15 @@ describe('getProduct', () => {
     expect(getSupabase).toHaveBeenCalledTimes(1);
   });
 
+  it('si la consulta adelantada no respondió a tiempo, falla sin esperar al cliente (el reintento lo usa)', async () => {
+    prefetch(ID, Promise.reject(new DOMException('cancelada', 'AbortError')));
+    mockClient({ data: row, error: null });
+    await expect(getProduct(ID)).rejects.toThrow('no respondió a tiempo');
+    expect(getSupabase).not.toHaveBeenCalled();
+    // El reintento ya no tiene consulta adelantada: consulta con el cliente
+    await expect(getProduct(ID)).resolves.toEqual(detail);
+  });
+
   it('respaldo: una consulta adelantada de otra ficha no se usa', async () => {
     prefetch('00000000-0000-4000-8000-000000000000', Promise.resolve(row));
     mockClient({ data: null, error: null });

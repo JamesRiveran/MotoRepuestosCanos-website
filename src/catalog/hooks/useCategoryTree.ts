@@ -38,5 +38,6 @@ export function useCategoryContext(cat: string) {
     isLoading: query.isLoading,
     isPending: query.isPending,
     isError: query.isError,
+    refetch: query.refetch,
   };
 }

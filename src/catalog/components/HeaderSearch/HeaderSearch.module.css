@@ -140,8 +140,12 @@
   min-width: 0;
 }
 
+/* Nombre condensado y precio más grande, como en la tarjeta (AV3) */
 .itemName {
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
   font-weight: 700;
+  line-height: 1.2;
 }
 
 .itemSku {
@@ -151,7 +155,7 @@
 
 .itemPrice {
   font-family: var(--font-heading);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: 700;
   white-space: nowrap;
 }

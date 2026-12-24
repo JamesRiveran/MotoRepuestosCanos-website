@@ -48,9 +48,23 @@ describe('HeroCarousel', () => {
     const image = screen.getByRole('img', { name: 'Foto uno' });
     expect(image).toHaveAttribute('fetchpriority', 'high');
     expect(image).not.toHaveAttribute('loading', 'lazy');
+    // Pantallas angostas: la versión centrada (AV3); anchas: la del mosaico, por <source>
+    expect(image.getAttribute('srcset')).toContain('/contenido/inicio/uno-angosta-800.webp 800w');
+    expect(image).toHaveAttribute('sizes', '100vw');
+    expect(image).toHaveAttribute('width', '1600');
+    expect(image).toHaveAttribute('height', '1067');
+    const source = image.parentElement!.querySelector('source')!;
+    expect(source).toHaveAttribute('media', '(min-width: 1024px)');
+    expect(source.getAttribute('srcset')).toContain('/contenido/inicio/uno-800.webp 800w');
+    expect(source).toHaveAttribute('sizes', '62vw');
+  });
+
+  it('sin versión angosta usa la misma foto en todas las pantallas', () => {
+    renderCarousel([{ ...slides[0]!, narrowImage: null }]);
+    const image = screen.getByRole('img', { name: 'Foto uno' });
     expect(image.getAttribute('srcset')).toContain('/contenido/inicio/uno-800.webp 800w');
     expect(image).toHaveAttribute('sizes', '(min-width: 1024px) 62vw, 100vw');
-    expect(image).toHaveAttribute('width', '1600');
+    expect(image.parentElement!.querySelector('source')).toBeNull();
   });
 
   it('las fotos de los otros slides se piden recién después de la carga', () => {

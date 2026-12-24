@@ -1,16 +1,18 @@
 import { ChevronDown } from 'lucide-react';
+import { cx } from '@/shared/ui';
 import { isSortOption, SORT_OPTIONS, type SortOption } from '../../model';
 import styles from './SortSelect.module.css';
 
 export type SortSelectProps = {
   value: SortOption;
   onChange: (sort: SortOption) => void;
+  className?: string;
 };
 
 /** Orden de los resultados: más recientes, precio y nombre (RF-07 a RF-09). */
-export function SortSelect({ value, onChange }: SortSelectProps) {
+export function SortSelect({ value, onChange, className }: SortSelectProps) {
   return (
-    <label className={styles.wrapper}>
+    <label className={cx(styles.wrapper, className)}>
       <span className={styles.label}>Ordenar</span>
       <select
         className={styles.select}

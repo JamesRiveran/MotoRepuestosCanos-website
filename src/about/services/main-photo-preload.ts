@@ -14,6 +14,11 @@ export type MainPhotoPreloadConfig = {
   src: string;
   srcSet: string;
   sizes: string;
+  /**
+   * Solo para estas pantallas (`media` del preload): una foto con una versión por ancho de pantalla
+   * se anuncia una vez por versión y el navegador pide solo la que le toca (el inicio, AV3).
+   */
+  media?: string;
 };
 
 /**
@@ -29,6 +34,7 @@ export function startMainPhotoPreload(config: MainPhotoPreloadConfig): void {
     link.setAttribute('href', config.src);
     link.setAttribute('imagesrcset', config.srcSet);
     link.setAttribute('imagesizes', config.sizes);
+    if (config.media) link.setAttribute('media', config.media);
     link.setAttribute('fetchpriority', 'high');
     document.head.appendChild(link);
   } catch {

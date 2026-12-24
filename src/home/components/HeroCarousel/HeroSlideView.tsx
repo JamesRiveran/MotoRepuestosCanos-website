@@ -1,7 +1,7 @@
 import { MessageCircle } from 'lucide-react';
 import type { HeroSlide } from '@/shared/config';
 import { ButtonLink, cx } from '@/shared/ui';
-import { HERO_PHOTO_SIZES } from '../../model';
+import { HERO_NARROW_PHOTO_SIZES, HERO_WIDE_PHOTO_MEDIA, HERO_WIDE_PHOTO_SIZES } from '../../model';
 import styles from './HeroCarousel.module.css';
 
 export type HeroSlideViewProps = {
@@ -49,17 +49,7 @@ export function HeroSlideView({
       {slide.image ? (
         <div className={styles.media}>
           {(priority || !deferred) && (
-            <img
-              className={styles.image}
-              src={slide.image.src}
-              srcSet={slide.image.srcSet}
-              sizes={HERO_PHOTO_SIZES}
-              width={slide.image.width}
-              height={slide.image.height}
-              alt={slide.image.alt}
-              fetchPriority={priority ? 'high' : 'auto'}
-              decoding="async"
-            />
+            <HeroPicture image={slide.image} narrowImage={slide.narrowImage} priority={priority} />
           )}
           {blend && <span className={styles.blend} aria-hidden="true" />}
         </div>
@@ -88,5 +78,41 @@ export function HeroSlideView({
         </div>
       </div>
     </div>
+  );
+}
+
+type HeroPictureProps = Pick<HeroSlide, 'narrowImage'> & {
+  image: NonNullable<HeroSlide['image']>;
+  priority: boolean;
+};
+
+/**
+ * La foto del slide: en pantallas anchas la del mosaico (la pieza a la derecha, junto al texto) y en
+ * las angostas la versión centrada (AV3). index.html anuncia las dos con los mismos media, srcset y
+ * sizes (vite.config.ts), así se descarga una sola.
+ */
+function HeroPicture({ image, narrowImage, priority }: HeroPictureProps) {
+  const narrow = narrowImage ?? image;
+  return (
+    <picture>
+      {narrowImage && (
+        <source media={HERO_WIDE_PHOTO_MEDIA} srcSet={image.srcSet} sizes={HERO_WIDE_PHOTO_SIZES} />
+      )}
+      <img
+        className={cx(styles.image, narrowImage && styles.imageNarrow)}
+        src={narrow.src}
+        srcSet={narrow.srcSet}
+        sizes={
+          narrowImage
+            ? HERO_NARROW_PHOTO_SIZES
+            : `${HERO_WIDE_PHOTO_MEDIA} ${HERO_WIDE_PHOTO_SIZES}, ${HERO_NARROW_PHOTO_SIZES}`
+        }
+        width={narrow.width}
+        height={narrow.height}
+        alt={image.alt}
+        fetchPriority={priority ? 'high' : 'auto'}
+        decoding="async"
+      />
+    </picture>
   );
 }

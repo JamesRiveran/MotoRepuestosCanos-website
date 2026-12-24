@@ -1,0 +1,8 @@
+/*
+ * Contenido de la hoja de la lupa (AV3, auditoría 4.7): centrado a 880 px más el margen del
+ * contenedor, así el precio queda cerca del nombre en el escritorio en vez de al otro lado de la
+ * pantalla. `.container` toma su ancho máximo de esta variable.
+ */
+.sheet {
+  --container-max: calc(880px + 2 * var(--space-8));
+}

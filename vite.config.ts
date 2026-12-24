@@ -4,9 +4,15 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { MAIN_PHOTO_SIZES } from './src/about/model/main-photo';
 import { mainPhotoPreloadScript } from './src/about/services/main-photo-preload';
-import { HERO_PHOTO_SIZES } from './src/home/model/hero-photo';
+import {
+  HERO_NARROW_PHOTO_MEDIA,
+  HERO_NARROW_PHOTO_SIZES,
+  HERO_WIDE_PHOTO_MEDIA,
+  HERO_WIDE_PHOTO_SIZES,
+} from './src/home/model/hero-photo';
 import { content } from './src/shared/config/content';
 import { normalizeImagesBaseUrl } from './src/shared/config/images';
+import { REQUEST_TIMEOUT_MS } from './src/shared/config/request-timeout';
 import { routes } from './src/shared/config/routes';
 import { themeScript } from './src/shared/layout/theme/theme-script';
 import {
@@ -146,7 +152,12 @@ function prefetchProductDetail(env: Record<string, string>): Plugin {
       const anchor = ANCHOR.exec(html);
       if (!anchor) throw new Error('index.html ya no tiene <meta name="viewport">');
       const script = productPrefetchScript(
-        productPrefetchConfig({ supabaseUrl, publishableKey, imagesBaseUrl }),
+        productPrefetchConfig({
+          supabaseUrl,
+          publishableKey,
+          imagesBaseUrl,
+          timeoutMs: REQUEST_TIMEOUT_MS,
+        }),
       );
       return html.replace(anchor[0], `${anchor[0]}\n    <script>${script}</script>`);
     },
@@ -186,17 +197,31 @@ function preloadHomeHeroPhoto(): Plugin {
   return {
     name: 'preload-home-hero-photo',
     transformIndexHtml(html) {
-      const photo = content.heroSlides[0]?.image;
-      if (!photo) return html;
+      const slide = content.heroSlides[0];
+      if (!slide?.image) return html;
       const anchor = ANCHOR.exec(html);
       if (!anchor) throw new Error('index.html ya no tiene <meta name="viewport">');
-      const script = mainPhotoPreloadScript({
-        path: routes.home,
-        src: photo.src,
-        srcSet: photo.srcSet,
-        sizes: HERO_PHOTO_SIZES,
-      });
-      return html.replace(anchor[0], `${anchor[0]}\n    <script>${script}</script>`);
+      const { image, narrowImage } = slide;
+      // Con versión angosta (AV3), un anuncio por versión: cada pantalla pide solo la suya
+      const configs: { photo: typeof image; sizes: string; media?: string }[] = narrowImage
+        ? [
+            { photo: narrowImage, sizes: HERO_NARROW_PHOTO_SIZES, media: HERO_NARROW_PHOTO_MEDIA },
+            { photo: image, sizes: HERO_WIDE_PHOTO_SIZES, media: HERO_WIDE_PHOTO_MEDIA },
+          ]
+        : [{ photo: image, sizes: `${HERO_WIDE_PHOTO_MEDIA} ${HERO_WIDE_PHOTO_SIZES}, 100vw` }];
+      const scripts = configs.map(({ photo, sizes, media }) =>
+        mainPhotoPreloadScript({
+          path: routes.home,
+          src: photo.src,
+          srcSet: photo.srcSet,
+          sizes,
+          ...(media ? { media } : {}),
+        }),
+      );
+      return html.replace(
+        anchor[0],
+        [anchor[0], ...scripts.map((script) => `    <script>${script}</script>`)].join('\n'),
+      );
     },
   };
 }

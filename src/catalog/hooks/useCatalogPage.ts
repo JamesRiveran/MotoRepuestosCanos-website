@@ -29,7 +29,8 @@ export function useCatalogPage() {
   const withinHelmets = isWithinHelmets(path);
   // Desde aquí todo usa los filtros aplicables: talla y color solo dentro de Cascos
   const filters = applicableFilters(urlFilters, withinHelmets);
-  const { facets, isLoading: facetsLoading } = useFacets(filters.cat);
+  const facetsQuery = useFacets(filters.cat);
+  const { facets, isLoading: facetsLoading } = facetsQuery;
   // Si la URL trae talla o color, se espera a conocer la categoría para saber si aplican
   const waitForCategory =
     categories.isLoading && (urlFilters.sizes.length > 0 || urlFilters.colors.length > 0);
@@ -83,6 +84,13 @@ export function useCatalogPage() {
       toggle: (key: MultiFilterKey, value: string) => setFilters(toggleValue(filters, key, value)),
       clear: () => setFilters(clearFilters(filters)),
       goToPage: (page: number) => setFilters({ ...filters, page }),
+      // «Reintentar» del listado (AV3): también lo demás que falló, así las categorías y los
+      // filtros no se quedan vacíos cuando vuelve la conexión
+      retry: () => {
+        void search.refetch();
+        if (categories.isError) void categories.refetch();
+        if (facetsQuery.isError) void facetsQuery.refetch();
+      },
     },
   };
 }

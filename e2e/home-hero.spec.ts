@@ -29,14 +29,24 @@ test('la foto del primer slide se anuncia en index.html y se pide con prioridad 
   page,
 }) => {
   await openHome(page);
-  const preload = page.locator(
+  // Un anuncio por versión (AV3): la centrada en pantallas angostas y la del mosaico en las anchas
+  const preloads = page.locator(
     'link[rel="preload"][as="image"][imagesrcset*="equipo-del-motociclista"]',
   );
-  await expect(preload).toHaveCount(1);
-  await expect(preload).toHaveAttribute('fetchpriority', 'high');
+  await expect(preloads).toHaveCount(2);
+  await expect(preloads.nth(0)).toHaveAttribute('media', '(max-width: 1023px)');
+  await expect(preloads.nth(0)).toHaveAttribute('imagesrcset', /\/inicio\/carrusel\//);
+  await expect(preloads.nth(1)).toHaveAttribute('media', '(min-width: 1024px)');
+  await expect(preloads.nth(1)).toHaveAttribute('imagesrcset', /\/inicio\/secciones\//);
+  for (const preload of await preloads.all()) {
+    await expect(preload).toHaveAttribute('fetchpriority', 'high');
+  }
   const first = currentSlide(page).locator('img');
   await expect(first).toHaveAttribute('fetchpriority', 'high');
-  await expect(first).toHaveAttribute('sizes', '(min-width: 1024px) 62vw, 100vw');
+  const narrow = (page.viewportSize()?.width ?? 0) < 1024;
+  await expect
+    .poll(() => first.evaluate((img: HTMLImageElement) => img.currentSrc))
+    .toContain(narrow ? '/inicio/carrusel/' : '/inicio/secciones/');
   // El navegador eligió la misma versión que anunció el preload: una sola descarga
   const requested = await first.evaluate((img: HTMLImageElement) => img.currentSrc);
   const preloaded = await page.evaluate(() =>
@@ -84,13 +94,13 @@ test('en el celular el carrusel se desliza con el dedo', async ({ page }, testIn
     .click();
   const box = (await carousel(page).locator('h2').first().boundingBox())!;
   const y = box.y + box.height / 2;
-  await touchDrag(page, { x: 360, y }, { x: 60, y }, 12, 16);
+  await touchDrag(page, { x: 360, y }, { x: 60, y }, 12, 16, 100);
   await expect(currentSlide(page)).toHaveAccessibleName('2 de 3');
   await expect(carousel(page).getByRole('button', { name: 'Ir al mensaje 2' })).toHaveAttribute(
     'aria-current',
     'true',
   );
-  await touchDrag(page, { x: 60, y }, { x: 360, y }, 12, 16);
+  await touchDrag(page, { x: 60, y }, { x: 360, y }, 12, 16, 100);
   await expect(currentSlide(page)).toHaveAccessibleName('1 de 3');
 });
 

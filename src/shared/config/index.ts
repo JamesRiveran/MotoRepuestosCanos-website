@@ -24,6 +24,7 @@ export type {
   SiteContent,
 } from './content';
 export { routes, mainNavigation } from './routes';
+export { REQUEST_TIMEOUT_MS } from './request-timeout';
 export { whatsappUrl } from './whatsapp';
 export { PRODUCT_PHOTO_TRANSITION } from './view-transitions';
 export {

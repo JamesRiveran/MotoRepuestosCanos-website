@@ -59,6 +59,7 @@ export const fullContent: SiteContent = {
       title: 'Mensaje uno',
       text: 'Texto uno',
       image: photo('/contenido/inicio/uno', 'Foto uno'),
+      narrowImage: photo('/contenido/inicio/uno-angosta', 'Foto uno', [3, 2]),
       action: { label: 'Acción uno', to: '/productos' },
     },
     {
@@ -67,6 +68,7 @@ export const fullContent: SiteContent = {
       title: 'Mensaje dos',
       text: null,
       image: null,
+      narrowImage: null,
       action: null,
     },
   ],
