@@ -6,6 +6,7 @@ export { CatalogSectionLinks } from './pages/CatalogSectionLinks';
 
 // Piezas que reutilizan la ficha del producto, el carrito y el inicio
 export { ProductCard } from './components/ProductCard/ProductCard';
+export { ProductCardSkeleton } from './components/ProductCard/ProductCardSkeleton';
 export type { ProductCardProps } from './components/ProductCard/ProductCard';
 export { ProductThumb } from './components/ProductThumb/ProductThumb';
 export type { ProductThumbProps } from './components/ProductThumb/ProductThumb';

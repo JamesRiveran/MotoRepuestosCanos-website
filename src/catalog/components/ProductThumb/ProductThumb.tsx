@@ -1,6 +1,6 @@
 import { Package } from 'lucide-react';
 import { useState } from 'react';
-import { cx } from '@/shared/ui';
+import { cx, useImageReady } from '@/shared/ui';
 import { FULL_IMAGE_WIDTH, productImageSources, THUMBNAIL_WIDTH } from '../../model';
 import styles from './ProductThumb.module.css';
 
@@ -47,6 +47,10 @@ export function ProductThumb({
       ? `${sources.thumb} ${THUMBNAIL_WIDTH}w, ${sources.full} ${FULL_IMAGE_WIDTH}w`
       : undefined;
 
+  // v2.24: en el sitio público, la foto entra con un fundido al cargar (la prioritaria, la de la
+  // ficha, no: con opacidad 0 Chrome no la cuenta como LCP)
+  const ready = useImageReady(showImage ? src : null);
+
   const onError = () => {
     if (!imageUrl) return;
     setAttempt(
@@ -59,6 +63,7 @@ export function ProductThumb({
   return (
     <div
       className={cx(styles.thumb, styles[size], className)}
+      data-photo={showImage && !priority ? ready.state : undefined}
       style={transitionName ? { viewTransitionName: transitionName } : undefined}
     >
       {showImage && src ? (
@@ -74,6 +79,8 @@ export function ProductThumb({
           width={400}
           height={400}
           className={styles.image}
+          ref={ready.imageProps.ref}
+          onLoad={ready.imageProps.onLoad}
           onError={onError}
         />
       ) : (

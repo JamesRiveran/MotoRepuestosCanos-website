@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
+
+// v2.24: un skeleton visible dura al menos 400 ms; con la suite entera en paralelo, una respuesta
+// simulada puede tardar más de 200 ms y el contenido llega después del segundo por omisión
+configure({ asyncUtilTimeout: 2000 });
 
 // jsdom no implementa el desplazamiento; ScrollRestoration y la paginación lo usan.
 // Las pruebas de scripts/ corren en Node (sin window): ahí no aplica.

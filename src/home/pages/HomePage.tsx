@@ -39,6 +39,7 @@ export function HomePage({ renderProductActions }: HomePageProps) {
         />
         <RecentProducts
           products={recent.data ?? []}
+          isLoading={recent.isPending}
           catalogHref={routes.catalog}
           renderProductActions={renderProductActions}
         />

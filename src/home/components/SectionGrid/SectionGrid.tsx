@@ -1,6 +1,13 @@
 import { Link } from 'react-router';
 import { useAfterLoad } from '@/shared/layout';
-import { ButtonLink, cx, SectionHeader } from '@/shared/ui';
+import {
+  ButtonLink,
+  cx,
+  SectionHeader,
+  skeletonZone,
+  useImageReady,
+  useSkeletonVisibility,
+} from '@/shared/ui';
 import type { HomeSection } from '../../hooks';
 import styles from './SectionGrid.module.css';
 
@@ -28,7 +35,8 @@ const PHOTO_DELAY_MS = 2000;
  */
 export function SectionGrid({ sections, isLoading, catalogHref }: SectionGridProps) {
   const photosReady = useAfterLoad(PHOTO_DELAY_MS);
-  if (!isLoading && sections.length === 0) return null;
+  const skeleton = useSkeletonVisibility(isLoading);
+  if (!skeleton && sections.length === 0) return null;
 
   return (
     <section className="container" aria-labelledby="secciones-titulo">
@@ -42,8 +50,8 @@ export function SectionGrid({ sections, isLoading, catalogHref }: SectionGridPro
           </ButtonLink>
         }
       />
-      <ul className={styles.grid} aria-busy={isLoading || undefined}>
-        {isLoading
+      <ul className={styles.grid} {...skeletonZone(skeleton)}>
+        {skeleton
           ? Array.from({ length: SKELETONS }, (_, i) => (
               <li key={i} aria-hidden="true">
                 <span className={cx(styles.card, styles.skeleton)} />
@@ -59,20 +67,7 @@ export function SectionGrid({ sections, isLoading, catalogHref }: SectionGridPro
                     section.photo && styles.withPhoto,
                   )}
                 >
-                  {section.photo && photosReady && (
-                    // Decorativa: el nombre de la sección ya da el nombre del enlace
-                    <img
-                      className={styles.photo}
-                      src={section.photo.src}
-                      srcSet={section.photo.srcSet}
-                      sizes={PHOTO_SIZES}
-                      width={section.photo.width}
-                      height={section.photo.height}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )}
+                  {section.photo && photosReady && <SectionPhoto photo={section.photo} />}
                   {!section.photo && <span className={styles.stroke} aria-hidden="true" />}
                   <span className={styles.name}>{section.name}</span>
                   {section.childCount > 0 && (
@@ -88,5 +83,29 @@ export function SectionGrid({ sections, isLoading, catalogHref }: SectionGridPro
             ))}
       </ul>
     </section>
+  );
+}
+
+/**
+ * Foto del mosaico (v2.24): entra con un fundido corto cuando termina de cargar. Si falla, se quita y
+ * el mosaico queda con su fondo oscuro, que ya deja leer el nombre.
+ */
+function SectionPhoto({ photo }: { photo: NonNullable<HomeSection['photo']> }) {
+  const { state, imageProps } = useImageReady(photo.src);
+  if (state === 'failed') return null;
+  return (
+    // Decorativa: el nombre de la sección ya da el nombre del enlace
+    <img
+      className={cx(styles.photo, state === 'loaded' && styles.photoLoaded)}
+      src={photo.src}
+      srcSet={photo.srcSet}
+      sizes={PHOTO_SIZES}
+      width={photo.width}
+      height={photo.height}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      {...imageProps}
+    />
   );
 }

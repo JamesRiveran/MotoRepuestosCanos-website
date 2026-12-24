@@ -40,3 +40,28 @@
 .caption {
   font-size: var(--text-xs);
 }
+
+/*
+ * Mientras carga la foto (v2.24, solo en el sitio público: el panel no cambia): el recuadro claro
+ * hace de skeleton, con el pulso después de 200 ms (sin destello en una carga rápida), y la foto
+ * entra con un fundido de 150 ms. Con movimiento reducido, sin pulso ni fundido.
+ */
+:global(:root[data-area='public']) .thumb[data-photo='loading'] .image {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root[data-area='public']) .thumb[data-photo] .image {
+    transition: opacity 150ms var(--easing);
+  }
+
+  :global(:root[data-area='public']) .thumb[data-photo='loading'] {
+    animation: photo-pulse 1.4s ease-in-out 200ms infinite;
+  }
+}
+
+@keyframes photo-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

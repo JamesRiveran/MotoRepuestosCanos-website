@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Link, useLocation } from 'react-router';
 import { routes } from '@/shared/config';
-import { cx, dialogAwareNavigation } from '@/shared/ui';
+import { cx, dialogAwareNavigation, Skeleton, skeletonZone, type SkeletonState } from '@/shared/ui';
 import { catalogSearch, withCategory, type CatalogFilters, type CategoryNode } from '../../model';
 import styles from './CategoryNav.module.css';
 
@@ -10,10 +10,15 @@ export type CategoryNavProps = {
   /** Ruta hasta la categoría elegida: sus niveles quedan desplegados. */
   path: CategoryNode[];
   filters: CatalogFilters;
+  /** Mientras llega el árbol (v2.24): filas skeleton en el lugar de las secciones. */
+  loading?: SkeletonState;
 };
 
+/** Filas skeleton mientras llega el árbol: las secciones de hoy son 8. */
+const SECTION_ROWS = 8;
+
 /** Secciones → categorías → subcategorías (RF-03, RF-39, RF-40). Solo se despliega la rama elegida. */
-export function CategoryNav({ tree, path, filters }: CategoryNavProps) {
+export function CategoryNav({ tree, path, filters, loading = null }: CategoryNavProps) {
   const titleId = useId();
   const openIds = new Set(path.map((node) => node.id));
   // En el panel de filtros del móvil, el «atrás» cierra el panel y conserva la categoría (RF-52)
@@ -49,7 +54,7 @@ export function CategoryNav({ tree, path, filters }: CategoryNavProps) {
   );
 
   return (
-    <nav aria-labelledby={titleId} className={styles.nav}>
+    <nav aria-labelledby={titleId} className={styles.nav} {...skeletonZone(loading)}>
       <h2 id={titleId} className={styles.title}>
         Categoría
       </h2>
@@ -66,7 +71,17 @@ export function CategoryNav({ tree, path, filters }: CategoryNavProps) {
           </Link>
         </li>
       </ul>
-      {renderNodes(tree, 0)}
+      {loading ? (
+        <ul className={styles.list} aria-hidden="true">
+          {Array.from({ length: SECTION_ROWS }, (_, index) => (
+            <li key={index}>
+              <Skeleton shape="pill" className={styles.skeletonRow} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        renderNodes(tree, 0)
+      )}
     </nav>
   );
 }

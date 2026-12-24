@@ -29,3 +29,8 @@
   display: inline-flex;
   color: var(--text-secondary);
 }
+
+/* Migas mientras carga (v2.24): ocupa una línea de texto */
+.crumbs .skeletonLine {
+  width: 16em;
+}

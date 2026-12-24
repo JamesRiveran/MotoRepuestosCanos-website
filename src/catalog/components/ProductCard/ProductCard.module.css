@@ -126,3 +126,17 @@
     transform: scale(1.03);
   }
 }
+
+/*
+ * Skeleton de la tarjeta (v2.24). El recuadro mide como la foto (cuadrado, con el borde de 2 px) y
+ * cada línea ocupa una línea de su texto (ver `Skeleton`).
+ */
+.media .skeletonPhoto {
+  aspect-ratio: 1 / 1;
+  border: 2px solid transparent;
+}
+
+.actions .skeletonButton {
+  width: 44px;
+  height: 44px;
+}

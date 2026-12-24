@@ -76,3 +76,17 @@
     gap: var(--space-6);
   }
 }
+
+/* Ficha mientras carga (v2.24): las migas y la rejilla con la misma separación que la ficha */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* Mismo tamaño que la foto (cuadrada, con el marco de 3 px), sin pintar el marco dorado */
+.page .imageSkeleton {
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-color: transparent;
+}

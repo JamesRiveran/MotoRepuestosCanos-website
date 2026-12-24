@@ -97,6 +97,10 @@
   height: 320px;
   margin-bottom: var(--space-3);
   border: 0;
+  /* v2.24: mientras carga el mapa se ve el recuadro (el mapa lo cubre al llegar); sin pulso: un
+     iframe no avisa con certeza cuándo terminó */
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
 }
 
 .locationIcon {

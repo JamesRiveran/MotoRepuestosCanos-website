@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useSkeletonVisibility } from '@/shared/ui';
 import { backTo, HOME_BACK, useBackFallback } from '@/shared/layout';
 import {
   activeFilters,
@@ -28,13 +29,19 @@ export function useCatalogPage() {
   const withinHelmets = isWithinHelmets(path);
   // Desde aquí todo usa los filtros aplicables: talla y color solo dentro de Cascos
   const filters = applicableFilters(urlFilters, withinHelmets);
-  const { facets } = useFacets(filters.cat);
+  const { facets, isLoading: facetsLoading } = useFacets(filters.cat);
   // Si la URL trae talla o color, se espera a conocer la categoría para saber si aplican
   const waitForCategory =
     categories.isLoading && (urlFilters.sizes.length > 0 || urlFilters.colors.length > 0);
   const search = useCatalogSearch(filters, { enabled: !waitForCategory });
 
   const total = search.data?.total;
+  // Estados de carga (v2.24): cada zona con su skeleton, que no se ve en cargas de menos de 200 ms
+  const loading = {
+    tree: useSkeletonVisibility(categories.isPending),
+    facets: useSkeletonVisibility(facetsLoading),
+    count: useSkeletonVisibility(search.isPending),
+  };
   const pageCount = totalPages(total ?? 0);
 
   // Una página fuera de rango (URL vieja o compartida) se corrige: a la última si se conoce el total;
@@ -61,6 +68,7 @@ export function useCatalogPage() {
     tree,
     path,
     facets,
+    loading,
     heading: catalogHeading(filters.q, path.at(-1)?.name),
     countLabel: total === undefined ? null : formatProductCount(total),
     chips: activeFilters(filters, categoryName),

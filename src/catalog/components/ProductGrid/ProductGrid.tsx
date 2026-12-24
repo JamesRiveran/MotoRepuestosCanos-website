@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { cx } from '@/shared/ui';
+import { cx, skeletonZone, type SkeletonState } from '@/shared/ui';
 import type { CatalogProduct } from '../../model';
 import { ProductCard } from '../ProductCard/ProductCard';
+import { ProductCardSkeleton } from '../ProductCard/ProductCardSkeleton';
 import styles from './ProductGrid.module.css';
 
 export type ProductGridProps = {
@@ -23,16 +24,21 @@ export function ProductGrid({ products, updating = false, renderActions }: Produ
   );
 }
 
-/** Esqueletos mientras cargan los productos por primera vez. */
-export function ProductGridSkeleton({ count = 6 }: { count?: number }) {
+export type ProductGridSkeletonProps = {
+  count?: number;
+  /** Estado de `useSkeletonVisibility`: en los primeros 200 ms la rejilla reserva el lugar sin verse. */
+  state: SkeletonState;
+  withActions?: boolean;
+};
+
+/** Tarjetas skeleton mientras cargan los productos por primera vez (v2.24). */
+export function ProductGridSkeleton({ count = 6, state, withActions }: ProductGridSkeletonProps) {
   return (
-    <div role="status" aria-label="Cargando productos">
+    <div {...skeletonZone(state, 'Cargando productos')}>
       <ul className={styles.grid} aria-hidden="true">
         {Array.from({ length: count }, (_, index) => (
           <li key={index} className={styles.item}>
-            <div className={styles.skeletonImage} />
-            <div className={cx(styles.skeletonLine, styles.wide)} />
-            <div className={styles.skeletonLine} />
+            <ProductCardSkeleton withActions={withActions} />
           </li>
         ))}
       </ul>

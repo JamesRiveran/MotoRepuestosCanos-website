@@ -1,5 +1,5 @@
 import type { ResponsivePhoto } from '@/shared/config';
-import { cx } from '@/shared/ui';
+import { cx, useImageReady } from '@/shared/ui';
 import styles from './AboutPhoto.module.css';
 
 export type AboutPhotoProps = {
@@ -16,7 +16,28 @@ export type AboutPhotoProps = {
  * marca (esa banda es oscura en los dos temas).
  */
 export function AboutPhoto({ photo, sizes, priority = false, className }: AboutPhotoProps) {
-  if (photo) {
+  const ready = useImageReady(photo && !priority ? photo.src : null);
+  if (photo && !priority && ready.state !== 'failed') {
+    // v2.24: recuadro skeleton mientras carga y fundido corto al terminar (la prioritaria, sin
+    // fundido: es el LCP de /nosotros)
+    return (
+      <span className={cx(styles.frame, className)} data-photo={ready.state}>
+        <img
+          className={styles.framed}
+          src={photo.src}
+          srcSet={photo.srcSet}
+          sizes={sizes}
+          width={photo.width}
+          height={photo.height}
+          alt={photo.alt}
+          loading="lazy"
+          decoding="async"
+          {...ready.imageProps}
+        />
+      </span>
+    );
+  }
+  if (photo && priority) {
     return (
       <img
         className={cx(styles.photo, className)}
@@ -26,8 +47,8 @@ export function AboutPhoto({ photo, sizes, priority = false, className }: AboutP
         width={photo.width}
         height={photo.height}
         alt={photo.alt}
-        loading={priority ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : 'auto'}
+        loading="eager"
+        fetchPriority="high"
         decoding="async"
       />
     );

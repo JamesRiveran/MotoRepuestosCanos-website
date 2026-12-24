@@ -174,3 +174,11 @@
   margin: 0;
   color: var(--text-secondary);
 }
+
+/* Resultado mientras busca (v2.24): la miniatura de 48 px y una línea por cada texto */
+.item .skeletonThumb {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+}
