@@ -14,7 +14,8 @@ export function localBusinessJsonLd(business: BusinessInfo, origin: string) {
 
   return {
     '@context': 'https://schema.org',
-    '@type': 'AutoPartsStore',
+    // v2.26: el local es tienda de repuestos y también taller de motos
+    '@type': ['AutoPartsStore', 'MotorcycleRepair'],
     name: business.name,
     url: `${site}/`,
     logo: `${site}/logo-canos-claro.webp`,

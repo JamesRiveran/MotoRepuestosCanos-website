@@ -8,7 +8,7 @@ describe('datos estructurados LocalBusiness', () => {
     const data = localBusinessJsonLd(business, 'https://ejemplo.cr/');
     expect(data).toMatchObject({
       '@context': 'https://schema.org',
-      '@type': 'AutoPartsStore',
+      '@type': ['AutoPartsStore', 'MotorcycleRepair'],
       name: 'Motorepuestos Canos',
       url: 'https://ejemplo.cr/',
       image: 'https://ejemplo.cr/og-image.png',

@@ -32,7 +32,7 @@ test('las páginas públicas traen el JSON-LD del local con el dominio donde se 
   const raw = await page.locator('script[type="application/ld+json"]').textContent();
   const data = JSON.parse(raw ?? '{}');
   const origin = new URL(baseURL!).origin;
-  expect(data['@type']).toBe('AutoPartsStore');
+  expect(data['@type']).toEqual(['AutoPartsStore', 'MotorcycleRepair']);
   expect(data.url).toBe(`${origin}/`);
   expect(data.address.addressLocality).toBe('San Isidro de El General, Pérez Zeledón');
   expect(data.openingHoursSpecification).toHaveLength(2);

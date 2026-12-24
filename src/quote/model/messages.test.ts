@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CartLine } from '@/cart';
-import { buildCartMessage, buildProductMessage } from './messages';
+import { buildCartMessage, buildProductMessage, buildWorkshopMessage } from './messages';
 
 const lines: CartLine[] = [
   {
@@ -66,5 +66,18 @@ describe('mensajes de WhatsApp (sección 9)', () => {
   it('no pide nombre ni teléfono del cliente ni menciona stock (RF-20, v2.4)', () => {
     const text = buildCartMessage(lines) + buildProductMessage(lines[0]!);
     expect(text).not.toMatch(/teléfono|tu nombre|stock|existencias|agotado/i);
+  });
+});
+
+describe('mensaje del taller (v2.26, sección 9.3)', () => {
+  it('es el aprobado, línea por línea', () => {
+    expect(buildWorkshopMessage()).toBe(
+      [
+        '¡Hola, Motorepuestos Canos!',
+        'Me gustaría consultar por el servicio de taller para mi moto.',
+        '¿Podrían darme más información?',
+        'Muchas gracias.',
+      ].join('\n'),
+    );
   });
 });

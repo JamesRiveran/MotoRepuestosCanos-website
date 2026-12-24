@@ -45,3 +45,16 @@ export function buildProductMessage(product: { name: string; sku: string }): str
     'Muchas gracias.',
   ].join('\n');
 }
+
+/**
+ * Mensaje del botón del Taller en el carrusel del inicio (requerimientos v2.26, sección 9.3). El
+ * taller no tiene más funciones en el sitio: solo se le escribe por WhatsApp.
+ */
+export function buildWorkshopMessage(): string {
+  return [
+    GREETING,
+    'Me gustaría consultar por el servicio de taller para mi moto.',
+    '¿Podrían darme más información?',
+    'Muchas gracias.',
+  ].join('\n');
+}
