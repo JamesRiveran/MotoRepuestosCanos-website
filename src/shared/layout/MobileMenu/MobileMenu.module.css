@@ -27,14 +27,3 @@
   margin-top: var(--space-8);
   color: var(--text-chrome-muted);
 }
-
-.whatsapp {
-  display: inline-flex;
-  justify-content: center;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--action-primary);
-  color: var(--action-on-primary);
-  font-weight: 700;
-  text-decoration: none;
-}

@@ -31,20 +31,7 @@
   color: var(--text-secondary);
 }
 
+/* AV1 (v2.25): el botón es el primario del sitio (ButtonLink); aquí solo su separación */
 .cta {
-  display: inline-flex;
-  align-items: center;
-  min-height: 52px;
   margin-top: var(--space-2);
-  padding: 0 var(--space-8);
-  border-radius: var(--radius-full);
-  background: var(--action-primary);
-  color: var(--action-on-primary);
-  font-family: var(--font-heading);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.cta:hover {
-  background: var(--action-primary-hover);
 }

@@ -1,6 +1,7 @@
+import { MessageCircle } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { business, mainNavigation, routes, whatsappUrl } from '@/shared/config';
-import { Drawer } from '@/shared/ui';
+import { ButtonLink, Drawer } from '@/shared/ui';
 import { SocialLinks } from '../SocialLinks';
 import { ThemeToggle } from '../theme';
 import styles from './MobileMenu.module.css';
@@ -30,14 +31,14 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
         </ul>
       </nav>
       <div className={styles.contact}>
-        <a
-          href={whatsappUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.whatsapp}
+        <ButtonLink
+          to={whatsappUrl()}
+          size="lg"
+          fullWidth
+          leftIcon={<MessageCircle size={20} aria-hidden="true" />}
         >
           WhatsApp {business.whatsapp.display}
-        </a>
+        </ButtonLink>
         <ThemeToggle variant="full" />
         <SocialLinks highlight />
       </div>

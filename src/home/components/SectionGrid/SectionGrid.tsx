@@ -41,7 +41,6 @@ export function SectionGrid({ sections, isLoading, catalogHref }: SectionGridPro
   return (
     <section className="container" aria-labelledby="secciones-titulo">
       <SectionHeader
-        eyebrow="Catálogo"
         title="Explora por sección"
         titleId="secciones-titulo"
         action={

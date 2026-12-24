@@ -1,6 +1,6 @@
 .body {
   padding-top: var(--space-10);
-  padding-bottom: var(--space-16);
+  padding-bottom: var(--section-space);
 }
 
 .layout {
@@ -31,8 +31,12 @@
   border-radius: var(--radius-full);
   color: var(--text-inverse);
   font-family: var(--font-heading);
+  font-size: var(--text-md);
   font-weight: 700;
+  letter-spacing: 0.02em;
   text-decoration: none;
+  /* AV1 (v2.25): la misma voz que los demás botones del sitio */
+  text-transform: uppercase;
 }
 
 .secondary:hover {

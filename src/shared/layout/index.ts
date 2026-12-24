@@ -12,6 +12,8 @@ export { usePublicArea } from './usePublicArea';
 export { useAfterLoad } from './useAfterLoad';
 export {
   BackBar,
+  BackBarCrumbs,
+  BackCrumbsSlotContext,
   BackFallbackContext,
   BackLink,
   BACK_TEXTS,

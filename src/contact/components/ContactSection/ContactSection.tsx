@@ -21,7 +21,7 @@ export function ContactSection({
   const title = info.address ? 'Visítanos o escríbenos' : 'Escríbenos';
   return (
     <section aria-labelledby="contacto-titulo">
-      <SectionHeader eyebrow="Contacto" title={title} titleId="contacto-titulo" level={level} />
+      <SectionHeader title={title} titleId="contacto-titulo" level={level} />
       <ContactCards info={info} whatsappHref={whatsappHref} showMap={showMap} />
     </section>
   );

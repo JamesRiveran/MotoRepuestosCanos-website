@@ -1,5 +1,5 @@
 import { ProductThumb } from '@/catalog';
-import { useAfterLoad } from '@/shared/layout';
+import { BackBarCrumbs, useAfterLoad } from '@/shared/layout';
 import { PRODUCT_PHOTO_TRANSITION } from '@/shared/config';
 import { ProductBreadcrumb } from '../components/ProductBreadcrumb/ProductBreadcrumb';
 import { ProductInfo } from '../components/ProductInfo/ProductInfo';
@@ -38,7 +38,9 @@ export function ProductDetailPage() {
         {!skeleton && page.status === 'ready' && product && (
           <>
             <title>{`${product.name} · Motorepuestos Canos`}</title>
-            <ProductBreadcrumb path={page.primaryPath} />
+            <BackBarCrumbs>
+              <ProductBreadcrumb path={page.primaryPath} />
+            </BackBarCrumbs>
             <div className={styles.layout}>
               <ProductThumb
                 imageUrl={product.imageUrl}

@@ -4,6 +4,7 @@ import { useCartCount } from '@/cart';
 import { CatalogSectionLinks, HeaderSearch } from '@/catalog';
 import {
   BackBar,
+  BackCrumbsSlotContext,
   BackFallbackContext,
   Footer,
   Header,
@@ -46,6 +47,8 @@ export function PublicLayout() {
     [pathname],
   );
   const pageFallback = pageBack?.pathname === pathname ? pageBack.fallback : null;
+  // Hueco de las migas de pan dentro de la franja «Volver» (AV1, v2.25)
+  const [crumbsSlot, setCrumbsSlot] = useState<HTMLElement | null>(null);
   const back =
     routeBack &&
     (pageFallback === 'pending' ? { ...routeBack, pending: true } : (pageFallback ?? routeBack));
@@ -58,9 +61,11 @@ export function PublicLayout() {
       <Header cartCount={cartCount} onSearchClick={() => setSearchOpen(true)} />
       <HeaderSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
       <main id="contenido" className={styles.main} tabIndex={-1}>
-        {back && <BackBar fallback={back} />}
+        {back && <BackBar fallback={back} crumbsSlotRef={setCrumbsSlot} />}
         <BackFallbackContext.Provider value={declarePageBack}>
-          <Outlet />
+          <BackCrumbsSlotContext.Provider value={back ? crumbsSlot : null}>
+            <Outlet />
+          </BackCrumbsSlotContext.Provider>
         </BackFallbackContext.Provider>
       </main>
       <Footer sections={<CatalogSectionLinks />} />

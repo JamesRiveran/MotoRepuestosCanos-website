@@ -100,7 +100,8 @@ test.describe('entrando directo (enlace de WhatsApp o Google)', () => {
 test('al bajar, la franja del botón queda fija justo debajo del encabezado', async ({ page }) => {
   await page.goto('/productos');
   const bar = page.locator('[data-back-bar]');
-  await expect(bar.getByRole('link')).toBeVisible();
+  // La franja también lleva las migas de pan (AV1, v2.25): se mide el botón
+  await expect(bar.getByRole('link', { name: /^Volver/ })).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 1200));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
   // Se mide todo en el mismo cuadro: la página puede seguir acomodándose mientras carga
@@ -115,7 +116,7 @@ test('al bajar, la franja del botón queda fija justo debajo del encabezado', as
   await expect.poll(gap).toBeLessThanOrEqual(1);
   // Compacta: el botón conserva sus 44 px y la franja solo suma el relleno mínimo
   const box = await bar.boundingBox();
-  const button = await bar.getByRole('link').boundingBox();
+  const button = await bar.getByRole('link', { name: /^Volver/ }).boundingBox();
   expect(button!.height).toBeGreaterThanOrEqual(44);
   expect(box!.height).toBeLessThanOrEqual(button!.height + 12);
 });

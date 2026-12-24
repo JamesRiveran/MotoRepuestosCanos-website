@@ -1,4 +1,5 @@
 import { PRODUCT_PHOTO_TRANSITION } from '@/shared/config';
+import { BackBarCrumbs } from '@/shared/layout';
 import { cx, Skeleton, skeletonZone, type SkeletonState } from '@/shared/ui';
 import { ProductBreadcrumbSkeleton } from '../components/ProductBreadcrumb/ProductBreadcrumbSkeleton';
 import { ProductInfoSkeleton } from '../components/ProductInfo/ProductInfoSkeleton';
@@ -13,7 +14,12 @@ import styles from './ProductDetailPage.module.css';
 export function ProductDetailSkeleton({ state }: { state: SkeletonState }) {
   return (
     <div className={styles.skeleton} {...skeletonZone(state, 'Cargando producto')}>
-      <ProductBreadcrumbSkeleton />
+      {/* Las migas van en la franja «Volver» (AV1): fuera de esta zona, con su propio estado */}
+      <BackBarCrumbs>
+        <div {...skeletonZone(state)}>
+          <ProductBreadcrumbSkeleton />
+        </div>
+      </BackBarCrumbs>
       <div className={styles.layout} aria-hidden="true">
         <Skeleton
           shape="box"

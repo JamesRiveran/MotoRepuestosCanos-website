@@ -3,15 +3,6 @@
   background: var(--bg-surface);
 }
 
-.eyebrow {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text-link);
-}
-
 .title {
   margin: 0;
   font-size: var(--text-4xl);
@@ -22,4 +13,17 @@
   .title {
     font-size: var(--text-3xl);
   }
+}
+
+/* AV1 (v2.25): el mismo trazo rojo de los títulos de sección, en vez del antetítulo */
+.title::before {
+  content: '';
+  display: block;
+  width: 28px;
+  height: 4px;
+  margin-bottom: var(--space-3);
+  border-radius: 1px;
+  background: var(--action-primary);
+  transform: skewX(-20deg);
+  transform-origin: left bottom;
 }

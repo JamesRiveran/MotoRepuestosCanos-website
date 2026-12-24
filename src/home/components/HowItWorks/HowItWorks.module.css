@@ -1,5 +1,5 @@
 .section {
-  padding-block: var(--space-12);
+  padding-block: var(--section-space);
   background: var(--bg-surface);
 }
 

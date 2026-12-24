@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { routes } from '@/shared/config';
 import { formatColones } from '@/shared/format';
-import { Button, Skeleton, skeletonZone, useSkeletonVisibility } from '@/shared/ui';
+import { Button, ButtonLink, Skeleton, skeletonZone, useSkeletonVisibility } from '@/shared/ui';
 import { formatProductCount, type CatalogProduct, type QuickSearchStatus } from '../../model';
 import { ProductThumb } from '../ProductThumb/ProductThumb';
 import styles from './HeaderSearch.module.css';
@@ -100,9 +100,14 @@ export function HeaderSearchResults(props: HeaderSearchResultsProps) {
               </li>
             ))}
           </ul>
-          <Link to={props.allResultsHref} className={styles.allResults} onClick={onNavigate}>
+          <ButtonLink
+            to={props.allResultsHref}
+            variant="secondary"
+            className={styles.allResults}
+            onClick={onNavigate}
+          >
             Ver {total === 1 ? 'el resultado' : `los ${formatProductCount(total)}`}
-          </Link>
+          </ButtonLink>
         </>
       )}
     </div>

@@ -1,7 +1,6 @@
 import { SearchX } from 'lucide-react';
-import { Link } from 'react-router';
 import { routes } from '@/shared/config';
-import { EmptyState } from '@/shared/ui';
+import { ButtonLink, EmptyState } from '@/shared/ui';
 
 export function NotFoundPage() {
   return (
@@ -12,7 +11,7 @@ export function NotFoundPage() {
           icon={<SearchX size={32} />}
           title="No encontramos esta página"
           description="Puede que el enlace haya cambiado. Busca el repuesto que necesitas en el catálogo."
-          action={<Link to={routes.catalog}>Ir a productos</Link>}
+          action={<ButtonLink to={routes.catalog}>Ir a productos</ButtonLink>}
         />
       </div>
     </>

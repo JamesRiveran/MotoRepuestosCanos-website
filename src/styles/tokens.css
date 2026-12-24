@@ -197,6 +197,12 @@
   --shadow-sm: 0 1px 2px rgb(4 3 2 / 0.08);
   --shadow-md: 0 4px 12px rgb(4 3 2 / 0.12);
   --shadow-lg: 0 12px 32px rgb(4 3 2 / 0.18);
+  /*
+   * Auditoría visual AV1 (v2.25): profundidad de las tarjetas en el tema claro, un filete de 1 px
+   * (anillo de sombra: no cambia el tamaño) y una sombra corta. Nunca difusa: las sombras grandes
+   * pintadas al cargar bajan Lighthouse. En oscuro el recuadro claro de la foto ya se separa solo.
+   */
+  --shadow-card: 0 0 0 1px var(--border-default), 0 1px 2px rgb(4 3 2 / 0.08);
 
   /* Layout */
   --container-max: 1280px;
@@ -271,6 +277,7 @@
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.55);
+  --shadow-card: none;
 }
 
 /*
@@ -292,6 +299,16 @@
    * alineados; el panel queda en 1280 px. Por debajo de 1280 px no cambia nada.
    */
   --container-max: 1440px;
+  /* AV1 (v2.25): el trazo rojo corto sobre los títulos de sección (en el panel no se dibuja) */
+  --section-mark-display: block;
+  /* AV1 (v2.25): un solo espacio vertical entre las secciones de todas las páginas públicas */
+  --section-space: var(--space-10);
+}
+
+@media (min-width: 768px) {
+  :root[data-area='public'] {
+    --section-space: var(--space-16);
+  }
 }
 
 /* Fase 5 (v2.23): los botones del sitio público se achican al 97 % al presionarlos */

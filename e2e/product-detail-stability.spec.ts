@@ -95,9 +95,11 @@ test('entrando directo, «Volver» de la ficha no cambia de destino', async ({ p
   await expect(back).toHaveAttribute('href', seen[0]!);
   // Ese destino es la categoría de las migas de pan; o, si la máquina cargada tardó más de 2 s
   // (BACK_PENDING_TIMEOUT_MS), «Productos», que ya no cambia al llegar la categoría
+  // Las migas van en la franja «Volver» (AV1, v2.25); en el celular pueden no mostrarse (no caben
+  // junto a un «Volver a …» largo), pero siguen en la página
   const crumb = page
-    .getByRole('navigation', { name: /migas|ruta/i })
-    .getByRole('link')
+    .getByRole('navigation', { name: /migas|ruta/i, includeHidden: true })
+    .getByRole('link', { includeHidden: true })
     .last();
   if (seen[0] !== '/productos') expect(seen[0]).toBe(await crumb.getAttribute('href'));
   // La franja no cambió de alto

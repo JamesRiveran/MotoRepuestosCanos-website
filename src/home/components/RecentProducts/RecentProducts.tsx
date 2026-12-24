@@ -30,7 +30,6 @@ export function RecentProducts({
   return (
     <section className="container" aria-labelledby="recientes-titulo">
       <SectionHeader
-        eyebrow="Novedades"
         title="Recién agregados"
         titleId="recientes-titulo"
         action={

@@ -19,6 +19,8 @@
 .media .photo {
   border: 2px solid transparent;
   border-radius: var(--radius-xl);
+  /* AV1 (v2.25): en claro, filete y sombra corta para que el recuadro no flote sobre el blanco */
+  box-shadow: var(--shadow-card);
   transition: border-color var(--duration-fast) var(--easing);
 }
 

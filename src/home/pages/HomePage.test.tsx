@@ -99,6 +99,10 @@ describe('HomePage', () => {
     expect(screen.getByText('Resumen del negocio.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Visítanos o escríbenos' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Cómo llegar' })).toBeInTheDocument();
+    // AV1 (v2.25): sin antetítulos en mayúsculas sobre los títulos de sección
+    for (const eyebrow of ['Catálogo', 'Novedades', 'Cómo funciona', 'Contacto', 'Nosotros']) {
+      expect(screen.queryByText(eyebrow, { exact: true })).toBeNull();
+    }
   });
 
   it('con los datos del negocio en null omite marcas, Quiénes somos y datos de contacto', () => {

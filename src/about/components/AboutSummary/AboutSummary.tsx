@@ -22,12 +22,7 @@ export function AboutSummary({ about, href }: AboutSummaryProps) {
       <div className={cx('container', styles.grid)}>
         <AboutPhoto photo={about.photos[0] ?? null} sizes={MAIN_PHOTO_SIZES} />
         <div>
-          <SectionHeader
-            eyebrow="Nosotros"
-            title="Quiénes somos"
-            titleId="nosotros-titulo"
-            inverse
-          />
+          <SectionHeader title="Quiénes somos" titleId="nosotros-titulo" inverse />
           <p className={styles.text}>{about.summary}</p>
           {about.yearsOfExperience != null && (
             <p className={styles.stat}>
