@@ -59,6 +59,18 @@ const recordLayoutShifts = (page: Page) =>
     }
   });
 
+/**
+ * Pone el contador en cero cuando ya cargaron las fuentes: contra un sitio publicado llegan las de
+ * Google y el cambio de letra mueve un poco el encabezado y las líneas del skeleton (también sin
+ * skeleton). La prueba mide lo que pasa al llegar los datos.
+ */
+const startCountingShifts = (page: Page) =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    (window as unknown as { shifts: number }).shifts = 0;
+  });
+
 const layoutShifts = (page: Page) =>
   page.evaluate(() => (window as unknown as { shifts: number }).shifts);
 
@@ -97,6 +109,7 @@ test('catálogo: tarjetas, conteo, categorías y filtros con skeleton; al llegar
   const before = { grid: await box(grid.locator('ul')), photo: await box(skeletonPhoto) };
   await expect(page.locator('main h1 + p[data-skeleton="visible"]')).toBeVisible();
 
+  await startCountingShifts(page);
   releaseTree();
   releaseFacets();
   releaseSearch();
@@ -146,6 +159,7 @@ test('ficha: migas, foto, datos y compra con skeleton; la foto no se mueve al ll
   const photo = zone.locator('span[style*="view-transition-name"]');
   const before = await box(photo);
 
+  await startCountingShifts(page);
   release();
   await expect(page.getByRole('heading', { level: 1, name: product.name })).toBeVisible();
   await expect(zone).toHaveCount(0);
