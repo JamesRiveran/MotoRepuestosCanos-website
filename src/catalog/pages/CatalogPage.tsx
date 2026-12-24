@@ -69,7 +69,7 @@ export function CatalogPage({ renderProductActions }: CatalogPageProps) {
             >
               Filtros{page.chips.length > 0 ? ` (${page.chips.length})` : ''}
             </Button>
-            <SortSelect value={filters.sort} onChange={actions.sort} />
+            <SortSelect value={filters.sort} onChange={actions.sort} className={styles.sort} />
           </div>
 
           <ActiveFilters chips={page.chips} onChange={actions.setFilters} onClear={actions.clear} />

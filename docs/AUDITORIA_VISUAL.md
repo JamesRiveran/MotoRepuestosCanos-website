@@ -17,6 +17,8 @@
 4. **Secciones del catálogo en el menú del celular.**
 5. **Rol `--shadow-card` y la diagonal como firma**, en los dos temas.
 
+**AV3 (24-dic):** catálogo con «Filtros» y «Ordenar» en un renglón en el celular y banda del título compacta; filas de categorías hundidas; brillo de la ficha en claro a 0,06; resumen del carrito en claro (superficie, `--shadow-card`, filo rojo) y filas con foto más grande, nombre condensado y el selector con filo dorado; lupa centrada a 880 px; «Preguntar por WhatsApp» del catálogo vacío con la voz de los botones. Pedidos del usuario del 24-dic: foto del carrusel centrada en pantallas angostas y ningún skeleton sin fin (límite de 10 s por pedido). La ficha del celular ya mostraba el precio en el primer pantallazo desde AV1. Quedan para AV4: la diagonal en las bandas de encabezado (catálogo, carrito, Nosotros), el carrito vacío y el hueco de la ficha en el escritorio.
+
 **Prioridad:** **alta** = se nota en el primer pantallazo o hace ver el sitio sin terminar; **media** = rompe la coherencia entre páginas; **baja** = pulido.
 
 ---

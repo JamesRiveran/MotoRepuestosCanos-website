@@ -2,7 +2,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
-  padding-block: var(--space-8) var(--section-space);
+  /* En el celular, menos aire arriba: el primer renglón de tarjetas asoma al entrar (AV3) */
+  padding-block: var(--space-5) var(--section-space);
 }
 
 .sidebar {
@@ -27,9 +28,28 @@
   flex-basis: 100%;
 }
 
+/*
+ * Celular (AV3): «Filtros» y «Ordenar» en un mismo renglón; el orden toma lo que sobra y, si no
+ * alcanza, corta el texto de la opción con «…».
+ */
+.toolbar > .sort {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 @media (min-width: 640px) {
   .toolbar > form {
     flex-basis: 0;
+  }
+
+  .toolbar > .sort {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .layout {
+    padding-top: var(--space-8);
   }
 }
 

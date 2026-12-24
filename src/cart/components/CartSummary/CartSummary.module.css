@@ -3,20 +3,23 @@
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-6) var(--space-6) var(--space-8);
+  border-top: 3px solid var(--summary-edge);
   border-radius: var(--radius-lg);
-  background: var(--bg-inverse);
-  color: var(--text-inverse);
+  background: var(--bg-summary);
+  box-shadow: var(--shadow-summary);
+  color: var(--text-summary);
 }
 
 .row {
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
-  color: var(--text-inverse-muted);
+  color: var(--text-summary-muted);
 }
 
 .totalRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2);
@@ -24,13 +27,15 @@
 
 .totalLabel {
   font-weight: 700;
+  white-space: nowrap;
   font-size: var(--text-lg);
 }
 
 .total {
   font-family: var(--font-heading);
-  font-size: var(--text-3xl);
+  font-size: var(--text-4xl);
   font-weight: 700;
+  line-height: 1;
 }
 
 .actions {
@@ -43,5 +48,5 @@
   margin: 0;
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
-  color: var(--text-inverse-muted);
+  color: var(--text-summary-muted);
 }

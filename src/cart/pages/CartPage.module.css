@@ -27,9 +27,9 @@
   align-items: center;
   justify-content: center;
   min-height: 48px;
-  border: 1.5px solid var(--text-inverse);
+  border: 1.5px solid var(--text-summary);
   border-radius: var(--radius-full);
-  color: var(--text-inverse);
+  color: var(--text-summary);
   font-family: var(--font-heading);
   font-size: var(--text-md);
   font-weight: 700;
@@ -40,7 +40,7 @@
 }
 
 .secondary:hover {
-  background: var(--bg-inverse-soft);
+  background: var(--bg-summary-hover);
 }
 
 @media (max-width: 899px) {

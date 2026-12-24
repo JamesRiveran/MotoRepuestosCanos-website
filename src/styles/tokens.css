@@ -85,13 +85,18 @@
   --glow-primary: 0 4px 12px rgb(214 17 24 / 0.22);
   /*
    * Brillo rojo en diagonal del fondo de la ficha (v2.22, como la referencia): solo decorativo, detrás
-   * del contenido; se activa después de la carga (useAfterLoad). En claro, apenas un tinte.
+   * del contenido; se activa después de la carga (useAfterLoad). En claro, apenas un tinte: con 0,14
+   * se veía como una mancha rosada, no como luz (auditoría 4.3, AV3: 0,06).
    */
-  --page-glow: radial-gradient(closest-side, rgb(214 17 24 / 0.14), transparent);
-  /* Filas de los filtros (v2.22): en claro solo el borde, sin fondo */
-  --bg-filter-row: transparent;
-  /* Relieve de filas y paneles (v2.22): en claro no lleva */
-  --shadow-inset-row: none;
+  --page-glow: radial-gradient(closest-side, rgb(214 17 24 / 0.06), transparent);
+  /*
+   * Filas de los filtros (AV3, auditoría 4.2): hundidas, como en la referencia. En claro, la
+   * superficie con una sombra interior corta arriba y sin borde; en oscuro, Liquorice con borde.
+   */
+  --bg-filter-row: var(--color-surface);
+  --border-filter-row: transparent;
+  /* Relieve de filas y paneles (v2.22) */
+  --shadow-inset-row: inset 0 1px 2px rgb(4 3 2 / 0.1);
 
   /* Marco del sitio (encabezado, pie, barra del panel, menú móvil): donde va el logotipo */
   --bg-chrome: var(--color-brilliance);
@@ -203,6 +208,16 @@
    * pintadas al cargar bajan Lighthouse. En oscuro el recuadro claro de la foto ya se separa solo.
    */
   --shadow-card: 0 0 0 1px var(--border-default), 0 1px 2px rgb(4 3 2 / 0.08);
+  /*
+   * Resumen del carrito (AV3, auditoría 4.4): en claro, un panel en la superficie con el filo rojo
+   * arriba (el bloque negro pesaba más que la lista); en oscuro, la banda oscura de siempre.
+   */
+  --bg-summary: var(--bg-surface);
+  --bg-summary-hover: var(--bg-page);
+  --text-summary: var(--text-primary);
+  --text-summary-muted: var(--text-secondary);
+  --summary-edge: var(--action-primary);
+  --shadow-summary: var(--shadow-card);
 
   /* Layout */
   --container-max: 1280px;
@@ -244,6 +259,7 @@
   --page-glow: radial-gradient(closest-side, rgb(214 17 24 / 0.34), transparent);
   --shadow-inset-row: inset 0 1px 0 rgb(253 253 253 / 0.04);
   --bg-filter-row: var(--color-liquorice);
+  --border-filter-row: var(--border-default);
 
   --bg-chrome: var(--color-ravens-coat);
   --bg-chrome-soft: var(--color-liquorice);
@@ -278,6 +294,12 @@
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.55);
   --shadow-card: none;
+  --bg-summary: var(--bg-inverse);
+  --bg-summary-hover: var(--bg-inverse-soft);
+  --text-summary: var(--text-inverse);
+  --text-summary-muted: var(--text-inverse-muted);
+  --summary-edge: transparent;
+  --shadow-summary: none;
 }
 
 /*

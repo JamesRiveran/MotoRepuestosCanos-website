@@ -40,15 +40,15 @@
 }
 
 /*
- * Secciones (y «Todos los productos»): filas de 44 px con borde; en oscuro, fondo Liquorice y un
- * relieve de 1 px (--shadow-inset-row); en claro, solo el borde.
+ * Secciones (y «Todos los productos»): filas hundidas de 44 px (AV3): en claro, la superficie con
+ * una sombra interior corta y sin borde; en oscuro, Liquorice con borde y un relieve de 1 px.
  */
 .link {
   display: flex;
   align-items: center;
   min-height: 44px;
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-filter-row);
   border-radius: var(--radius-lg);
   background: var(--bg-filter-row);
   box-shadow: var(--shadow-inset-row);

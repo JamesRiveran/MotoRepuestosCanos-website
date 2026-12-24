@@ -1,9 +1,10 @@
 import { useId, useRef } from 'react';
 import { useNavigate } from 'react-router';
-import { Drawer } from '@/shared/ui';
+import { cx, Drawer } from '@/shared/ui';
 import { HeaderSearchForm } from '../components/HeaderSearch/HeaderSearchForm';
 import { HeaderSearchResults } from '../components/HeaderSearch/HeaderSearchResults';
 import { useHeaderSearch } from '../hooks';
+import styles from './HeaderSearch.module.css';
 
 export type HeaderSearchProps = {
   open: boolean;
@@ -37,7 +38,7 @@ function HeaderSearchDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Drawer open onClose={onClose} title="Buscar productos" side="top" closeOnBack>
-      <div className="container">
+      <div className={cx('container', styles.sheet)}>
         <HeaderSearchForm
           sections={search.sections}
           cat={search.cat}
